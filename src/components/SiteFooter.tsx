@@ -40,7 +40,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link href="/marcas-dtc" className="hover:text-[#D94E1F]">
-                  Tiendas y marcas (1–15 SKUs)
+                  Tiendas y marcas (1–15 productos)
                 </Link>
               </li>
               <li>

@@ -31,11 +31,11 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Zentrelab · Laboratorio de ingeniería web y conversión directa",
+    default: "Zentrelab · Páginas web listas para vender en Chile",
     template: "%s · Zentrelab",
   },
   description:
-    "Zen + Central: sistemas digitales de alto rendimiento en Chile con Mercado Pago embebido, correos automáticos y panel propio. Hosting inicial $0/mes.",
+    "Páginas web rápidas para emprendedores y empresas en Chile, con Mercado Pago integrado, correos automáticos y panel propio. Alojamiento inicial $0/mes.",
   keywords: [
     "diseño web Chile",
     "diseño web Antofagasta",
@@ -52,9 +52,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     siteName: "Zentrelab",
-    title: "Zentrelab · Laboratorio de ingeniería web y conversión directa",
+    title: "Zentrelab · Páginas web listas para vender en Chile",
     description:
-      "Landings ultrarrápidas Next.js, checkout Mercado Pago Modo B y tiendas híbridas con automatización comercial en Chile.",
+      "Webs rápidas para vender directo con Mercado Pago integrado y tiendas amplias con respuestas automáticas en Chile.",
     url: "/",
     locale: "es_CL",
     type: "website",
@@ -62,9 +62,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Zentrelab · Laboratorio de ingeniería web y conversión directa",
+    title: "Zentrelab · Páginas web listas para vender en Chile",
     description:
-      "Zen + Central: calma operativa y central de ventas con Mercado Pago embebido y hosting inicial $0/mes en Chile.",
+      "Tranquilidad diaria y todo conectado para vender con Mercado Pago integrado y alojamiento inicial $0/mes en Chile.",
   },
   robots: {
     index: true,

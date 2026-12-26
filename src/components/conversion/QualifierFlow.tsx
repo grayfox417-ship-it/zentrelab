@@ -103,15 +103,15 @@ export function QualifierFlow({ theme, onSelectPlan }: QualifierFlowProps) {
   );
 
   const recommended = getPlanById(recommendPlanId());
-  const summaryText = `SKUs: ${answers.skus ?? "-"} | Plazo: ${
+  const summaryText = `Catálogo: ${answers.skus ?? "-"} | Plazo: ${
     answers.urgencia ?? "-"
-  } | Cierre: ${answers.negocio ?? "-"}`;
+  } | Tipo: ${answers.negocio ?? "-"}`;
 
   return (
     <div className={`rounded-2xl p-5 sm:p-7 ${styles.wrapper}`}>
       <div className="flex items-center justify-between gap-4">
         <span className="font-mono text-[11px] uppercase tracking-wider opacity-75">
-          Calificador rápido · Patrón Axis $0/mes
+          Diagnóstico rápido · 3 preguntas
         </span>
         <span className="font-mono text-xs font-semibold">
           {isComplete ? "LISTO" : `PASO ${currentStep.stepNumber} / 03`}

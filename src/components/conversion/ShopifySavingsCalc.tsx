@@ -89,14 +89,14 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className={`inline-block rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ${styles.badge}`}>
-            Comparativa referencial 12 meses
+            Comparativa anual
           </span>
           <h3 className="mt-3 text-xl font-semibold leading-tight sm:text-2xl">
-            ¿Cuánto te cuesta pagar mensualidades en USD?
+            ¿Cuánto te cuesta pagar mensualidades en dólares?
           </h3>
         </div>
         <p className={`text-xs font-mono ${styles.muted}`}>
-          Valores netos · Hosting inicial $0/mes
+          Valores netos · Alojamiento inicial $0/mes
         </p>
       </div>
 
@@ -123,7 +123,7 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <div className={`rounded-xl p-4 sm:p-5 ${styles.surface}`}>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-medium">Plataforma mensual + apps</span>
+            <span className="text-sm font-medium">Plataforma mensual + complementos</span>
             <span className="font-mono text-base font-semibold sm:text-lg">
               {formatClp(yearlyPlatformClp)}
             </span>
@@ -155,7 +155,7 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
             />
           </div>
           <p className={`mt-2.5 text-xs ${styles.muted}`}>
-            Pago único · Hosting inicial $0/mes (sin mantención obligatoria)
+            Pago único · Alojamiento inicial $0/mes (sin mantención obligatoria)
           </p>
         </div>
       </div>
@@ -163,7 +163,7 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
       <div className={`mt-5 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between ${styles.border}`}>
         <div>
           <p className={`text-xs uppercase tracking-wider font-mono ${styles.muted}`}>
-            Diferencia estimada año 1
+            Diferencia estimada en el primer año
           </p>
           <p className={`mt-0.5 font-mono text-2xl font-bold sm:text-3xl ${styles.accentText}`}>
             {savingsYear1 > 0

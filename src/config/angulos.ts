@@ -23,100 +23,100 @@ export interface SpokeConfig {
 export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
   "marcas-dtc": {
     slug: "marcas-dtc",
-    eyebrow: "Spoke 01 · Marcas DTC (1–15 SKUs)",
-    headline: "Deja de pagar mensualidades USD para vender tus productos estrella.",
+    eyebrow: "Para tiendas (1–15 productos)",
+    headline: "Deja de pagar mensualidades en dólares para vender tus productos estrella.",
     subheadline:
-      "Si tu tienda vende entre 1 y 15 SKUs físicos, un embudo rápido con checkout Mercado Pago embebido evita fugas en móvil y elimina suscripciones fijas innecesarias.",
+      "Si vendes entre 1 y 15 productos, una página rápida con Mercado Pago integrado evita que tus clientes se vayan antes de pagar y reduce tus costos fijos.",
     recommendedPlanId: "base",
     mediaSlotId: "spoke-dtc-hero",
-    demoLabel: "Caso piloto live",
+    demoLabel: "Ejemplo en vivo",
     demoTitle: "fwp-24b — Venta directa de producto físico",
     demoUrl: "https://fwp-24b.vercel.app/",
     demoExternal: true,
     painPoints: [
       {
         code: "01",
-        title: "Mensualidad + apps en dólares",
+        title: "Mensualidad y complementos en dólares",
         detail:
-          "Pagas plan mensual, upsells, reviews y 2% extra por pasarela externa incluso en meses lentos.",
+          "Terminas pagando plan mensual, complementos aparte y un 2% extra por venta incluso en meses bajos.",
       },
       {
         code: "02",
-        title: "Checkouts que sacan al comprador",
+        title: "Páginas de pago que espantan clientes",
         detail:
-          "Redirigir fuera de tu web en Instagram móvil baja la confianza y aumenta abandonos.",
+          "Cuando sacan al comprador de tu web desde Instagram en el celular, baja la confianza y se pierden ventas.",
       },
       {
         code: "03",
-        title: "Sin panel propio de stock real",
+        title: "Sin claridad de tus visitas reales",
         detail:
-          "Depender de SaaS externos para saber qué sección recibe clics encarece tu operación.",
+          "Pagar herramientas externas solo para saber qué parte de tu página recibe más clics encarece todo.",
       },
     ],
     deliverables: [
-      "Hero mobile-first con video loop ligero (WebM VP9 + MP4 iOS, preload='none')",
-      "Selector rápido de packs y anclaje de valor con precios cerrados en servidor",
-      "Checkout Mercado Pago Modo B embebido dentro de la misma página",
-      "Correos transaccionales Resend API + panel /admin con stock atómico",
-      "Spoke listo para pauta en Meta Ads / Google Ads (sin banner invasivo mientras no uses píxeles)",
+      "Portada pensada primero para celular, con imágenes o video ligero de carga rápida",
+      "Presentación clara de tus packs y precios protegidos",
+      "Pago con Mercado Pago integrado dentro de tu misma página",
+      "Correos automáticos de pedido y panel privado para controlar stock y visitas",
+      "Lista para campañas en Instagram y Google sin carteles molestos de cookies al inicio",
     ],
     ctaPrimary: "Reservar Pack Base ($350.000 CLP)",
-    ctaSecondary: "Ver demo fwp-24b en vivo",
+    ctaSecondary: "Ver ejemplo fwp-24b en vivo",
     waMessage:
-      "Hola Zentrelab, tengo una marca DTC (1–15 SKUs) y quiero evaluar migrar a un embudo propio $0/mes.",
+      "Hola Zentrelab, tengo una tienda con 1–15 productos y quiero evaluar una página propia sin mensualidades.",
     metricsStrip: [
-      { label: "Hosting inicial", value: "$0 / mes" },
-      { label: "Alcance ideal", value: "1–15 SKUs" },
-      { label: "Animación GPU", value: "< 15 KB" },
+      { label: "Alojamiento inicial", value: "$0 / mes" },
+      { label: "Tamaño ideal", value: "1–15 prod." },
+      { label: "Velocidad", value: "Carga ágil" },
     ],
   },
   "servicios-industriales": {
     slug: "servicios-industriales",
-    eyebrow: "Spoke 02 · Servicios Industriales & B2B",
-    headline: "Una carpeta corporativa rápida que gana credibilidad antes de la licitación.",
+    eyebrow: "Para empresas y servicios",
+    headline: "Una presentación web seria que genera confianza antes de cotizar.",
     subheadline:
-      "Pensado para empresas industriales, mineras, mantenimiento, construcción y servicios locales de alto ticket en Antofagasta y todo Chile que cierran por cotización.",
+      "Pensada para empresas industriales, mineras, mantenimiento, construcción y servicios locales en Antofagasta y todo Chile que cierran por cotización.",
     recommendedPlanId: "pro",
     mediaSlotId: "spoke-industrial-hero",
-    demoLabel: "Caso piloto Fase 2",
+    demoLabel: "Ejemplo próximamente",
     demoTitle: "FORJAX — Servicios Industriales (Antofagasta)",
     demoUrl: "/#demo-forjax",
     demoExternal: false,
     painPoints: [
       {
         code: "01",
-        title: "Webs lentas o desactualizadas en celular",
+        title: "Webs lentas o desordenadas en el celular",
         detail:
-          "Un jefe de compras o mandante revisa tu empresa desde terreno en 4G: si tarda o se descuadra, pierde confianza.",
+          "Un jefe de compras o cliente revisa tu empresa desde terreno: si la web tarda o se ve cortada, pierde confianza.",
       },
       {
         code: "02",
-        title: "Fricción para contactar o licitar",
+        title: "Cuesta demasiado contactarte o pedir presupuesto",
         detail:
-          "Sin botones de copia rápida (correo, teléfono, referencia) ni filtro previo para consultas técnicas.",
+          "Faltan botones simples para copiar el correo, escribir directo o filtrar el tipo de trabajo antes de hablar.",
       },
       {
         code: "03",
-        title: "Curiosos mezclados con clientes reales",
+        title: "Curiosos mezclados con cotizaciones reales",
         detail:
-          "Un calificador de 3 pasos ordena tipo de faena, urgencia y comuna antes de pasar a WhatsApp o correo.",
+          "Un filtro de 3 preguntas ordena qué necesita el cliente, urgencia y comuna antes de pasar a WhatsApp o correo.",
       },
     ],
     deliverables: [
-      "Diseño editorial sobrio de alto contraste (dirección Mineral & Acero)",
-      "Fichas de capacidades y faenas en drawers nativos <dialog> ultra rápidos",
-      "Micro-interacción copy-to-clipboard para correo de licitaciones y contacto B2B",
-      "Calificador rápido pre-WhatsApp (< 30 s) + redirección /wa con resumen",
-      "Rutas dedicadas para campañas de búsqueda (Google Ads) y prospección directa",
+      "Diseño sobrio de alto contraste, fácil de leer en escritorio y celular",
+      "Fichas claras de servicios y trabajos que se abren rápido sin recargar la página",
+      "Botón de un clic para copiar tu correo de cotizaciones y contacto",
+      "Filtro rápido de 3 preguntas antes de WhatsApp con el resumen listo",
+      "Páginas específicas para aparecer en Google y enviar por correo o prospección",
     ],
     ctaPrimary: "Reservar Pack Embudo Pro ($550.000 CLP)",
-    ctaSecondary: "Filtrar mi caso en 30 s",
+    ctaSecondary: "Ver qué plan me conviene",
     waMessage:
-      "Hola Zentrelab, somos empresa B2B / servicios industriales y nos interesa una carpeta web de conversión.",
+      "Hola Zentrelab, somos una empresa de servicios y queremos una página web clara para recibir cotizaciones.",
     metricsStrip: [
       { label: "Base operativa", value: "Antofagasta" },
       { label: "Cobertura", value: "Todo Chile" },
-      { label: "Cierre sugerido", value: "Filtro → /wa" },
+      { label: "Contacto", value: "Filtro → WA" },
     ],
   },
 };

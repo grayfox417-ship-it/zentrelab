@@ -80,7 +80,7 @@ export const STOCK_CONFIG = {
 
 export const SITE_CONFIG = {
   brand: "Zentrelab",
-  tagline: "Laboratorio de ingeniería web y conversión directa",
+  tagline: "Diseño web enfocado en ventas directas",
   location: "Antofagasta, Chile · Cobertura 100% remota todo Chile",
   enableAdPixels: false,
   maintenanceMonthlyClp: 45000,
@@ -90,93 +90,93 @@ export const SITE_CONFIG = {
   },
   publicContactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hola@zentrelab.cl",
   contactRefLabel: "ZENTRELAB-FUNDADOR",
-  jsBudgetLabel: "< 15 KB JS",
-  hostingLabel: "$0/mes hosting",
+  jsBudgetLabel: "Carga rápida 4G",
+  hostingLabel: "$0/mes alojamiento inicial",
 } as const;
 
 export const LAB_IDENTITY = {
   duality: {
     zen: {
       label: "Zen",
-      title: "Calma operativa",
+      title: "Tranquilidad diaria",
       summary:
-        "Sistemas que corren sin plugins rotos, sin mensualidades infladas ni fricción técnica diaria.",
+        "Una web que funciona siempre igual de bien, sin complementos que se rompan ni mensualidades infladas.",
     },
     central: {
       label: "Central",
-      title: "Central de ventas",
+      title: "Todo en un solo lugar",
       summary:
-        "Un solo núcleo donde convergen tráfico, pagos embebidos, correos transaccionales y métricas reales.",
+        "Visitas, pagos, avisos de pedido y números reales conectados en una misma página lista para vender.",
     },
   },
   manifesto:
-    "Zentrelab es un laboratorio de ingeniería web y conversión directa. Diseñamos y desplegamos sistemas digitales de alto rendimiento —desde landings de venta ultrarrápidas sin mensualidades infladas hasta tiendas de catálogo masivo con automatización comercial— pensados como la central operativa donde el tráfico de tu negocio se transforma en pagos reales.",
+    "Zentrelab crea páginas web claras y rápidas para emprendedores y empresas que quieren vender más sin enredos técnicos ni pagos mensuales inflados. Desde sitios directos para pocos productos hasta tiendas amplias con respuestas automáticas, todo queda ordenado para que cada visita pueda convertirse en un cliente real.",
   nodes: [
     {
       id: "trafico",
       code: "01",
-      label: "Tráfico",
-      zenBenefit: "Carga inmediata en 4G móvil y transiciones GPU limpias sin scripts pesados.",
+      label: "Visitas",
+      zenBenefit: "Abre al instante incluso con señal móvil 4G, sin recargar el celular.",
       centralOutcome:
-        "Hub & Spokes con message match exacto y filtro pre-WhatsApp para separar curiosos de compradores.",
-      techMetric: "< 15 KB JS animación",
-      stackTag: "Next.js App Router · Spokes",
+        "Cada anuncio lleva a la página exacta y un filtro rápido separa curiosos de clientes reales.",
+      techMetric: "Carga ágil en celular",
+      stackTag: "Páginas por anuncio · Filtro",
     },
     {
       id: "pagos",
       code: "02",
       label: "Pagos",
-      zenBenefit: "Montos autoritativos en servidor, stock atómico y cero redirecciones externas.",
+      zenBenefit: "Precios protegidos, cupos controlados en automático y cero desvíos raros.",
       centralOutcome:
-        "Checkout embebido Mercado Pago Modo B (POST /v1/orders) con reserva anti-sobreventa y webhook HMAC.",
-      techMetric: "PCI SDK v2 · TTL 120 s",
-      stackTag: "MP Orders API · Lua Redis",
+        "Mercado Pago integrado dentro de tu misma página para que nadie abandone al pagar.",
+      techMetric: "Pago directo · Stock real",
+      stackTag: "Mercado Pago integrado",
     },
     {
       id: "correos",
       code: "03",
       label: "Correos",
-      zenBenefit: "Sin bloqueos SMTP ni contraseñas frágiles: entregas HTTPS tolerantes a fallos.",
+      zenBenefit: "Sin problemas de correos que se pierden ni contraseñas que caducan.",
       centralOutcome:
-        "Confirmación automática al comprador, alerta interna de venta y aviso preventivo de cupos bajos.",
-      techMetric: "Idempotency-Key · 8 s",
-      stackTag: "Resend API HTTPS",
+        "Comprobante automático para tu cliente, aviso inmediato para ti y alerta si quedan pocos cupos.",
+      techMetric: "Avisos al instante",
+      stackTag: "Confirmaciones automáticas",
     },
     {
       id: "metricas",
       code: "04",
-      label: "Métricas",
-      zenBenefit: "Cero banner invasivo de cookies mientras no se carguen píxeles publicitarios externos.",
+      label: "Números",
+      zenBenefit: "Sin carteles molestos de cookies mientras no actives anuncios con rastreadores.",
       centralOutcome:
-        "Panel privado /admin con exclusión de IP propia, embudo por ruta y heatmap ligero SVG sin SaaS.",
-      techMetric: "$0/mes · Sin PII",
-      stackTag: "Track propio · Ley 21.719",
+        "Panel privado para ver visitas, clics y reservas reales sin pagar herramientas mensuales aparte.",
+      techMetric: "$0/mes · Privado",
+      stackTag: "Panel propio · Ley 21.719",
     },
   ] as LabNode[],
   engineeringPrinciples: [
     {
       code: "P01",
-      title: "Velocidad medida en móvil real",
+      title: "Rápida en celulares reales",
       detail:
-        "Solo propiedades GPU (transform, opacity, clip-path), fuentes variables y carga diferida de video con preload='none'.",
+        "Animaciones suaves y livianas pensadas para abrir rápido desde Instagram o Google en cualquier teléfono.",
     },
     {
       code: "P02",
-      title: "Honestidad de arquitectura",
+      title: "Recomendación honesta según tu catálogo",
       detail:
-        "Playbook propio ($0/mes hosting inicial) para 1–15 SKUs/servicios; catálogos masivos (16–300 SKUs) van al carril híbrido Opción B.",
+        "Para 1 a 15 productos o servicios armamos tu web propia ($0/mes inicial). Si vendes de 16 a 300, te recomendamos Shopify o Jumpseller.",
     },
     {
       code: "P03",
-      title: "Propiedad 100% del cliente",
+      title: "Todo queda a tu nombre",
       detail:
-        "Dominio, Mercado Pago, Resend y repositorio quedan a tu nombre. Cero secuestro técnico ni mantención obligatoria.",
+        "Tu dominio, tu cuenta de Mercado Pago, tus correos y tu sitio son 100% tuyos. Sin amarras ni mantención obligatoria.",
     },
     {
       code: "P04",
-      title: "Alcance cerrado y trazable",
+      title: "Alcance y precios cerrados",
       detail:
-        "2 rondas cerradas de revisión, valores netos desde el inicio y checklist verificable antes de publicar.",
+        "Incluye 2 rondas de ajustes, valores netos claros desde el primer día y revisión completa antes de publicar.",
     },
   ],
 } as const;
@@ -186,19 +186,19 @@ export const PLANS: PlanDefinition[] = [
     id: "base",
     code: "01",
     name: "Pack Base",
-    subtitle: "Landing o sitio directo sobre Playbook propio",
-    skuScope: "1–15 SKUs / servicios",
+    subtitle: "Tu página lista para cobrar online desde el primer día",
+    skuScope: "1 a 15 productos o servicios",
     listPriceClp: 480000,
     founderPriceClp: 350000,
     depositClp: 175000,
-    depositLabel: "Seña 50%: $175.000 CLP",
+    depositLabel: "Reserva 50%: $175.000 CLP",
     deliveryEstimate: "10–14 días hábiles",
     features: [
-      "Arquitectura Next.js + Tailwind con carga rápida y transiciones GPU (< 15 KB JS)",
-      "Checkout embebido Mercado Pago (Modo B) sin salir del sitio",
-      "Correos automáticos vía Resend API y redirección /wa sin prefetch",
-      "Panel privado /admin ($0/mes) con control de stock y analítica propia",
-      "Hosting inicial en Vercel Hobby ($0/mes) y propiedad 100% de tus cuentas",
+      "Diseño moderno a medida y carga rápida pensada para celular",
+      "Pago con Mercado Pago dentro de tu misma página, sin salir del sitio",
+      "Correos automáticos de confirmación y botón directo a WhatsApp",
+      "Panel privado ($0/mes) para ver visitas, reservas y cupos disponibles",
+      "Alojamiento inicial gratis ($0/mes) y todas las cuentas 100% a tu nombre",
     ],
     ctaLabel: "Reservar Cupo Base",
   },
@@ -206,21 +206,21 @@ export const PLANS: PlanDefinition[] = [
     id: "pro",
     code: "02",
     name: "Pack Embudo Pro",
-    subtitle: "Playbook + Spokes de campaña + automatización",
-    skuScope: "1–15 SKUs + embudo multicanal",
+    subtitle: "Página principal + páginas de campaña + filtro y respuestas automáticas",
+    skuScope: "1 a 15 productos + campañas",
     listPriceClp: 750000,
     founderPriceClp: 550000,
     depositClp: 275000,
-    depositLabel: "Seña 50%: $275.000 CLP",
+    depositLabel: "Reserva 50%: $275.000 CLP",
     badge: "Más elegido",
     featured: true,
     deliveryEstimate: "14–21 días hábiles",
     features: [
-      "Todo lo incluido en Pack Base (pasarela, correos, /admin y $0/mes hosting)",
-      "2 páginas Spoke dedicadas por ángulo comercial o servicio clave",
-      "Calificador rápido pre-WhatsApp (< 30 s) para filtrar consultas",
-      "Automatización base de respuestas (ManyChat) para comentarios y DMs",
-      "Configuración lista para escalar con tracking propio sin cookies de terceros",
+      "Todo lo del Pack Base (pagos, correos, panel privado y $0/mes inicial)",
+      "2 páginas extra pensadas para campañas de anuncios o servicios clave",
+      "Filtro rápido de 3 preguntas antes de WhatsApp para ahorrar tiempo",
+      "Respuestas automáticas base en Instagram (ManyChat) para comentarios y mensajes",
+      "Lista para crecer con anuncios y medición propia sin carteles invasivos",
     ],
     ctaLabel: "Reservar Cupo Pro",
   },
@@ -228,78 +228,78 @@ export const PLANS: PlanDefinition[] = [
     id: "masivo",
     code: "03",
     name: "Pack Catálogo Masivo — Opción B",
-    subtitle: "Carril híbrido para inventarios amplios con variantes",
-    skuScope: "Hasta 300 SKUs (Shopify / Jumpseller)",
+    subtitle: "Ideal para tiendas grandes con muchas tallas, colores o variantes",
+    skuScope: "Hasta 300 productos (Shopify / Jumpseller)",
     listPriceClp: 1650000,
     listPlus: true,
     founderPriceClp: 1250000,
     depositClp: null,
-    depositLabel: "Cotización y reserva directa",
-    badge: "Ancla Enterprise",
+    depositLabel: "Evaluación y reserva directa",
+    badge: "Catálogo amplio",
     anchorRole: true,
     deliveryEstimate: "21–30 días hábiles",
     features: [
-      "Implementación de tienda principal en Shopify o Jumpseller (hasta 300 SKUs)",
-      "1 Landing Playbook de campaña de carga rápida para productos estrella",
-      "Automatización base de respuestas para consultas frecuentes de catálogo",
-      "2 rondas cerradas de revisión y entrega ordenada del administrador",
-      "Suscripciones externas (Shopify/Jumpseller, apps, dominio) a cargo del cliente",
+      "Tienda principal en Shopify o Jumpseller lista hasta 300 productos",
+      "1 página rápida de campaña para impulsar tus productos estrella",
+      "Respuestas automáticas base para dudas frecuentes de tu catálogo",
+      "2 rondas cerradas de ajustes y entrega ordenada del panel",
+      "Mensualidades de Shopify/Jumpseller, complementos y dominio a cargo del cliente",
     ],
     ctaLabel: "Solicitar evaluación Opción B",
   },
 ];
 
 export const SCOPE_AGREEMENT_POINTS = [
-  "Incluye 2 rondas cerradas de revisión sobre la versión presentada (ajustes adicionales se cotizan aparte).",
-  "Los plazos corren desde la recepción completa del material del cliente (logo, textos base y fotos/clips).",
-  "Propiedad 100% del cliente: dominio, Mercado Pago, Resend y cuentas externas se configuran a su nombre.",
-  "Todos los valores indicados son netos. En Opción B, suscripciones de terceros corren por cuenta del cliente.",
+  "Incluye 2 rondas cerradas de ajustes sobre la versión presentada (cambios adicionales se cotizan aparte).",
+  "Los plazos empiezan cuando nos envías tu material completo (logo, textos base y fotos o videos).",
+  "Todo queda a tu nombre: dominio, Mercado Pago, correos y cuentas externas.",
+  "Todos los valores son netos. En Opción B, las mensualidades de plataformas externas las paga el cliente.",
 ] as const;
 
 export const LEGAL_DISCLOSURES = {
   netPrices:
     "Todos los precios publicados en Zentrelab son valores netos en pesos chilenos (CLP).",
   thirdPartySubscriptions:
-    "En el Pack Catálogo Masivo — Opción B, las suscripciones de plataformas externas (Shopify, Jumpseller, apps, dominio) corren directamente por cuenta del cliente.",
+    "En el Pack Catálogo Masivo — Opción B, las suscripciones de plataformas externas (Shopify, Jumpseller, complementos y dominio) corren directamente por cuenta del cliente.",
   cookiesPolicy:
-    "Mientras enableAdPixels permanezca en false, este sitio utiliza únicamente cookies técnicas esenciales, antifraude de pasarela y analítica propia sin datos personales ni rastreadores publicitarios de terceros (Ley N° 21.719 Chile).",
+    "Mientras no activemos píxeles de anuncios externos, este sitio usa solo cookies técnicas necesarias, protección antifraude de pago y medición propia sin datos personales ni rastreadores de terceros (Ley N° 21.719 Chile).",
   noGuaranteedReturns:
-    "Zentrelab implementa arquitectura técnica y de conversión bajo buenas prácticas; el desempeño comercial final depende de la oferta, tráfico, atención y operación de cada negocio.",
+    "Zentrelab entrega una web bien estructurada y lista para vender; el resultado comercial final depende de tu oferta, difusión, atención y operación.",
 } as const;
 
 export const SHOPIFY_COMPARISON_PRESETS: ShopifyPreset[] = [
   {
     id: "dtc-inicial",
-    label: "Marca DTC inicial (1–5 SKUs)",
-    description: "Plan Basic + 2 apps básicas (reviews / WhatsApp o upsell)",
+    label: "Tienda pequeña (1–5 productos)",
+    description: "Plan básico + 2 complementos (reseñas, botón WhatsApp o promos)",
     shopifyMonthlyUsd: 29,
     appsMonthlyUsd: 25,
     fxUsdClp: 950,
     monthlySalesClp: 1500000,
     extraPlatformFeePct: 2,
-    notes: "Estimación referencial a dólar $950 CLP con 2% de comisión adicional por pasarela externa.",
+    notes: "Estimación con dólar a $950 CLP y 2% extra por usar medios de pago externos.",
   },
   {
     id: "dtc-activa",
-    label: "Marca activa en pauta (6–15 SKUs)",
-    description: "Plan Basic + 4 apps (bundles, email, popup, checkout extra)",
+    label: "Tienda con anuncios (6–15 productos)",
+    description: "Plan básico + 4 complementos (packs, correos, avisos y pagos)",
     shopifyMonthlyUsd: 39,
     appsMonthlyUsd: 55,
     fxUsdClp: 950,
     monthlySalesClp: 3500000,
     extraPlatformFeePct: 2,
-    notes: "Supone suscripción mensual en USD + apps típicas + 2% por pasarela externa.",
+    notes: "Incluye suscripción mensual en dólares, complementos habituales y 2% extra por venta.",
   },
   {
     id: "servicios-ghl",
-    label: "Servicios / B2B (vs. funnel USD)",
-    description: "Software de embudos + hosting de video externo (~$97 USD/mes)",
+    label: "Negocio de servicios o empresas",
+    description: "Herramienta de embudos + video externo (~$97 USD/mes)",
     shopifyMonthlyUsd: 97,
     appsMonthlyUsd: 19,
     fxUsdClp: 950,
     monthlySalesClp: 0,
     extraPlatformFeePct: 0,
-    notes: "Referencia para negocios de servicios que pagan plataformas mensuales solo para calificar leads.",
+    notes: "Referencia para negocios que pagan mensualidades solo para recibir cotizaciones.",
   },
 ];
 
@@ -307,25 +307,25 @@ export const QUALIFIER_STEPS: QualifierStep[] = [
   {
     id: "skus",
     stepNumber: "01",
-    question: "¿Cuántos productos o servicios principales necesitas vender?",
-    helper: "El Playbook propio ($0/mes) está optimizado para 1–15 ítems.",
+    question: "¿Cuántos productos o servicios principales vendes?",
+    helper: "Nuestra web propia ($0/mes inicial) rinde mejor con 1 a 15 opciones.",
     options: [
       {
         value: "1-5",
         label: "1 a 5 productos o servicios",
-        hint: "Ideal para landing directa o servicio de alto ticket",
+        hint: "Ideal para vender directo o ofrecer servicios de alto valor",
         weight: "base",
       },
       {
         value: "6-15",
         label: "6 a 15 productos o servicios",
-        hint: "Calza perfecto con Playbook propio + Spokes",
+        hint: "Calza muy bien con web propia + páginas por campaña",
         weight: "pro",
       },
       {
         value: "16-300",
-        label: "16 a 300 SKUs con tallas / variantes",
-        hint: "Derivamos al carril híbrido Opción B sin forzar código",
+        label: "16 a 300 productos con tallas o colores",
+        hint: "Te recomendamos Shopify o Jumpseller (Opción B)",
         weight: "masivo",
       },
     ],
@@ -333,48 +333,48 @@ export const QUALIFIER_STEPS: QualifierStep[] = [
   {
     id: "urgencia",
     stepNumber: "02",
-    question: "¿Cuándo quieres lanzar o renovar tu embudo?",
-    helper: "Trabajamos con cupos Fundador acotados para cuidar la entrega.",
+    question: "¿Para cuándo quieres tener tu web lista?",
+    helper: "Tomamos pocos cupos Fundador para cuidar cada entrega.",
     options: [
       {
         value: "ahora",
         label: "Este mes (prioridad alta)",
-        hint: "Reservar seña 50% para congelar valor Fundador",
+        hint: "Reserva el 50% para congelar el valor Fundador",
       },
       {
         value: "30-60",
         label: "En 30 a 60 días",
-        hint: "Planificar brief, material visual y estructura",
+        hint: "Organizar textos, fotos y estructura con calma",
       },
       {
         value: "evaluando",
-        label: "Solo estoy evaluando costos",
-        hint: "Revisar comparativa a 12 meses y demos en vivo",
+        label: "Solo estoy comparando opciones",
+        hint: "Revisa el ahorro anual y los ejemplos en vivo",
       },
     ],
   },
   {
     id: "negocio",
     stepNumber: "03",
-    question: "¿Qué tipo de cierre necesita tu negocio hoy?",
-    helper: "Ajustamos el flujo entre pasarela directa, agenda o WhatsApp.",
+    question: "¿Cómo cierras tus ventas hoy?",
+    helper: "Adaptamos el recorrido a pago en línea, agenda o WhatsApp.",
     options: [
       {
         value: "dtc",
-        label: "Venta directa online (producto físico)",
-        hint: "Checkout Mercado Pago embebido sin salir del sitio",
+        label: "Venta directa online (productos)",
+        hint: "Mercado Pago dentro de tu web sin salir del sitio",
         weight: "base",
       },
       {
         value: "embudo",
-        label: "Pauta en Instagram + WhatsApp / DM",
-        hint: "Spokes por anuncio + automatización ManyChat",
+        label: "Anuncios en Instagram + WhatsApp",
+        hint: "Páginas por anuncio y respuestas automáticas",
         weight: "pro",
       },
       {
         value: "b2b",
-        label: "Cotizaciones B2B / servicios locales",
-        hint: "Credibilidad técnica + calificador pre-WhatsApp",
+        label: "Cotizaciones para empresas o servicios",
+        hint: "Presentación clara + filtro antes de WhatsApp",
         weight: "pro",
       },
     ],
@@ -385,50 +385,50 @@ export const PILOT_DEMOS = [
   {
     id: "fwp-24b",
     slotId: "demo-fwp24b",
-    label: "Demo 01 · Live",
+    label: "Ejemplo 01 · En vivo",
     name: "fwp-24b",
-    category: "Marca DTC · Venta directa",
+    category: "Tienda directa",
     summary:
-      "Embudo real de producto físico con checkout embebido Mercado Pago, carga rápida en móvil y panel /admin propio.",
+      "Página real de producto físico con pago Mercado Pago integrado, carga rápida en celular y panel propio de pedidos.",
     url: SITE_CONFIG.demoUrls.fwp24b,
     spokeHref: "/marcas-dtc",
     external: true,
-    metrics: ["1–15 SKUs", "Pago embebido", "Live en Vercel"],
+    metrics: ["1–15 productos", "Pago en la web", "En vivo"],
   },
   {
     id: "forjax",
     slotId: "demo-forjax",
-    label: "Demo 02 · En cola Fase 2",
+    label: "Ejemplo 02 · Próximamente",
     name: "FORJAX — Servicios Industriales",
-    category: "B2B Industrial · Antofagasta",
+    category: "Empresas · Antofagasta",
     summary:
-      "Carpeta corporativa interactiva con fichas técnicas en drawer nativo, copy-to-clipboard para licitaciones y calificador B2B.",
+      "Presentación corporativa con fichas claras de servicios, copia rápida del correo para cotizaciones y filtro de consultas.",
     url: SITE_CONFIG.demoUrls.forjax,
     spokeHref: "/servicios-industriales",
     external: false,
-    metrics: ["Antofagasta", "Drawers <dialog>", "B2B High-Ticket"],
+    metrics: ["Antofagasta", "Fichas rápidas", "Cotizaciones"],
   },
 ] as const;
 
 export const VAULT_STYLES: VaultStylePreview[] = [
   {
     id: "editorial-mineral",
-    name: "Editorial Mineral & Acero",
-    idealFor: "B2B industrial, construcción y marcas sobrias (estilo oficial Zentrelab).",
+    name: "Mineral & Acero",
+    idealFor: "Empresas industriales, construcción y marcas sobrias (estilo de Zentrelab).",
     swatches: ["#F4F2ED", "#111315", "#D94E1F", "#DCD8CE"],
     refs: "constructiondesourdy.com · locomotive.ca",
   },
   {
     id: "obsidiana-dtc",
-    name: "Obsidiana & Voltaje DTC",
-    idealFor: "Productos físicos de alto contraste, suplementos y campañas performance.",
+    name: "Oscuro & Alto Contraste",
+    idealFor: "Productos físicos llamativos, suplementos y campañas de anuncios.",
     swatches: ["#090B0E", "#12161C", "#C6F432", "#38BDF8"],
     refs: "drinklmnt.com · replo.app",
   },
   {
     id: "boutique-tinta",
-    name: "Boutique Editorial & Tinta",
-    idealFor: "Clínicas estéticas, consultoría high-ticket y marcas gourmet.",
+    name: "Boutique & Elegante",
+    idealFor: "Clínicas estéticas, asesorías y marcas gourmet o de cuidado personal.",
     swatches: ["#FAF8F4", "#122620", "#C58B3B", "#E6E1D6"],
     refs: "minifundi.coffee · onepagelove",
   },
@@ -436,34 +436,34 @@ export const VAULT_STYLES: VaultStylePreview[] = [
 
 export const FAQS: FaqItem[] = [
   {
-    question: "¿Por qué dicen hosting inicial $0/mes? ¿Hay letra chica?",
+    question: "¿Por qué dicen alojamiento inicial $0/mes? ¿Hay letra chica?",
     answer:
-      "Utilizamos el plan Hobby gratuito de Vercel (suficiente para la mayoría de pymes con 1–15 SKUs/servicios) junto a Upstash Redis y Resend en capa gratuita. Solo pagas dominio propio (~$10–$15 USD o tarifa .cl anual) y la comisión estándar de Mercado Pago por transacción aprobada. Si tu tráfico crece al punto de superar la capa gratuita, el proyecto migra sin ataduras porque todas las cuentas están a tu nombre.",
+      "Armamos tu web sobre planes gratuitos de hosting, base de datos y correos que cubren sin problema la operación inicial de la mayoría de pymes (1 a 15 productos o servicios). Solo pagas tu dominio anual (~$10.000–$15.000 CLP al año) y la comisión normal de Mercado Pago por cada venta. Si creces mucho más adelante, puedes subir de plan sin perder nada porque todo está a tu nombre.",
   },
   {
-    question: "¿Por qué limitan el Playbook propio a 1–15 SKUs?",
+    question: "¿Por qué limitan la web propia a 1–15 productos?",
     answer:
-      "Para ofrecer máxima velocidad móvil, costo $0/mes y cero mantenimiento complejo, nuestro Playbook brilla en ofertas enfocadas (1–15 productos o servicios). Si manejas 16 a 300 SKUs con tallas, colores o sincronización de inventario masivo, te derivamos honestamente al Pack Catálogo Masivo — Opción B (Shopify/Jumpseller + landing de campaña).",
+      "Porque así aseguramos carga rápida en celular, costo inicial $0/mes y cero mantenimiento complicado. Si manejas entre 16 y 300 productos con tallas, colores o mucho inventario, te derivamos de forma honesta al Pack Catálogo Masivo — Opción B (Shopify o Jumpseller + 1 página de campaña).",
   },
   {
     question: "¿Qué incluye la mantención opcional de $45.000 CLP/mes?",
     answer:
-      "No es obligatoria y no ata tu hosting. Cubre cambios comerciales menores (precios, textos, banners, actualización de cupos), revisión periódica de formularios/pasarela y monitoreo técnico de la web.",
+      "No es obligatoria y no ata tu sitio. Cubre cambios pequeños del mes (precios, textos, banners, cupos), revisión periódica de formularios/pagos y chequeo técnico general.",
   },
   {
-    question: "¿Cómo funciona la seña del 50% en los Cupos Fundador?",
+    question: "¿Cómo funciona la reserva del 50% en los Cupos Fundador?",
     answer:
-      "Al reservar Pack Base ($175.000 CLP) o Pack Embudo Pro ($275.000 CLP) congelas el precio Fundador y tu fecha de arranque. El saldo restante (50%) se paga contra entrega de la versión aprobada antes del traspaso al dominio final. Todos los valores son netos.",
+      "Al reservar Pack Base ($175.000 CLP) o Pack Embudo Pro ($275.000 CLP) congelas el precio Fundador y tu fecha de inicio. El 50% restante se paga cuando apruebas la web lista, antes de conectarla a tu dominio final. Todos los valores son netos.",
   },
   {
-    question: "¿El sitio muestra banner de cookies?",
+    question: "¿La página muestra carteles de cookies?",
     answer:
-      "No mientras no cargues píxeles publicitarios de terceros (Meta, Google Ads, TikTok). Operamos únicamente con cookies técnicas necesarias, antifraude de pasarela y analítica propia sin datos personales ni terceros, declarado transparentemente en /privacidad (Ley N° 21.719 Chile). Si más adelante activas Ads con píxeles, encendemos un micro-banner de consentimiento.",
+      "No mientras no actives anuncios con rastreadores externos (Meta, Google Ads, TikTok). Solo usamos cookies técnicas necesarias para que la web y el pago funcionen bien, más medición propia sin datos personales, explicado en /privacidad (Ley N° 21.719 Chile). Si después activas esos anuncios, añadimos un aviso simple de consentimiento.",
   },
   {
-    question: "¿Qué pasa si quiero cambios adicionales después de aprobar el diseño?",
+    question: "¿Qué pasa si quiero cambios extra después de aprobar el diseño?",
     answer:
-      "Cada proyecto incluye 2 rondas cerradas de revisión sobre la versión entregada para evitar atrasos infinitos. Cambios mayores fuera de alcance o rondas adicionales se cotizan por escrito antes de ejecutarse.",
+      "Cada proyecto incluye 2 rondas cerradas de ajustes para terminar a tiempo. Si necesitas cambios grandes fuera de lo acordado o rondas adicionales, se cotizan por escrito antes de hacerlos.",
   },
 ];
 

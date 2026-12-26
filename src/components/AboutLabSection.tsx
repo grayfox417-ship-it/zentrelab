@@ -34,7 +34,7 @@ export function AboutLabSection() {
                 </span>
                 <span className="text-[#111315]">Central</span>
                 <span className="block text-xl font-medium text-[#111315]/70 sm:mt-1 sm:text-2xl">
-                  Calma operativa conectada a tu central de ventas.
+                  Tranquilidad para operar, todo conectado para vender.
                 </span>
               </h2>
             </div>
@@ -44,7 +44,7 @@ export function AboutLabSection() {
               onClick={() => setDrawerOpen(true)}
               className="inline-flex min-h-[48px] shrink-0 items-center justify-center border border-[#111315] bg-[#F4F2ED] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
             >
-              Manifiesto técnico →
+              Cómo trabajamos →
             </button>
           </div>
         </RevealOnScroll>
@@ -57,7 +57,7 @@ export function AboutLabSection() {
                 “{LAB_IDENTITY.manifesto}”
               </p>
               <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#DCD8CE] pt-3 font-mono text-[11px] uppercase tracking-wider text-[#111315]/60">
-                <span>{SITE_CONFIG.brand} · Antofagasta, Chile</span>
+                <span>{SITE_CONFIG.brand} · Chile</span>
                 <span>{SITE_CONFIG.jsBudgetLabel} · {SITE_CONFIG.hostingLabel}</span>
               </footer>
             </blockquote>
@@ -93,16 +93,16 @@ export function AboutLabSection() {
           <div className="border border-[#111315] bg-[#111315] text-[#F4F2ED]">
             <div className="flex flex-col gap-3 border-b border-white/15 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <span className="font-mono text-[11px] uppercase tracking-wider text-white/65">
-                Arquitectura de la central operativa · Explora cada nodo
+                Cómo funciona tu web por dentro · Explora cada pieza
               </span>
               <span className="font-mono text-[11px] text-[#D94E1F]">
-                4 módulos conectados
+                4 partes conectadas
               </span>
             </div>
 
             <div
               role="tablist"
-              aria-label="Nodos de la central operativa Zentrelab"
+              aria-label="Partes conectadas de una web Zentrelab"
               className="grid grid-cols-2 border-b border-white/15 sm:grid-cols-4"
             >
               {LAB_IDENTITY.nodes.map((node) => {
@@ -121,7 +121,7 @@ export function AboutLabSection() {
                     }`}
                   >
                     <span className="font-mono text-[10px] uppercase tracking-wider opacity-80">
-                      Nodo {node.code}
+                      Paso {node.code}
                     </span>
                     <span className="mt-0.5 font-bricolage text-base font-bold">
                       {node.label}
@@ -151,7 +151,7 @@ export function AboutLabSection() {
               <div className="grid gap-4 sm:grid-cols-2 md:col-span-8">
                 <div className="border border-white/15 bg-white/5 p-4">
                   <p className="font-mono text-[10px] uppercase tracking-wider text-white/60">
-                    Efecto Zen (sin fricción)
+                    Qué te evita (Zen)
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-white/85">
                     {activeNode.zenBenefit}
@@ -159,7 +159,7 @@ export function AboutLabSection() {
                 </div>
                 <div className="border border-[#D94E1F]/50 bg-[#D94E1F]/10 p-4">
                   <p className="font-mono text-[10px] uppercase tracking-wider text-[#F6B094]">
-                    Efecto Central (conversión)
+                    Qué logra (Central)
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-white/90">
                     {activeNode.centralOutcome}
@@ -176,8 +176,8 @@ export function AboutLabSection() {
             <figure className="border border-[#CFC9BC] bg-[#F4F2ED]">
               <MediaSlot id="about-lab-static" className="border-x-0 border-t-0" />
               <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 font-mono text-[11px] text-[#111315]/70">
-                <span>Slot estático · WebP editorial (&lt; 120 KB)</span>
-                <span className="text-[#D94E1F]">about-lab-static</span>
+                <span>Estudio · Diseño editorial 4:3</span>
+                <span className="text-[#D94E1F]">Zentrelab</span>
               </figcaption>
             </figure>
           </RevealOnScroll>
@@ -186,8 +186,8 @@ export function AboutLabSection() {
             <figure className="border border-[#CFC9BC] bg-[#F4F2ED]">
               <MediaSlot id="about-lab-dynamic" className="border-x-0 border-t-0" />
               <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 font-mono text-[11px] text-[#111315]/70">
-                <span>Reel dual 16:9 · Consola + 4 nodos (con sonido)</span>
-                <span className="text-[#D94E1F]">about-lab-dynamic</span>
+                <span>Reel interactivo · Consola + 4 nodos 16:9</span>
+                <span className="text-[#D94E1F]">Con sonido opcional</span>
               </figcaption>
             </figure>
           </RevealOnScroll>
@@ -197,8 +197,8 @@ export function AboutLabSection() {
       <NativeDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        title="Manifiesto técnico · Zentrelab"
-        subtitle="Principios de ingeniería web y conversión directa"
+        title="Cómo trabajamos · Zentrelab"
+        subtitle="Simple, claro y pensado para vender"
         panelClassName="bg-[#F4F2ED] text-[#111315] border-l border-[#111315]"
         headerClassName="border-b border-[#DCD8CE] bg-[#EAE6DC]"
         closeButtonClassName="border-[#111315] text-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"

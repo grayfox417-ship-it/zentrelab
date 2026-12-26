@@ -139,8 +139,8 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     aspectClass: "aspect-[4/5]",
     sizes: "(min-width: 1024px) 38vw, 100vw",
     priority: true,
-    alt: "Recorrido vertical de producto físico y checkout embebido",
-    label: "SPOKE DTC · VERTICAL 4:5",
+    alt: "Recorrido vertical de tienda de productos y pago integrado",
+    label: "TIENDAS · VERTICAL 4:5",
     spec: {
       desktopSize: "440×550 px",
       mobileSize: "335×419 px",
@@ -155,8 +155,8 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     aspectClass: "aspect-[16/10]",
     sizes: "(min-width: 1024px) 44vw, 100vw",
     priority: true,
-    alt: "Servicios industriales B2B y operaciones en Antofagasta",
-    label: "SPOKE B2B · INDUSTRIAL 16:10",
+    alt: "Servicios industriales y operaciones para empresas en Antofagasta",
+    label: "EMPRESAS · INDUSTRIAL 16:10",
     spec: {
       desktopSize: "520×325 px",
       mobileSize: "335×209 px",

@@ -819,7 +819,7 @@ export function MediaSlot({ id, className = "" }: MediaSlotProps) {
             <span className="h-1.5 w-1.5 rounded-full bg-[#111315]/25" />
             <span className="h-1.5 w-1.5 rounded-full bg-[#111315]/25" />
             <span className="ml-auto font-mono text-[9px] text-[#111315]/50">
-              {slot.id}
+              vista previa
             </span>
           </div>
           <div className="mt-2.5 space-y-1.5">

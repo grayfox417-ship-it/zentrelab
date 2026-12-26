@@ -44,26 +44,26 @@ export function HubClient() {
               <RevealOnScroll>
                 <div className="inline-flex flex-wrap items-center gap-2 border border-[#111315]/20 bg-[#EAE6DC] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider">
                   <span className="h-2 w-2 rounded-full bg-[#D94E1F]" />
-                  <span>Antofagasta · Cobertura todo Chile</span>
+                  <span>Cobertura remota · Todo Chile</span>
                 </div>
                 <h1 className="mt-6 font-bricolage text-4xl font-bold leading-[1.03] tracking-tight sm:text-6xl lg:text-[62px]">
-                  Sitios web hechos para cerrar ventas, sin mensualidades fijas.
+                  Tu página web lista para vender, sin pagar mensualidades fijas.
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-[#111315]/75 sm:text-lg">
-                  Construimos embudos rápidos en Next.js con pasarela Mercado Pago embebida, correos automáticos y panel propio para tiendas de venta directa y servicios para empresas en Chile.
+                  Creamos sitios rápidos con Mercado Pago integrado, correos automáticos y un panel simple para tiendas de venta directa y servicios para empresas en Chile.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <a
                     href="#planes"
                     className="inline-flex min-h-[48px] items-center justify-center bg-[#D94E1F] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
                   >
-                    Ver planes Cupo Fundador →
+                    Ver planes Fundador →
                   </a>
                   <a
                     href="#calificador"
                     className="inline-flex min-h-[48px] items-center justify-center border border-[#111315] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
                   >
-                    Filtrar en 30 segundos
+                    ¿Cuál plan me conviene?
                   </a>
                 </div>
               </RevealOnScroll>
@@ -74,18 +74,18 @@ export function HubClient() {
                 <MediaSlot id="hero-showcase" />
                 <div className="grid grid-cols-3 divide-x divide-white/15 border border-t-0 border-[#111315] bg-[#111315] text-[#F4F2ED]">
                   <div className="px-3 py-3 sm:px-4">
-                    <p className="font-mono text-[10px] uppercase text-white/55">Hosting</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold">$0/mes</p>
+                    <p className="font-mono text-[10px] uppercase text-white/55">Alojamiento</p>
+                    <p className="mt-0.5 font-mono text-sm font-semibold">$0/mes inicial</p>
                   </div>
                   <div className="px-3 py-3 sm:px-4">
-                    <p className="font-mono text-[10px] uppercase text-white/55">Animación</p>
+                    <p className="font-mono text-[10px] uppercase text-white/55">Velocidad</p>
                     <p className="mt-0.5 font-mono text-sm font-semibold text-[#D94E1F]">
-                      &lt; 15 KB
+                      Ultra rápida
                     </p>
                   </div>
                   <div className="px-3 py-3 sm:px-4">
-                    <p className="font-mono text-[10px] uppercase text-white/55">Playbook</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold">1–15 SKUs</p>
+                    <p className="font-mono text-[10px] uppercase text-white/55">Ideal para</p>
+                    <p className="mt-0.5 font-mono text-sm font-semibold">1–15 productos</p>
                   </div>
                 </div>
               </RevealOnScroll>
@@ -97,21 +97,21 @@ export function HubClient() {
             <div className="mx-auto grid max-w-6xl divide-y divide-[#DCD8CE] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               <div className="px-5 py-4 sm:px-8">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/60">
-                  01 · Pasarela
+                  01 · Pagos
                 </p>
-                <p className="mt-1 text-sm font-semibold">Mercado Pago Modo B embebido</p>
+                <p className="mt-1 text-sm font-semibold">Mercado Pago directo en tu página</p>
               </div>
               <div className="px-5 py-4 sm:px-8">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/60">
                   02 · Control
                 </p>
-                <p className="mt-1 text-sm font-semibold">Panel /admin con analítica propia</p>
+                <p className="mt-1 text-sm font-semibold">Panel privado para ver visitas y reservas</p>
               </div>
               <div className="px-5 py-4 sm:px-8">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/60">
-                  03 · Privacidad
+                  03 · Sin relleno
                 </p>
-                <p className="mt-1 text-sm font-semibold">Cero banner de cookies sin Ads</p>
+                <p className="mt-1 text-sm font-semibold">Sin carteles molestos de cookies al inicio</p>
               </div>
             </div>
           </div>
@@ -127,14 +127,14 @@ export function HubClient() {
               <div className="flex flex-col gap-4 border-b border-[#111315] pb-6 md:flex-row md:items-end md:justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                    02 / Arquitectura de oferta
+                    02 / Planes y valores
                   </span>
                   <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-5xl">
-                    Tres niveles. Valores cerrados.
+                    Tres planes. Precios claros.
                   </h2>
                 </div>
                 <p className="max-w-sm text-sm leading-relaxed text-[#111315]/75">
-                  Todos los montos son <strong>netos</strong>. Cupos Fundador acotados con reserva del 50% en Pack Base y Embudo Pro.
+                  Todos los montos son <strong>netos</strong>. En Pack Base y Embudo Pro reservas tu cupo Fundador pagando solo el 50%.
                 </p>
               </div>
             </RevealOnScroll>
@@ -255,10 +255,10 @@ export function HubClient() {
                 <span className="font-mono font-semibold">
                   {formatClp(SITE_CONFIG.maintenanceMonthlyClp)} / mes
                 </span>{" "}
-                <span>(cambios comerciales y monitoreo técnico, sin atar el hosting).</span>
+                <span>(cambios del mes y revisión técnica, sin atar tu web).</span>
               </p>
               <span className="shrink-0 font-mono text-xs text-[#111315]/70">
-                Opción B: suscripciones externas a cargo del cliente.
+                Opción B: mensualidades externas a cargo del cliente.
               </span>
             </div>
           </div>
@@ -270,10 +270,10 @@ export function HubClient() {
             <RevealOnScroll>
               <div className="mb-6">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                  03 / Ingeniería financiera
+                  03 / Ahorro anual
                 </span>
                 <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                  Calculadora a 12 meses vs. plataformas mensuales
+                  Compara 1 año vs. pagar mensualidades
                 </h2>
               </div>
               <ShopifySavingsCalc theme="mineral" />
@@ -290,13 +290,13 @@ export function HubClient() {
             <RevealOnScroll>
               <div className="mb-6 max-w-2xl">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                  04 / Filtro pre-pago
+                  04 / Recomendador rápido
                 </span>
                 <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                  Define tu plan ideal antes de agendar o reservar
+                  Descubre qué plan te conviene antes de reservar
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#111315]/75">
-                  3 preguntas en menos de 30 segundos para recomendarte el carril correcto (Playbook propio 1–15 SKUs o Opción B híbrida).
+                  Responde 3 preguntas en 30 segundos y te indicamos la mejor opción según el tamaño de tu negocio.
                 </p>
               </div>
               <QualifierFlow
@@ -314,10 +314,10 @@ export function HubClient() {
               <div className="flex flex-col gap-3 border-b border-[#DCD8CE] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                    05 / Vitrina piloto &amp; rutas por nicho
+                    05 / Ejemplos y rubros
                   </span>
                   <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                    Demos en comercio directo y servicios B2B
+                    Ejemplos para tiendas y empresas de servicios
                   </h2>
                 </div>
                 <CopyToClipboard
@@ -368,10 +368,10 @@ export function HubClient() {
                         ) : (
                           <button
                             type="button"
-                            onClick={() => openPlan("pro", "Referencia demo: FORJAX B2B Industrial")}
+                            onClick={() => openPlan("pro", "Referencia ejemplo: FORJAX Empresas")}
                             className="inline-flex min-h-[44px] items-center bg-[#111315] px-5 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
                           >
-                            Cotizar enfoque B2B →
+                            Cotizar para mi empresa →
                           </button>
                         )}
                         <Link
@@ -393,14 +393,14 @@ export function HubClient() {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-                      ZVault · Direcciones adaptables
+                      Diseños adaptables
                     </p>
                     <h3 className="mt-1 font-bricolage text-xl font-bold">
-                      No vendemos plantillas repetidas: adaptamos la estética al rubro
+                      No usamos plantillas repetidas: adaptamos el estilo a tu marca
                     </h3>
                   </div>
                   <span className="font-mono text-[11px] text-[#111315]/60">
-                    3 sistemas base listos (&lt; 15 KB JS)
+                    3 estilos base listos
                   </span>
                 </div>
                 <div className="mt-5 grid gap-4 md:grid-cols-3">
@@ -436,7 +436,7 @@ export function HubClient() {
                 06 / Preguntas frecuentes
               </span>
               <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                Respuestas directas antes de reservar
+                Dudas frecuentes antes de empezar
               </h2>
             </RevealOnScroll>
             <div className="mt-8 divide-y divide-[#CFC9BC] border-y border-[#CFC9BC]">

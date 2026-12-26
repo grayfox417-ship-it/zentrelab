@@ -415,7 +415,7 @@ export function EmbeddedCheckoutDrawer({
               </div>
               {activePlan.id !== "masivo" && cfg && !cfg.mpConfigured ? (
                 <p className="sm:col-span-2 border border-[#D94E1F]/30 bg-[#D94E1F]/10 px-3 py-2 text-xs text-[#7D280C]">
-                  Modo reserva asistida activo mientras se cargan las llaves live de Mercado Pago en Vercel.
+                  Reserva asistida: déjanos tus datos y coordinamos tu cupo directamente contigo.
                 </p>
               ) : null}
             </div>
@@ -447,7 +447,7 @@ export function EmbeddedCheckoutDrawer({
             prefetch={false}
             className="inline-flex min-h-[44px] w-full items-center justify-center border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
           >
-            Continuar por WhatsApp (/wa) ↗
+            Continuar por WhatsApp ↗
           </Link>
 
           {feedback ? (

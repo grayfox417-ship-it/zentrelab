@@ -18,7 +18,7 @@ export function ScopeCheckbox({
   return (
     <div className={`rounded-xl border p-4 ${surfaceClassName}`}>
       <p className="font-mono text-[11px] font-semibold uppercase tracking-wider opacity-80">
-        Acuerdo de Alcance Cerrado (obligatorio)
+        Condiciones claras antes de reservar
       </p>
       <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed opacity-85">
         {SCOPE_AGREEMENT_POINTS.map((point) => (
@@ -42,7 +42,7 @@ export function ScopeCheckbox({
           className="h-5 w-5 shrink-0 accent-current"
         />
         <span>
-          Confirmo haber leído el alcance cerrado (2 rondas de revisión, propiedad 100% de cuentas y valores netos).
+          Confirmo haber leído las condiciones (2 rondas de ajustes, cuentas 100% a mi nombre y valores netos).
         </span>
       </label>
     </div>

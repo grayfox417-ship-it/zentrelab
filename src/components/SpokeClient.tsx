@@ -102,7 +102,7 @@ export function SpokeClient({ slug }: SpokeClientProps) {
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <RevealOnScroll>
               <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                01 / Diagnóstico del rubro
+                01 / Problemas habituales
               </span>
               <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
                 Qué resolvemos primero
@@ -129,7 +129,7 @@ export function SpokeClient({ slug }: SpokeClientProps) {
           <div className="mx-auto grid max-w-6xl gap-8 px-5 sm:px-8 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                02 / Pack recomendado
+                02 / Plan recomendado
               </span>
               <h2 className="mt-2 font-bricolage text-3xl font-bold sm:text-4xl">
                 {recommended.name}
@@ -169,7 +169,7 @@ export function SpokeClient({ slug }: SpokeClientProps) {
 
             <div className="border border-white/15 bg-white/5 p-6 lg:col-span-6">
               <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-3 font-mono text-[11px] uppercase tracking-wider text-white/65">
-                <span>Entregables clave</span>
+                <span>Qué incluye</span>
                 <span>{spoke.demoLabel}</span>
               </div>
               <ul className="mt-4 space-y-3 text-sm text-white/85">
@@ -192,7 +192,7 @@ export function SpokeClient({ slug }: SpokeClientProps) {
                   href="/#planes"
                   className="font-mono text-xs text-white/75 underline hover:text-[#D94E1F]"
                 >
-                  Comparar los 3 planes →
+                  Ver los 3 planes →
                 </Link>
               </div>
             </div>
