@@ -7,6 +7,7 @@ import { MEDIA_SLOTS, type MediaSlotConfig, type MediaSlotId } from "@/config/me
 interface MediaSlotProps {
   id: MediaSlotId;
   className?: string;
+  preferSoundOn?: boolean;
 }
 
 function smoothstep(t: number): number {
@@ -62,7 +63,15 @@ interface FadeState {
   durationMs: number;
 }
 
-function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; className?: string }) {
+function DualVideoReel({
+  slot,
+  className = "",
+  preferSoundOn = false,
+}: {
+  slot: MediaSlotConfig;
+  className?: string;
+  preferSoundOn?: boolean;
+}) {
   const reel = slot.videoReel!;
   const crossfadeSec = slot.crossfadeSec ?? 1.1;
   const switchAtSec = slot.switchAtSec ?? 8.65;
@@ -70,11 +79,14 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
   const containerRef = useRef<HTMLDivElement>(null);
   const v0Ref = useRef<HTMLVideoElement>(null);
   const v1Ref = useRef<HTMLVideoElement>(null);
+  const audioBtnRef = useRef<HTMLButtonElement>(null);
   const videoRefs = [v0Ref, v1Ref] as const;
 
   const activeIdxRef = useRef<0 | 1>(0);
   const fadeRef = useRef<FadeState | null>(null);
   const isMutedRef = useRef(true);
+  const userMutedRef = useRef(false);
+  const audioUnlockedRef = useRef(false);
   const isInViewRef = useRef(Boolean(slot.priority));
   const unmuteStartedAtRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
@@ -135,11 +147,11 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
           }
         }
       },
-      { rootMargin: "350px 0px" }
+      { rootMargin: preferSoundOn ? "900px 0px" : "350px 0px" }
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [shouldLoad]);
+  }, [shouldLoad, preferSoundOn]);
 
   // Sequential RAM buffering: Clip 1 first for instant start, then Clip 2 in background
   useEffect(() => {
@@ -182,6 +194,87 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldLoad, reel[0].src, reel[1]?.src]);
 
+  const primeStandbyUnmuted = useCallback(
+    (standbyIdx: 0 | 1) => {
+      const standbyEl = getVideo(standbyIdx);
+      if (!standbyEl || !sourcesRef.current[standbyIdx] || fadeRef.current || userMutedRef.current) {
+        return;
+      }
+      setSafeVolume(standbyEl, 0.01);
+      standbyEl.muted = false;
+      const p = standbyEl.play();
+      if (p) {
+        p.then(() => {
+          if (!fadeRef.current && activeIdxRef.current !== standbyIdx) {
+            standbyEl.pause();
+            standbyEl.currentTime = 0;
+          }
+          if (userMutedRef.current) {
+            standbyEl.muted = true;
+          }
+        }).catch(() => {});
+      }
+    },
+    [getVideo]
+  );
+
+  const attemptPlayActive = useCallback(
+    (wantSound: boolean) => {
+      const curIdx = activeIdxRef.current;
+      const activeEl = getVideo(curIdx);
+      if (!activeEl || reducedMotionRef.current || !sourcesRef.current[curIdx]) return;
+
+      if (wantSound && !userMutedRef.current) {
+        activeEl.muted = false;
+        setSafeVolume(activeEl, 0.02);
+        unmuteStartedAtRef.current = performance.now();
+        const p = activeEl.play();
+        if (p) {
+          p.then(() => {
+            if (userMutedRef.current) {
+              activeEl.muted = true;
+              isMutedRef.current = true;
+              setIsMuted(true);
+              unmuteStartedAtRef.current = null;
+              return;
+            }
+            if (isInViewRef.current && activeEl.paused) {
+              activeEl.muted = true;
+              isMutedRef.current = true;
+              setIsMuted(true);
+              audioUnlockedRef.current = false;
+              unmuteStartedAtRef.current = null;
+              activeEl.play().catch(() => {});
+              return;
+            }
+            if (!isInViewRef.current) {
+              activeEl.pause();
+            }
+            audioUnlockedRef.current = true;
+            isMutedRef.current = false;
+            setIsMuted(false);
+            primeStandbyUnmuted(curIdx === 0 ? 1 : 0);
+          }).catch(() => {
+            audioUnlockedRef.current = false;
+            activeEl.muted = true;
+            isMutedRef.current = true;
+            setIsMuted(true);
+            unmuteStartedAtRef.current = null;
+            if (isInViewRef.current && !reducedMotionRef.current) {
+              activeEl.play().catch(() => {});
+            }
+          });
+        }
+      } else {
+        activeEl.muted = true;
+        isMutedRef.current = true;
+        setIsMuted(true);
+        activeEl.play().catch(() => {});
+      }
+    },
+    [getVideo, primeStandbyUnmuted]
+  );
+
   // Start Clip 1 when source attaches + pause/resume with viewport visibility
   useEffect(() => {
     const node = containerRef.current;
@@ -190,10 +283,13 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
 
     if (src0 && !hasStartedFirstRef.current) {
       hasStartedFirstRef.current = true;
+      const rect = node.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      isInViewRef.current = rect.top < vh * 0.88 && rect.bottom > vh * 0.12;
       v0.style.opacity = "1";
       v0.style.zIndex = "1";
       if (isInViewRef.current && !reducedMotionRef.current) {
-        v0.play().catch(() => {});
+        attemptPlayActive(preferSoundOn && !userMutedRef.current);
       }
     }
 
@@ -201,10 +297,9 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
       (entries) => {
         for (const entry of entries) {
           isInViewRef.current = entry.isIntersecting;
-          const active = getVideo(activeIdxRef.current);
           if (entry.isIntersecting) {
-            if (!reducedMotionRef.current && active) {
-              active.play().catch(() => {});
+            if (!reducedMotionRef.current) {
+              attemptPlayActive((preferSoundOn && !userMutedRef.current) || !isMutedRef.current);
             }
           } else {
             v0Ref.current?.pause();
@@ -212,12 +307,87 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
           }
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.2 }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [src0, getVideo]);
+  }, [src0, preferSoundOn, attemptPlayActive]);
+
+  // Global first-gesture audio unlock when browser blocks cold unmuted autoplay
+  useEffect(() => {
+    if (!preferSoundOn) return;
+
+    const events = ["pointerdown", "touchstart", "keydown", "click"] as const;
+    const detach = () => {
+      for (const evt of events) {
+        window.removeEventListener(evt, onFirstGesture, true);
+      }
+    };
+
+    const onFirstGesture = (e: Event) => {
+      if (userMutedRef.current || reducedMotionRef.current) {
+        detach();
+        return;
+      }
+      if (audioUnlockedRef.current) {
+        return;
+      }
+      if (audioBtnRef.current && e.target instanceof Node && audioBtnRef.current.contains(e.target)) {
+        return;
+      }
+      const curIdx = activeIdxRef.current;
+      const activeEl = getVideo(curIdx);
+      if (!activeEl || !sourcesRef.current[curIdx]) {
+        return;
+      }
+
+      activeEl.muted = false;
+      setSafeVolume(activeEl, 0.02);
+      const p = activeEl.play();
+      if (p) {
+        p.then(() => {
+          if (userMutedRef.current) {
+            activeEl.muted = true;
+            isMutedRef.current = true;
+            setIsMuted(true);
+            unmuteStartedAtRef.current = null;
+            detach();
+            return;
+          }
+          if (isInViewRef.current && activeEl.paused) {
+            audioUnlockedRef.current = false;
+            activeEl.muted = true;
+            isMutedRef.current = true;
+            setIsMuted(true);
+            unmuteStartedAtRef.current = null;
+            activeEl.play().catch(() => {});
+            return;
+          }
+          audioUnlockedRef.current = true;
+          isMutedRef.current = false;
+          setIsMuted(false);
+          if (isInViewRef.current) {
+            unmuteStartedAtRef.current = performance.now();
+          } else {
+            activeEl.pause();
+          }
+          primeStandbyUnmuted(curIdx === 0 ? 1 : 0);
+        }).catch(() => {
+          audioUnlockedRef.current = false;
+          if (isInViewRef.current && !reducedMotionRef.current) {
+            activeEl.muted = true;
+            activeEl.play().catch(() => {});
+          }
+        });
+      }
+    };
+
+    for (const evt of events) {
+      window.addEventListener(evt, onFirstGesture, { capture: true, passive: true });
+    }
+    return detach;
+  }, [preferSoundOn, getVideo, primeStandbyUnmuted]);
 
   const startFade = useCallback(
     (to: 0 | 1, durationMs: number) => {
@@ -230,7 +400,7 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
       inEl.currentTime = 0;
       inEl.muted = isMutedRef.current;
       if (!isMutedRef.current) {
-        setSafeVolume(inEl, 0);
+        setSafeVolume(inEl, 0.005);
       }
       inEl.style.opacity = "0";
       inEl.style.zIndex = "2";
@@ -238,7 +408,15 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
       if (outEl) {
         outEl.style.zIndex = "1";
       }
-      inEl.play().catch(() => {});
+      const playPromise = inEl.play();
+      if (playPromise) {
+        playPromise.catch(() => {
+          if (!isMutedRef.current) {
+            inEl.muted = true;
+            inEl.play().catch(() => {});
+          }
+        });
+      }
 
       fadeRef.current = {
         from,
@@ -261,7 +439,7 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
       let unmuteGain = 1;
       if (unmuteStart !== null) {
         const elapsed = now - unmuteStart;
-        unmuteGain = smoothstep(elapsed / 240);
+        unmuteGain = 0.03 + 0.97 * smoothstep(elapsed / 240);
         if (elapsed >= 240) {
           unmuteStartedAtRef.current = null;
         }
@@ -288,7 +466,8 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
             setSafeVolume(outEl, outBase * Math.cos(p * Math.PI * 0.5) * unmuteGain);
           }
           if (inEl) {
-            setSafeVolume(inEl, inBase * Math.sin(p * Math.PI * 0.5) * unmuteGain);
+            const rawInVol = inBase * Math.sin(p * Math.PI * 0.5) * unmuteGain;
+            setSafeVolume(inEl, p < 0.05 ? Math.max(0.005, rawInVol) : rawInVol);
           }
         }
 
@@ -316,6 +495,21 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
         const curEl = getVideo(curIdx);
 
         if (curEl) {
+          if (
+            preferSoundOn &&
+            !userMutedRef.current &&
+            !isMutedRef.current &&
+            audioUnlockedRef.current &&
+            curEl.paused &&
+            curEl.readyState >= 2
+          ) {
+            audioUnlockedRef.current = false;
+            curEl.muted = true;
+            isMutedRef.current = true;
+            setIsMuted(true);
+            unmuteStartedAtRef.current = null;
+            curEl.play().catch(() => {});
+          }
           const canCrossfade = Boolean(sourcesRef.current[nextIdx]);
           if (canCrossfade && !curEl.paused && curEl.currentTime >= switchAtSec) {
             startFade(nextIdx, crossfadeSec * 1000);
@@ -338,7 +532,7 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [failed, getVideo, reel, crossfadeSec, switchAtSec, startFade]);
+  }, [failed, getVideo, reel, crossfadeSec, switchAtSec, startFade, preferSoundOn]);
 
   const handleToggleAudio = useCallback(() => {
     const nextMuted = !isMutedRef.current;
@@ -351,32 +545,23 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
     const standbyEl = getVideo(standbyIdx);
 
     if (!nextMuted) {
+      userMutedRef.current = false;
+      audioUnlockedRef.current = true;
       unmuteStartedAtRef.current = performance.now();
       if (activeEl) {
-        setSafeVolume(activeEl, 0);
+        setSafeVolume(activeEl, 0.02);
         activeEl.muted = false;
         activeEl.play().catch(() => {});
       }
       // Unlock standby video within the same user gesture so cross-fades preserve audio on mobile
-      if (standbyEl && sourcesRef.current[standbyIdx] && !fadeRef.current) {
-        setSafeVolume(standbyEl, 0);
-        standbyEl.muted = false;
-        const p = standbyEl.play();
-        if (p) {
-          p.then(() => {
-            if (!fadeRef.current && activeIdxRef.current !== standbyIdx) {
-              standbyEl.pause();
-              standbyEl.currentTime = 0;
-            }
-          }).catch(() => {});
-        }
-      }
+      primeStandbyUnmuted(standbyIdx);
     } else {
+      userMutedRef.current = true;
       unmuteStartedAtRef.current = null;
       if (activeEl) activeEl.muted = true;
       if (standbyEl) standbyEl.muted = true;
     }
-  }, [getVideo]);
+  }, [getVideo, primeStandbyUnmuted]);
 
   const handleSwitchScene = useCallback(() => {
     const nextIdx: 0 | 1 = activeIdxRef.current === 0 ? 1 : 0;
@@ -426,7 +611,7 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
       <video
         ref={v0Ref}
         src={src0 ?? undefined}
-        autoPlay={!reducedMotion}
+        autoPlay={!reducedMotion && !preferSoundOn}
         loop
         muted={isMuted}
         playsInline
@@ -469,15 +654,16 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
 
       {slot.allowAudio ? (
         <button
+          ref={audioBtnRef}
           type="button"
           onClick={handleToggleAudio}
           aria-pressed={!isMuted}
-          aria-label={isMuted ? "Activar sonido del video" : "Silenciar sonido del video"}
+          aria-label={isMuted ? "Activar sonido del video" : "Apagar sonido del video"}
           className="absolute bottom-3 right-3 z-10 inline-flex min-h-[44px] items-center gap-1.5 border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] sm:gap-2 sm:px-3 sm:text-[11px]"
         >
           <AudioIcon muted={isMuted} />
           <span className="whitespace-nowrap">
-            {isMuted ? "Activar sonido" : "Sonido activo"}
+            {isMuted ? "Activar sonido" : "Apagar sonido"}
           </span>
           {!isMuted ? (
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
@@ -488,7 +674,7 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
   );
 }
 
-export function MediaSlot({ id, className = "" }: MediaSlotProps) {
+export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSlotProps) {
   const slot = MEDIA_SLOTS[id];
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -684,7 +870,13 @@ export function MediaSlot({ id, className = "" }: MediaSlotProps) {
   const hiddenSpec = `${slot.spec.desktopSize} | ${slot.spec.mobileSize} | ${slot.spec.exportRec} | ${slot.spec.maxWeight} | ${slot.spec.targetPath}`;
 
   if (slot.type === "video" && slot.videoReel && slot.videoReel.length >= 2) {
-    return <DualVideoReel slot={slot} className={className} />;
+    return (
+      <DualVideoReel
+        slot={slot}
+        className={className}
+        preferSoundOn={Boolean(preferSoundOn)}
+      />
+    );
   }
 
   if (slot.type === "image" && slot.src) {

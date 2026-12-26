@@ -17,6 +17,7 @@ import { MediaSlot } from "@/components/MediaSlot";
 import { AboutLabSection } from "@/components/AboutLabSection";
 import { RevealOnScroll } from "@/components/transitions/RevealOnScroll";
 import { ScrollProgress } from "@/components/transitions/ScrollProgress";
+import { ScrollUnfold } from "@/components/transitions/ScrollUnfold";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
 import { ShopifySavingsCalc } from "@/components/conversion/ShopifySavingsCalc";
 import { QualifierFlow } from "@/components/conversion/QualifierFlow";
@@ -39,7 +40,7 @@ export function HubClient() {
       <main>
         {/* Hero tipográfico limpio */}
         <section className="border-b border-[#DCD8CE]">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-12 lg:gap-12">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:py-20">
             <div className="lg:col-span-7">
               <RevealOnScroll>
                 <h1 className="font-bricolage text-4xl font-bold leading-[1.01] tracking-tight sm:text-6xl lg:text-[68px]">
@@ -84,6 +85,37 @@ export function HubClient() {
                 </div>
               </RevealOnScroll>
             </div>
+          </div>
+        </section>
+
+        {/* Reel dual en bucle con despliegue orgánico al scrollear */}
+        <section
+          id="reel"
+          aria-label="Reel Zentrelab"
+          className="scroll-mt-20 border-b border-[#DCD8CE] bg-[#F4F2ED] py-8 sm:py-14"
+        >
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
+                  En movimiento
+                </span>
+                <h2 className="mt-1 font-bricolage text-2xl font-bold tracking-tight sm:text-3xl">
+                  Así corre un sistema Zentrelab.
+                </h2>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/55">
+                Consola + 4 nodos
+              </span>
+            </div>
+
+            <ScrollUnfold className="mt-4 sm:mt-6">
+              <MediaSlot
+                id="about-lab-dynamic"
+                preferSoundOn
+                className="border-[#111315]"
+              />
+            </ScrollUnfold>
           </div>
         </section>
 

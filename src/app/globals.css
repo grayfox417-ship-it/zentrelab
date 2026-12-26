@@ -73,6 +73,23 @@
   will-change: transform;
 }
 
+/* Despliegue orgánico al scrollear (GPU puro: transform + opacity + clip-path) */
+.scroll-unfold-stage {
+  --unfold-inv: calc(1 - var(--unfold, 1));
+  opacity: calc(0.42 + (0.58 * var(--unfold, 1)));
+  transform: translate3d(0, calc(var(--unfold-inv) * 36px), 0)
+    scale(calc(0.935 + (0.065 * var(--unfold, 1))));
+  clip-path: inset(
+    0%
+    calc(var(--unfold-inv) * 5.5%)
+    calc(var(--unfold-inv) * 16%)
+    calc(var(--unfold-inv) * 5.5%)
+    round calc(var(--unfold-inv) * 14px)
+  );
+  transform-origin: center top;
+  will-change: transform, opacity, clip-path;
+}
+
 /* Native <dialog> Drawer estilo Minifundi (250ms GPU) */
 dialog.zm-drawer {
   position: fixed;
@@ -199,6 +216,7 @@ dialog.zm-drawer[data-closing="true"]::backdrop {
 
   .reveal-gpu,
   .reveal-clip,
+  .scroll-unfold-stage,
   .step-transition,
   dialog.zm-drawer,
   dialog.zm-drawer::backdrop {

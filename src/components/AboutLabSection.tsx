@@ -174,27 +174,36 @@ export function AboutLabSection() {
           </div>
         </RevealOnScroll>
 
-        {/* Visuales sin etiquetas de dimensiones */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
-          <RevealOnScroll variant="clip" delayMs={60}>
-            <figure className="border border-[#CFC9BC] bg-[#F4F2ED]">
-              <MediaSlot id="about-lab-static" className="border-x-0 border-t-0" />
-              <figcaption className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-[#111315]/65">
-                Estudio Zentrelab
-              </figcaption>
-            </figure>
-          </RevealOnScroll>
-
-          <RevealOnScroll variant="clip" delayMs={120}>
-            <figure className="border border-[#CFC9BC] bg-[#F4F2ED]">
-              <MediaSlot id="about-lab-dynamic" className="border-x-0 border-t-0" />
-              <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-[#111315]/65">
-                <span>Consola + 4 nodos</span>
-                <span className="text-[#D94E1F]">Con sonido</span>
-              </figcaption>
-            </figure>
-          </RevealOnScroll>
-        </div>
+        {/* Visual editorial del estudio (sin dimensiones visibles) */}
+        <RevealOnScroll variant="clip" delayMs={60} className="mt-8">
+          <figure className="grid border border-[#CFC9BC] bg-[#F4F2ED] lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7">
+              <MediaSlot
+                id="about-lab-static"
+                className="border-0 border-b border-[#DCD8CE] lg:border-b-0 lg:border-r"
+              />
+            </div>
+            <figcaption className="flex flex-col justify-center gap-4 p-6 sm:p-8 lg:col-span-5">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+                  Estudio Zentrelab
+                </p>
+                <h3 className="mt-2 font-bricolage text-2xl font-bold leading-tight sm:text-3xl">
+                  Diseño limpio. Operación simple.
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#111315]/75 sm:text-base">
+                  Cada sitio sale conectado: diseño, cobros y avisos funcionando desde el día uno.
+                </p>
+              </div>
+              <a
+                href="#planes"
+                className="inline-flex min-h-[44px] w-fit items-center border border-[#111315] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
+              >
+                Ver planes →
+              </a>
+            </figcaption>
+          </figure>
+        </RevealOnScroll>
       </div>
 
       {/* Manifiesto completo solo al hacer clic */}
