@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Términos y acuerdo de alcance",
   description:
     "Condiciones comerciales, valores netos, 2 rondas cerradas de revisión y propiedad de cuentas en Z-MEDIA.",
+  alternates: {
+    canonical: "/terminos",
+  },
 };
 
 export default function TerminosPage() {

@@ -12,11 +12,12 @@ export function GET(req: NextRequest) {
     : "Hola Z-MEDIA, quiero evaluar una web de conversión directa para mi negocio.";
   const text = (msg || defaultText).slice(0, 500);
 
-  if (rawPhone.length >= 8) {
-    const waUrl = `https://wa.me/${rawPhone}?text=${encodeURIComponent(text)}`;
-    return NextResponse.redirect(waUrl, 307);
-  }
+  const destination =
+    rawPhone.length >= 8
+      ? `https://wa.me/${rawPhone}?text=${encodeURIComponent(text)}`
+      : new URL("/?wa=pendiente#calificador", req.url);
 
-  const fallback = new URL("/?wa=pendiente#calificador", req.url);
-  return NextResponse.redirect(fallback, 307);
+  const res = NextResponse.redirect(destination, 307);
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return res;
 }
