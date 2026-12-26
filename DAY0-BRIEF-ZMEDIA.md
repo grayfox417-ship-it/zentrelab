@@ -1,11 +1,11 @@
-# Day-0 Brief — Z-MEDIA
+# Day-0 Brief — Zentrelab
 
 ```text
 1. Nombre del proyecto y dominio objetivo (o subdominio vercel.app):
-   Z-MEDIA (temporal: z-media.vercel.app; dominio propio a conectar tras 1ª venta).
+   Zentrelab (temporal: zentrelab.vercel.app; dominio propio a conectar tras 1ª venta).
 
 2. Temática, propuesta de valor y público objetivo:
-   Estudio web de conversión directa para pymes y negocios en Chile. Construye sitios rápidos con pasarela embebida, correos automáticos y panel propio sin mensualidades de Shopify (1–15 SKUs/servicios), más soluciones híbridas de catálogo masivo (hasta 300 SKUs) y automatización de respuestas.
+   Zen + Central: calma operativa + central de ventas. Laboratorio de ingeniería web y conversión directa que diseña y despliega sistemas digitales de alto rendimiento —desde landings ultrarrápidas sin mensualidades infladas hasta tiendas de catálogo masivo con automatización comercial— donde el tráfico se transforma en pagos reales (1–15 SKUs Playbook / hasta 300 SKUs Opción B).
 
 3. Dirección estética deseada (referencias, energía visual, claro/oscuro):
    Por definir. Antigravity debe generar primero 2–3 propuestas visuales (Hero + grilla de planes + paleta/tipografía) inspiradas en replo.app/templates, lapa.ninja, 21st.dev, ui.aceternity.com, onepagelove y drinklmnt.com. Referentes primarios de transiciones editoriales ligeras (< 15 KB JS): constructiondesourdy.com (clip-path, --stg-delay, --progress) y minifundi.coffee (Tailwind + drawers <dialog> nativos). Micro-interacciones selectivas (sin bundles WebGL pesados): dulcedo.com (carrito de selección B2B), locomotive.ca (copy-to-clipboard y hover rings) y destigmatize.ca (Rive opcional ligero).
@@ -27,7 +27,7 @@
    Cupos Fundador iniciales: 3 cupos totales (stockCap oculto = 3, alerta al quedar 1 cupo disponible).
 
 8. Rutas/ángulos iniciales de adquisición (Hub + Spokes necesarios):
-   - Hub (/): Z-MEDIA completo con comparativa de planes y vitrina de demos piloto (fwp-24b live: https://fwp-24b.vercel.app/ + FORJAX).
+   - Hub (/): Zentrelab completo (Hero, #nosotros Zen + Central, planes, calculadora, calificador y vitrina piloto fwp-24b live: https://fwp-24b.vercel.app/ + FORJAX).
    - Spoke 1 (/marcas-dtc): enfocado en marcas de productos físicos / e-commerce directo (referencia demo fwp-24b).
    - Spoke 2 (/servicios-industriales): enfocado en servicios B2B industriales / locales de alto ticket (referencia demo FORJAX).
    - Rutas operativas: /wa, /ok, /pend, /err, /privacidad, /terminos, /admin.
@@ -40,8 +40,8 @@
 ```text
 Activa gemini-antigravity-sync. Lee PLAN.md, ESTADO.md, AGENTS.md, DAY0-BRIEF-ZMEDIA.md y PLAYBOOK-WEB-ECOMMERCE-AUTO.md.
 
-Antes de construir el sitio completo de Z-MEDIA, ejecuta la Fase 0:
-1. Inicializa el proyecto Next.js + TypeScript + Tailwind y crea 2–3 propuestas rápidas de dirección artística (Hero + sección de los 3 planes de Z-MEDIA) inspiradas en las referencias de DAY0-BRIEF-ZMEDIA.md, usando solo fuentes variables y animaciones GPU ligeras.
+Antes de construir el sitio completo de Zentrelab, ejecuta la Fase 0:
+1. Inicializa el proyecto Next.js + TypeScript + Tailwind y crea 2–3 propuestas rápidas de dirección artística (Hero + sección de los 3 planes de Zentrelab) inspiradas en las referencias de DAY0-BRIEF-ZMEDIA.md, usando solo fuentes variables y animaciones GPU ligeras.
 2. Muéstrame capturas (1280x800 y 375x812) para elegir la dirección artística ganadora.
 
 Una vez aprobada la estética, ejecuta de forma autónoma toda la Fase 1 (src/config/, Hub & Spoke, vitrina para fwp-24b y FORJAX, MediaSlot polimórfico, Mercado Pago Modo B, Resend API, /admin con stock atómico y tracking con exclusión de IP propia, auditoría grep, tsc, build, QA, push a GitHub y despliegue Vercel vía MCP). Detente únicamente para pedirme:

@@ -170,7 +170,7 @@ export function AdminDashboard() {
       <div className="mx-auto max-w-md px-5 py-16">
         <div className="border border-[#111315] bg-white p-7">
           <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-            Z-MEDIA · Acceso privado
+            Zentrelab · Acceso privado
           </p>
           <h1 className="mt-2 font-bricolage text-2xl font-bold">Panel /admin</h1>
           {!data?.passwordConfigured ? (
@@ -238,7 +238,7 @@ export function AdminDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#111315] pb-5">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-            Z-MEDIA · Panel privado (noindex)
+            Zentrelab · Panel privado (noindex)
           </p>
           <h1 className="mt-1 font-bricolage text-3xl font-bold">Operación, stock y analítica</h1>
         </div>

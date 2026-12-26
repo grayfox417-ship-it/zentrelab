@@ -1,12 +1,12 @@
-# Z-MEDIA — Estudio Web de Conversión Directa (Chile)
+# Zentrelab — Laboratorio de Ingeniería Web y Conversión Directa
 
-Sitio comercial (Hub & Spoke) y arquitectura base **`$0/mes`** de **Z-MEDIA**, enfocado en pymes, marcas DTC (1–15 SKUs) y servicios industriales B2B en Chile (base operativa en Antofagasta, cobertura 100% remota).
+Sitio comercial (Hub & Spoke) y arquitectura base **`$0/mes`** de **Zentrelab** (*Zen + Central*: calma operativa + central de ventas) para pymes, marcas DTC (1–15 SKUs) y servicios industriales B2B en Chile (base Antofagasta, cobertura 100% remota).
 
 ## Dirección artística congelada
 
 - **Identidad oficial:** **P1 · Editorial Mineral & Acero** (`#F4F2ED`, `#EAE6DC`, `#111315`, `#D94E1F`, `#DCD8CE`).
 - **Tipografías variables (`next/font/google`):** `Bricolage Grotesque`, `Plus Jakarta Sans` y `JetBrains Mono`.
-- **Presets adicionales (P1/P2/P3):** mantenidos aparte en el repositorio interno `z-media-vault` para aplicarlos según el nicho de cada cliente.
+- **Presets adicionales (P1/P2/P3):** mantenidos en el repositorio interno **ZVault** (`z-media-vault`) para aplicarlos según el nicho de cada cliente.
 
 ## Stack, rendimiento y cumplimiento
 
@@ -19,7 +19,7 @@ Sitio comercial (Hub & Spoke) y arquitectura base **`$0/mes`** de **Z-MEDIA**, e
 
 | Ruta | Propósito | Indexación |
 | :--- | :--- | :--- |
-| `/` | Hub principal (Hero, 3 planes con anclaje Opción B, calculadora 12m vs. Shopify, calificador Axis `$0/mes`, demos `fwp-24b` + `FORJAX`, FAQs) | `index, follow` |
+| `/` | Hub principal (Hero, `#nosotros` Zen + Central con slots estático/dinámico, 3 planes con anclaje Opción B, calculadora 12m vs. Shopify, calificador Axis `$0/mes`, demos `fwp-24b` + `FORJAX`, FAQs) | `index, follow` |
 | `/marcas-dtc` | Spoke 01 para marcas de productos físicos (1–15 SKUs) | `index, follow` |
 | `/servicios-industriales` | Spoke 02 para empresas industriales y B2B | `index, follow` |
 | `/privacidad` · `/terminos` | Legales (Ley N° 21.719 Chile y acuerdo de alcance cerrado) | `index, follow` |
@@ -45,7 +45,7 @@ Sitio comercial (Hub & Spoke) y arquitectura base **`$0/mes`** de **Z-MEDIA**, e
 | `WHATSAPP_PHONE` | `Config` | Recomendada | Número destino en `/wa` (ej. `56912345678`) |
 | `CONTACT_EMAIL` | `Config` | Recomendada | Correo receptor de alertas de ventas, leads y stock bajo |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | `Config` | Opcional | Correo público visible en footer y botón copiar |
-| `NEXT_PUBLIC_SITE_URL` | `Config` | Recomendada | URL canónica de producción (ej. `https://z-media.vercel.app`) |
+| `NEXT_PUBLIC_SITE_URL` | `Config` | Recomendada | URL canónica de producción (ej. `https://zentrelab.vercel.app`) |
 | `ADMIN_IGNORED_IPS` | `Config` | Opcional | IPs separadas por coma excluidas de `/api/track` |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | `Secret` | Opcional | Inyectadas por Upstash Redis (Marketplace) o `UPSTASH_REDIS_REST_*` |
 

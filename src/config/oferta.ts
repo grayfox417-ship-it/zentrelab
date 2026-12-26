@@ -59,6 +59,16 @@ export interface VaultStylePreview {
   refs: string;
 }
 
+export interface LabNode {
+  id: "trafico" | "pagos" | "correos" | "metricas";
+  code: string;
+  label: string;
+  zenBenefit: string;
+  centralOutcome: string;
+  techMetric: string;
+  stackTag: string;
+}
+
 /**
  * Configuración interna de stock (NO exponer stockCap en rutas públicas; solo en /admin).
  */
@@ -69,8 +79,8 @@ export const STOCK_CONFIG = {
 } as const;
 
 export const SITE_CONFIG = {
-  brand: "Z-MEDIA",
-  tagline: "Estudio web de conversión directa",
+  brand: "Zentrelab",
+  tagline: "Laboratorio de ingeniería web y conversión directa",
   location: "Antofagasta, Chile · Cobertura 100% remota todo Chile",
   enableAdPixels: false,
   maintenanceMonthlyClp: 45000,
@@ -78,10 +88,97 @@ export const SITE_CONFIG = {
     fwp24b: "https://fwp-24b.vercel.app/",
     forjax: "#demo-forjax",
   },
-  publicContactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hola@z-media.cl",
-  contactRefLabel: "ZMEDIA-FUNDADOR",
+  publicContactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hola@zentrelab.cl",
+  contactRefLabel: "ZENTRELAB-FUNDADOR",
   jsBudgetLabel: "< 15 KB JS",
   hostingLabel: "$0/mes hosting",
+} as const;
+
+export const LAB_IDENTITY = {
+  duality: {
+    zen: {
+      label: "Zen",
+      title: "Calma operativa",
+      summary:
+        "Sistemas que corren sin plugins rotos, sin mensualidades infladas ni fricción técnica diaria.",
+    },
+    central: {
+      label: "Central",
+      title: "Central de ventas",
+      summary:
+        "Un solo núcleo donde convergen tráfico, pagos embebidos, correos transaccionales y métricas reales.",
+    },
+  },
+  manifesto:
+    "Zentrelab es un laboratorio de ingeniería web y conversión directa. Diseñamos y desplegamos sistemas digitales de alto rendimiento —desde landings de venta ultrarrápidas sin mensualidades infladas hasta tiendas de catálogo masivo con automatización comercial— pensados como la central operativa donde el tráfico de tu negocio se transforma en pagos reales.",
+  nodes: [
+    {
+      id: "trafico",
+      code: "01",
+      label: "Tráfico",
+      zenBenefit: "Carga inmediata en 4G móvil y transiciones GPU limpias sin scripts pesados.",
+      centralOutcome:
+        "Hub & Spokes con message match exacto y filtro pre-WhatsApp para separar curiosos de compradores.",
+      techMetric: "< 15 KB JS animación",
+      stackTag: "Next.js App Router · Spokes",
+    },
+    {
+      id: "pagos",
+      code: "02",
+      label: "Pagos",
+      zenBenefit: "Montos autoritativos en servidor, stock atómico y cero redirecciones externas.",
+      centralOutcome:
+        "Checkout embebido Mercado Pago Modo B (POST /v1/orders) con reserva anti-sobreventa y webhook HMAC.",
+      techMetric: "PCI SDK v2 · TTL 120 s",
+      stackTag: "MP Orders API · Lua Redis",
+    },
+    {
+      id: "correos",
+      code: "03",
+      label: "Correos",
+      zenBenefit: "Sin bloqueos SMTP ni contraseñas frágiles: entregas HTTPS tolerantes a fallos.",
+      centralOutcome:
+        "Confirmación automática al comprador, alerta interna de venta y aviso preventivo de cupos bajos.",
+      techMetric: "Idempotency-Key · 8 s",
+      stackTag: "Resend API HTTPS",
+    },
+    {
+      id: "metricas",
+      code: "04",
+      label: "Métricas",
+      zenBenefit: "Cero banner invasivo de cookies mientras no se carguen píxeles publicitarios externos.",
+      centralOutcome:
+        "Panel privado /admin con exclusión de IP propia, embudo por ruta y heatmap ligero SVG sin SaaS.",
+      techMetric: "$0/mes · Sin PII",
+      stackTag: "Track propio · Ley 21.719",
+    },
+  ] as LabNode[],
+  engineeringPrinciples: [
+    {
+      code: "P01",
+      title: "Velocidad medida en móvil real",
+      detail:
+        "Solo propiedades GPU (transform, opacity, clip-path), fuentes variables y carga diferida de video con preload='none'.",
+    },
+    {
+      code: "P02",
+      title: "Honestidad de arquitectura",
+      detail:
+        "Playbook propio ($0/mes hosting inicial) para 1–15 SKUs/servicios; catálogos masivos (16–300 SKUs) van al carril híbrido Opción B.",
+    },
+    {
+      code: "P03",
+      title: "Propiedad 100% del cliente",
+      detail:
+        "Dominio, Mercado Pago, Resend y repositorio quedan a tu nombre. Cero secuestro técnico ni mantención obligatoria.",
+    },
+    {
+      code: "P04",
+      title: "Alcance cerrado y trazable",
+      detail:
+        "2 rondas cerradas de revisión, valores netos desde el inicio y checklist verificable antes de publicar.",
+    },
+  ],
 } as const;
 
 export const PLANS: PlanDefinition[] = [
@@ -161,13 +258,13 @@ export const SCOPE_AGREEMENT_POINTS = [
 
 export const LEGAL_DISCLOSURES = {
   netPrices:
-    "Todos los precios publicados en Z-MEDIA son valores netos en pesos chilenos (CLP).",
+    "Todos los precios publicados en Zentrelab son valores netos en pesos chilenos (CLP).",
   thirdPartySubscriptions:
     "En el Pack Catálogo Masivo — Opción B, las suscripciones de plataformas externas (Shopify, Jumpseller, apps, dominio) corren directamente por cuenta del cliente.",
   cookiesPolicy:
     "Mientras enableAdPixels permanezca en false, este sitio utiliza únicamente cookies técnicas esenciales, antifraude de pasarela y analítica propia sin datos personales ni rastreadores publicitarios de terceros (Ley N° 21.719 Chile).",
   noGuaranteedReturns:
-    "Z-MEDIA implementa arquitectura técnica y de conversión bajo buenas prácticas; el desempeño comercial final depende de la oferta, tráfico, atención y operación de cada negocio.",
+    "Zentrelab implementa arquitectura técnica y de conversión bajo buenas prácticas; el desempeño comercial final depende de la oferta, tráfico, atención y operación de cada negocio.",
 } as const;
 
 export const SHOPIFY_COMPARISON_PRESETS: ShopifyPreset[] = [
@@ -317,7 +414,7 @@ export const VAULT_STYLES: VaultStylePreview[] = [
   {
     id: "editorial-mineral",
     name: "Editorial Mineral & Acero",
-    idealFor: "B2B industrial, construcción y marcas sobrias (estilo oficial Z-MEDIA).",
+    idealFor: "B2B industrial, construcción y marcas sobrias (estilo oficial Zentrelab).",
     swatches: ["#F4F2ED", "#111315", "#D94E1F", "#DCD8CE"],
     refs: "constructiondesourdy.com · locomotive.ca",
   },

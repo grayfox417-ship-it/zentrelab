@@ -1,6 +1,6 @@
-# PLAYBOOK POR NICHOS — Z-MEDIA (Venta de Diseño Web de Conversión)
+# PLAYBOOK POR NICHOS — Zentrelab (Venta de Diseño Web de Conversión)
 
-> **Propósito:** Guía comercial y de ingeniería creativa para vender sitios web de conversión directa en Chile usando la arquitectura `$0/mes` de Z-MEDIA (`PLAYBOOK-WEB-ECOMMERCE-AUTO.md`), adaptada a 5 nichos rentables y alimentada por un repositorio interno de plantillas (**Z-MEDIA Vault**).
+> **Propósito:** Guía comercial y de ingeniería creativa para vender sitios web de conversión directa en Chile usando la arquitectura `$0/mes` de Zentrelab (`PLAYBOOK-WEB-ECOMMERCE-AUTO.md`), adaptada a 5 nichos rentables y alimentada por el repositorio interno de plantillas (**ZVault**).
 
 ---
 
@@ -90,7 +90,7 @@ Estos son los elementos concretos que generan impacto inmediato en una reunión 
 * **Referencias clave:** Carril híbrido definido en `PLAN.md` (Shopify / Jumpseller para gestión de inventario + 1 Landing Playbook ultrarrápida para pauta).
 * **Estructura de secciones:**
   1. Tienda principal en **Shopify o Jumpseller** (carrito multi-SKU, variantes, ERP, boleta electrónica e inventario masivo gestionado por el cliente; suscripciones externas a cargo del cliente).
-  2. **Landing Playbook Z-MEDIA** dedicada a los 1–3 productos estrella o packs de campaña (Meta Ads / Google Ads) con carga `< 1 s`, prueba visual `MediaSlot` y checkout directo o salto limpio a la variante exacta del catálogo.
+  2. **Landing Playbook Zentrelab** dedicada a los 1–3 productos estrella o packs de campaña (Meta Ads / Google Ads) con carga `< 1 s`, prueba visual `MediaSlot` y checkout directo o salto limpio a la variante exacta del catálogo.
   3. Automatización de respuestas (ManyChat / flujo base) para comentarios y DMs de pauta.
 * **Transición estrella:** Consistencia visual de tipografía/paleta entre la Landing Playbook y la tienda principal, con drawer de tabla comparativa/tallas en `<dialog>`.
 * **Cierre ideal:** Venta directa de alto volumen sin sobrecargar el código del Playbook propio (límite estricto: Playbook puro solo para **1–15 SKUs**).
@@ -99,7 +99,7 @@ Estos son los elementos concretos que generan impacto inmediato en una reunión 
 
 ---
 
-## 3. Blueprint del Repositorio Interno (`Z-MEDIA Vault`)
+## 3. Blueprint del Repositorio Interno (`ZVault` — Zentrelab Vault)
 
 Para escoger plantillas, transiciones y estilos en `< 10 minutos` por cada nuevo cliente **sin inflar el almacenamiento local** (1 sola instalación de dependencias con `pnpm` o copiando únicamente los archivos fuente `.tsx`/`.css`), organizar un repo privado independiente llamado **`z-media-vault`**:
 

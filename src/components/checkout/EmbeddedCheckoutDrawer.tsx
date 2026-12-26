@@ -244,7 +244,7 @@ export function EmbeddedCheckoutDrawer({
 
   const waQuery = activePlan
     ? `/wa?plan=${encodeURIComponent(activePlan.name)}&msg=${encodeURIComponent(
-        `Hola Z-MEDIA, me interesa ${activePlan.name}.${qualifierSummary ? ` Filtro: ${qualifierSummary}` : ""}`
+        `Hola Zentrelab, me interesa ${activePlan.name}.${qualifierSummary ? ` Filtro: ${qualifierSummary}` : ""}`
       )}`
     : "/wa";
 

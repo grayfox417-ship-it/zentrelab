@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 export const metadata: Metadata = {
   title: "Términos y acuerdo de alcance",
   description:
-    "Condiciones comerciales, valores netos, 2 rondas cerradas de revisión y propiedad de cuentas en Z-MEDIA.",
+    "Condiciones comerciales, valores netos, 2 rondas cerradas de revisión y propiedad de cuentas en Zentrelab.",
   alternates: {
     canonical: "/terminos",
   },

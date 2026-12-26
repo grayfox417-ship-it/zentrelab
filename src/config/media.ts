@@ -1,5 +1,7 @@
 export type MediaSlotId =
   | "hero-showcase"
+  | "about-lab-static"
+  | "about-lab-dynamic"
   | "demo-fwp24b"
   | "demo-forjax"
   | "spoke-dtc-hero"
@@ -37,7 +39,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     aspectClass: "aspect-[16/10]",
     sizes: "(min-width: 1024px) 42vw, 100vw",
     priority: true,
-    alt: "Vista previa del sistema web Z-MEDIA en escritorio y móvil",
+    alt: "Vista previa del sistema web Zentrelab en escritorio y móvil",
     label: "HERO · SHOWCASE",
     spec: {
       desktopSize: "520×325 px",
@@ -45,6 +47,36 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
       exportRec: "1280×800 px (WebP o loop WebM+MP4 6–10 s sin audio)",
       maxWeight: "WebP < 120 KB | WebM < 2 MB | MP4 < 2.5 MB",
       targetPath: "/public/media/hero-showcase.{webp,webm,mp4}",
+    },
+  },
+  "about-lab-static": {
+    id: "about-lab-static",
+    type: "placeholder",
+    aspectClass: "aspect-[4/3]",
+    sizes: "(min-width: 1024px) 44vw, 100vw",
+    alt: "Fotografía editorial del laboratorio de ingeniería web Zentrelab",
+    label: "NOSOTROS · ESTÁTICO 4:3",
+    spec: {
+      desktopSize: "520×390 px",
+      mobileSize: "335×251 px",
+      exportRec: "1200×900 px WebP (escena editorial de estudio / arquitectura)",
+      maxWeight: "WebP < 120 KB",
+      targetPath: "/public/media/about-lab-static.webp",
+    },
+  },
+  "about-lab-dynamic": {
+    id: "about-lab-dynamic",
+    type: "placeholder",
+    aspectClass: "aspect-[16/10]",
+    sizes: "(min-width: 1024px) 44vw, 100vw",
+    alt: "Recorrido dinámico del flujo de conversión y panel central de Zentrelab",
+    label: "NOSOTROS · DINÁMICO 16:10",
+    spec: {
+      desktopSize: "520×325 px",
+      mobileSize: "335×209 px",
+      exportRec: "1280×800 px loop WebM VP9 + MP4 H.264 (6–12 s sin audio) o embed",
+      maxWeight: "WebM < 2 MB | MP4 < 2.5 MB | Poster < 80 KB",
+      targetPath: "/public/media/about-lab-dynamic.{webm,mp4,webp}",
     },
   },
   "demo-fwp24b": {

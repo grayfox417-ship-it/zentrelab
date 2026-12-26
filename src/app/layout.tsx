@@ -31,11 +31,11 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Z-MEDIA · Estudio web de conversión directa en Chile",
-    template: "%s · Z-MEDIA",
+    default: "Zentrelab · Laboratorio de ingeniería web y conversión directa",
+    template: "%s · Zentrelab",
   },
   description:
-    "Sitios web rápidos con pasarela Mercado Pago embebida, correos automáticos y panel propio para pymes y negocios en Chile. Hosting inicial $0/mes.",
+    "Zen + Central: sistemas digitales de alto rendimiento en Chile con Mercado Pago embebido, correos automáticos y panel propio. Hosting inicial $0/mes.",
   keywords: [
     "diseño web Chile",
     "diseño web Antofagasta",
@@ -45,16 +45,16 @@ export const metadata: Metadata = {
     "landing page Next.js",
     "marcas DTC Chile",
     "sitios web servicios industriales B2B",
-    "Z-MEDIA",
+    "Zentrelab",
   ],
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    siteName: "Z-MEDIA",
-    title: "Z-MEDIA · Estudio web de conversión directa en Chile",
+    siteName: "Zentrelab",
+    title: "Zentrelab · Laboratorio de ingeniería web y conversión directa",
     description:
-      "Embudos Next.js de carga rápida, checkout embebido Mercado Pago Modo B y panel /admin propio sin mensualidades de plataforma.",
+      "Landings ultrarrápidas Next.js, checkout Mercado Pago Modo B y tiendas híbridas con automatización comercial en Chile.",
     url: "/",
     locale: "es_CL",
     type: "website",
@@ -62,9 +62,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Z-MEDIA · Estudio web de conversión directa en Chile",
+    title: "Zentrelab · Laboratorio de ingeniería web y conversión directa",
     description:
-      "Sitios rápidos Next.js con Mercado Pago embebido y hosting inicial $0/mes para pymes, marcas DTC y B2B en Chile.",
+      "Zen + Central: calma operativa y central de ventas con Mercado Pago embebido y hosting inicial $0/mes en Chile.",
   },
   robots: {
     index: true,

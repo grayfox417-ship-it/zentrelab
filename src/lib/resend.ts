@@ -22,7 +22,7 @@ export async function sendTransactionalEmail(params: {
   }
 
   const from =
-    process.env.RESEND_FROM_EMAIL?.trim() || "Z-MEDIA <onboarding@resend.dev>";
+    process.env.RESEND_FROM_EMAIL?.trim() || "Zentrelab <onboarding@resend.dev>";
 
   try {
     const res = await fetch("https://api.resend.com/emails", {

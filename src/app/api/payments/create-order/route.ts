@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
   const mpResult = await createMpOrder({
     amountClp: authoritativeAmount,
     externalReference: externalRef,
-    description: `Z-MEDIA ${plan.name} (Seña 50% Cupo Fundador)`,
+    description: `Zentrelab ${plan.name} (Seña 50% Cupo Fundador)`,
     token,
     paymentMethodId,
     installments,
@@ -141,7 +141,7 @@ export async function POST(req: NextRequest) {
     const tasks: Promise<unknown>[] = [
       sendTransactionalEmail({
         to: buyerEmail,
-        subject: `Reserva confirmada · ${plan.name} — Z-MEDIA`,
+        subject: `Reserva confirmada · ${plan.name} — Zentrelab`,
         idempotencyKey: `zm-buyer-${orderId}`,
         html: `<p>Hola ${esc(buyerName)},</p><p>Confirmamos tu reserva de Cupo Fundador para <strong>${esc(plan.name)}</strong> por <strong>${formatClp(authoritativeAmount)}</strong> (orden <code>${esc(orderId)}</code>).</p><p>En menos de 24 horas hábiles te contactaremos para iniciar el levantamiento de material. Recuerda que incluye 2 rondas cerradas de revisión y valores netos.</p>`,
       }),
@@ -161,7 +161,7 @@ export async function POST(req: NextRequest) {
         tasks.push(
           sendTransactionalEmail({
             to: adminEmail,
-            subject: `[ALERTA STOCK] Queda(n) ${snapshot.available} Cupo(s) Fundador en Z-MEDIA`,
+            subject: `[ALERTA STOCK] Queda(n) ${snapshot.available} Cupo(s) Fundador en Zentrelab`,
             idempotencyKey: `zm-lowstock-${orderId}`,
             html: `<p>Se cruzó el umbral de reposición. Cupos disponibles: <strong>${snapshot.available}</strong> de ${snapshot.stockCap}.</p>`,
           })

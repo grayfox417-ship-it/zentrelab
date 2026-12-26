@@ -35,7 +35,7 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-2 text-sm text-white/80">
               <li>
                 <Link href="/" className="hover:text-[#D94E1F]">
-                  Estudio Z-MEDIA (Hub)
+                  Zentrelab (Hub)
                 </Link>
               </li>
               <li>

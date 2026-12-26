@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     canonical: "/marcas-dtc",
   },
   openGraph: {
-    title: "Marcas DTC (1–15 SKUs) · Z-MEDIA",
+    title: "Marcas DTC (1–15 SKUs) · Zentrelab",
     description:
       "Deja de pagar mensualidades USD para vender 1–15 productos físicos. Checkout Mercado Pago embebido y panel propio.",
     url: "/marcas-dtc",

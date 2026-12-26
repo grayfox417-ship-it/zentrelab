@@ -23,7 +23,7 @@ const THEME_STYLES: Record<
     border: string;
     accentText: string;
     barPlatform: string;
-    barZmedia: string;
+    barZentrelab: string;
     muted: string;
     badge: string;
   }
@@ -36,7 +36,7 @@ const THEME_STYLES: Record<
     border: "border-[#D4CFC3]",
     accentText: "text-[#D94E1F]",
     barPlatform: "bg-[#111315]/25",
-    barZmedia: "bg-[#D94E1F]",
+    barZentrelab: "bg-[#D94E1F]",
     muted: "text-[#111315]/70",
     badge: "bg-[#D94E1F]/10 text-[#B43B14] border border-[#D94E1F]/25",
   },
@@ -48,7 +48,7 @@ const THEME_STYLES: Record<
     border: "border-[#242C38]",
     accentText: "text-[#C6F432]",
     barPlatform: "bg-[#38BDF8]/30",
-    barZmedia: "bg-[#C6F432]",
+    barZentrelab: "bg-[#C6F432]",
     muted: "text-[#F5F7FA]/70",
     badge: "bg-[#38BDF8]/10 text-[#38BDF8] border border-[#38BDF8]/30",
   },
@@ -60,7 +60,7 @@ const THEME_STYLES: Record<
     border: "border-[#E0D9CA]",
     accentText: "text-[#1B4332]",
     barPlatform: "bg-[#C58B3B]/35",
-    barZmedia: "bg-[#1B4332]",
+    barZentrelab: "bg-[#1B4332]",
     muted: "text-[#141D1A]/70",
     badge: "bg-[#C58B3B]/15 text-[#7A541C] border border-[#C58B3B]/35",
   },
@@ -74,15 +74,15 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
     SHOPIFY_COMPARISON_PRESETS.find((item) => item.id === presetId) ??
     SHOPIFY_COMPARISON_PRESETS[0];
 
-  const zMediaOneTime = PLANS[0].founderPriceClp; // $350.000 CLP
+  const zentrelabOneTime = PLANS[0].founderPriceClp; // $350.000 CLP
   const monthlySubClp = (preset.shopifyMonthlyUsd + preset.appsMonthlyUsd) * preset.fxUsdClp;
   const monthlyExtraFeeClp = (preset.monthlySalesClp * preset.extraPlatformFeePct) / 100;
   const monthlyTotalPlatform = monthlySubClp + monthlyExtraFeeClp;
   const yearlyPlatformClp = monthlyTotalPlatform * 12;
-  const savingsYear1 = yearlyPlatformClp - zMediaOneTime;
-  const maxVal = Math.max(yearlyPlatformClp, zMediaOneTime, 1);
+  const savingsYear1 = yearlyPlatformClp - zentrelabOneTime;
+  const maxVal = Math.max(yearlyPlatformClp, zentrelabOneTime, 1);
   const platformPct = Math.max(12, Math.round((yearlyPlatformClp / maxVal) * 100));
-  const zMediaPct = Math.max(12, Math.round((zMediaOneTime / maxVal) * 100));
+  const zentrelabPct = Math.max(12, Math.round((zentrelabOneTime / maxVal) * 100));
 
   return (
     <div className={`rounded-2xl p-5 sm:p-7 ${styles.wrapper}`}>
@@ -143,15 +143,15 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
 
         <div className={`rounded-xl p-4 sm:p-5 ${styles.surface}`}>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-medium">Z-MEDIA Pack Base (Fundador)</span>
+            <span className="text-sm font-medium">Zentrelab Pack Base (Fundador)</span>
             <span className={`font-mono text-base font-semibold sm:text-lg ${styles.accentText}`}>
-              {formatClp(zMediaOneTime)}
+              {formatClp(zentrelabOneTime)}
             </span>
           </div>
           <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-black/10">
             <div
-              className={`h-full rounded-full transition-transform duration-500 ease-editorial ${styles.barZmedia}`}
-              style={{ width: `${zMediaPct}%` }}
+              className={`h-full rounded-full transition-transform duration-500 ease-editorial ${styles.barZentrelab}`}
+              style={{ width: `${zentrelabPct}%` }}
             />
           </div>
           <p className={`mt-2.5 text-xs ${styles.muted}`}>

@@ -27,6 +27,12 @@ export function SiteHeader({
 
         <nav className="flex items-center gap-2 sm:gap-5" aria-label="Navegación principal">
           <Link
+            href="/#nosotros"
+            className="hidden min-h-[44px] items-center font-mono text-xs uppercase tracking-wider text-[#111315]/75 hover:text-[#D94E1F] md:inline-flex"
+          >
+            Nosotros
+          </Link>
+          <Link
             href="/#planes"
             className="hidden min-h-[44px] items-center font-mono text-xs uppercase tracking-wider text-[#111315]/75 hover:text-[#D94E1F] md:inline-flex"
           >

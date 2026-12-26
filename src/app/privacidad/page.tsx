@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 export const metadata: Metadata = {
   title: "Política de privacidad",
   description:
-    "Tratamiento de datos personales y política de cookies bajo la Ley N° 21.719 de Chile en Z-MEDIA.",
+    "Tratamiento de datos personales y política de cookies bajo la Ley N° 21.719 de Chile en Zentrelab.",
   alternates: {
     canonical: "/privacidad",
   },

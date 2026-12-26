@@ -8,8 +8,8 @@ export function GET(req: NextRequest) {
   const msg = req.nextUrl.searchParams.get("msg") || "";
 
   const defaultText = plan
-    ? `Hola Z-MEDIA, me interesa el plan ${plan}. Quiero revisar alcance y cupo disponible.`
-    : "Hola Z-MEDIA, quiero evaluar una web de conversión directa para mi negocio.";
+    ? `Hola Zentrelab, me interesa el plan ${plan}. Quiero revisar alcance y cupo disponible.`
+    : "Hola Zentrelab, quiero evaluar una web de conversión directa para mi negocio.";
   const text = (msg || defaultText).slice(0, 500);
 
   const destination =

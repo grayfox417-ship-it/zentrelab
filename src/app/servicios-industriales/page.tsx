@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     canonical: "/servicios-industriales",
   },
   openGraph: {
-    title: "Servicios Industriales & B2B · Z-MEDIA",
+    title: "Servicios Industriales & B2B · Zentrelab",
     description:
       "Carpetas web rápidas con calificador pre-WhatsApp y copia rápida de licitaciones para empresas B2B en Chile.",
     url: "/servicios-industriales",

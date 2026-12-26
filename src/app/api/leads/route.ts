@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
       to: adminEmail,
       subject: `[LEAD] ${plan.name} · ${name}`,
       idempotencyKey: `zm-lead-${leadId}`,
-      html: `<p>Nueva solicitud desde Z-MEDIA:</p><ul><li>Plan: ${esc(plan.name)}</li><li>Nombre: ${esc(name)}</li><li>Email: ${esc(email)}</li><li>Teléfono: ${esc(phone || "-")}</li><li>Negocio: ${esc(business || "-")}</li><li>Resumen: ${esc(summary || "-")}</li></ul>`,
+      html: `<p>Nueva solicitud desde Zentrelab:</p><ul><li>Plan: ${esc(plan.name)}</li><li>Nombre: ${esc(name)}</li><li>Email: ${esc(email)}</li><li>Teléfono: ${esc(phone || "-")}</li><li>Negocio: ${esc(business || "-")}</li><li>Resumen: ${esc(summary || "-")}</li></ul>`,
     });
   }
 

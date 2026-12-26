@@ -1,7 +1,7 @@
 import { FAQS, PLANS, SITE_CONFIG, getPlanById } from "@/config/oferta";
 import { SPOKES, type SpokeConfig } from "@/config/angulos";
 
-const DEFAULT_SITE_URL = "https://z-media.vercel.app";
+const DEFAULT_SITE_URL = "https://zentrelab.vercel.app";
 
 export function getSiteUrl(): string {
   const raw = (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).trim();
@@ -24,7 +24,7 @@ export function buildHubJsonLd() {
         "@id": `${siteUrl}/#organization`,
         name: SITE_CONFIG.brand,
         description:
-          "Estudio web de conversión directa en Chile. Sitios rápidos Next.js con checkout embebido Mercado Pago, correos automáticos y panel propio sin mensualidades de plataforma.",
+          "Laboratorio de ingeniería web y conversión directa en Chile. Sistemas digitales de alto rendimiento con checkout embebido Mercado Pago, correos automáticos y panel propio.",
         url: siteUrl,
         email: SITE_CONFIG.publicContactEmail,
         priceRange: "$350.000 - $1.250.000 CLP",
@@ -40,7 +40,7 @@ export function buildHubJsonLd() {
         },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: "Planes Cupo Fundador Z-MEDIA",
+          name: "Planes Cupo Fundador Zentrelab",
           itemListElement: PLANS.map((plan) => ({
             "@type": "Offer",
             name: plan.name,

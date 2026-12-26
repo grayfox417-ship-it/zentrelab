@@ -91,7 +91,7 @@ export async function createMpOrder(params: {
   const safeEmail =
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(params.payerEmail.trim())
       ? params.payerEmail.trim()
-      : "cliente@z-media.cl";
+      : "cliente@zentrelab.cl";
   const rutDigits = cleanRut(params.payerRut);
 
   const payload = {

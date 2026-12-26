@@ -37,7 +37,7 @@ export default async function PendPage({
           ) : null}
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              href="/wa?msg=Hola%20Z-MEDIA,%20mi%20reserva%20qued%C3%B3%20en%20estado%20pendiente."
+              href="/wa?msg=Hola%20Zentrelab,%20mi%20reserva%20qued%C3%B3%20en%20estado%20pendiente."
               prefetch={false}
               className="inline-flex min-h-[48px] items-center bg-[#111315] px-6 font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
             >

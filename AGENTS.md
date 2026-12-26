@@ -1,4 +1,4 @@
-# AGENTS — Protocolo operativo de Z-MEDIA
+# AGENTS — Protocolo operativo de Zentrelab
 
 ## Protocolo Gemini ↔ Antigravity (`gemini-antigravity-sync`)
 - **Rutas de sincronización:** `./PLAN.md` y `./ESTADO.md` (referencia técnica obligatoria: `./PLAYBOOK-WEB-ECOMMERCE-AUTO.md`, `./PLAYBOOK-NICHOS-ZMEDIA.md` y `./DAY0-BRIEF-ZMEDIA.md`).

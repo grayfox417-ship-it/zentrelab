@@ -63,7 +63,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     ctaPrimary: "Reservar Pack Base ($350.000 CLP)",
     ctaSecondary: "Ver demo fwp-24b en vivo",
     waMessage:
-      "Hola Z-MEDIA, tengo una marca DTC (1–15 SKUs) y quiero evaluar migrar a un embudo propio $0/mes.",
+      "Hola Zentrelab, tengo una marca DTC (1–15 SKUs) y quiero evaluar migrar a un embudo propio $0/mes.",
     metricsStrip: [
       { label: "Hosting inicial", value: "$0 / mes" },
       { label: "Alcance ideal", value: "1–15 SKUs" },
@@ -112,7 +112,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     ctaPrimary: "Reservar Pack Embudo Pro ($550.000 CLP)",
     ctaSecondary: "Filtrar mi caso en 30 s",
     waMessage:
-      "Hola Z-MEDIA, somos empresa B2B / servicios industriales y nos interesa una carpeta web de conversión.",
+      "Hola Zentrelab, somos empresa B2B / servicios industriales y nos interesa una carpeta web de conversión.",
     metricsStrip: [
       { label: "Base operativa", value: "Antofagasta" },
       { label: "Cobertura", value: "Todo Chile" },

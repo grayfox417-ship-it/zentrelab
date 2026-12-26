@@ -7,9 +7,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Z-MEDIA · Estudio web de conversión directa en Chile",
+    title: "Zentrelab · Laboratorio de ingeniería web y conversión directa",
     description:
-      "Sitios rápidos Next.js con pasarela Mercado Pago embebida, correos automáticos y panel /admin propio ($0/mes hosting inicial).",
+      "Zen + Central: sitios rápidos Next.js con pasarela Mercado Pago embebida, correos automáticos y panel /admin propio.",
     url: "/",
     images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
   },

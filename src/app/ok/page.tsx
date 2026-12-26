@@ -52,7 +52,7 @@ export default async function OkPage({
           ) : null}
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              href="/wa?msg=Hola%20Z-MEDIA,%20acabo%20de%20reservar%20mi%20Cupo%20Fundador."
+              href="/wa?msg=Hola%20Zentrelab,%20acabo%20de%20reservar%20mi%20Cupo%20Fundador."
               prefetch={false}
               className="inline-flex min-h-[48px] items-center bg-[#D94E1F] px-6 font-mono text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#B83E16]"
             >

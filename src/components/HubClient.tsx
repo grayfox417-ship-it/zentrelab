@@ -14,6 +14,7 @@ import {
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MediaSlot } from "@/components/MediaSlot";
+import { AboutLabSection } from "@/components/AboutLabSection";
 import { RevealOnScroll } from "@/components/transitions/RevealOnScroll";
 import { ScrollProgress } from "@/components/transitions/ScrollProgress";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
@@ -116,6 +117,9 @@ export function HubClient() {
           </div>
         </section>
 
+        {/* Nosotros · Zen + Central */}
+        <AboutLabSection />
+
         {/* Pricing Table con Anclaje en Opción B */}
         <section id="planes" className="scroll-mt-20 border-b border-[#DCD8CE] py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
@@ -123,7 +127,7 @@ export function HubClient() {
               <div className="flex flex-col gap-4 border-b border-[#111315] pb-6 md:flex-row md:items-end md:justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                    01 / Arquitectura de oferta
+                    02 / Arquitectura de oferta
                   </span>
                   <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-5xl">
                     Tres niveles. Valores cerrados.
@@ -266,7 +270,7 @@ export function HubClient() {
             <RevealOnScroll>
               <div className="mb-6">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                  02 / Ingeniería financiera
+                  03 / Ingeniería financiera
                 </span>
                 <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
                   Calculadora a 12 meses vs. plataformas mensuales
@@ -286,7 +290,7 @@ export function HubClient() {
             <RevealOnScroll>
               <div className="mb-6 max-w-2xl">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                  03 / Filtro pre-pago
+                  04 / Filtro pre-pago
                 </span>
                 <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
                   Define tu plan ideal antes de agendar o reservar
@@ -310,7 +314,7 @@ export function HubClient() {
               <div className="flex flex-col gap-3 border-b border-[#DCD8CE] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                    04 / Vitrina piloto &amp; rutas por nicho
+                    05 / Vitrina piloto &amp; rutas por nicho
                   </span>
                   <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
                     Demos en comercio directo y servicios B2B
@@ -383,13 +387,13 @@ export function HubClient() {
               ))}
             </div>
 
-            {/* Nota de estilos adaptables del Z-MEDIA Vault */}
+            {/* Nota de estilos adaptables de ZVault */}
             <RevealOnScroll className="mt-10">
               <div className="border border-[#DCD8CE] bg-[#EAE6DC]/60 p-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-                      Z-MEDIA Vault · Direcciones adaptables
+                      ZVault · Direcciones adaptables
                     </p>
                     <h3 className="mt-1 font-bricolage text-xl font-bold">
                       No vendemos plantillas repetidas: adaptamos la estética al rubro
@@ -429,7 +433,7 @@ export function HubClient() {
           <div className="mx-auto max-w-4xl px-5 sm:px-8">
             <RevealOnScroll>
               <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                05 / Preguntas frecuentes
+                06 / Preguntas frecuentes
               </span>
               <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
                 Respuestas directas antes de reservar

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Z-MEDIA · Estudio web de conversión directa en Chile";
+export const alt = "Zentrelab · Laboratorio de ingeniería web y conversión directa";
 export const size = {
   width: 1200,
   height: 630,
@@ -50,7 +50,7 @@ export default function OpenGraphImage() {
               Z
             </div>
             <div style={{ fontSize: "28px", fontWeight: 800, letterSpacing: "-0.02em" }}>
-              Z-MEDIA
+              Zentrelab
             </div>
           </div>
           <div
@@ -80,7 +80,7 @@ export default function OpenGraphImage() {
             Sitios web hechos para cerrar ventas, sin mensualidades fijas.
           </div>
           <div style={{ fontSize: "26px", color: "#3A3D42", lineHeight: 1.35 }}>
-            Embudos rápidos Next.js para marcas DTC (1–15 SKUs) y servicios industriales B2B.
+            Central de ventas y calma operativa para marcas DTC y servicios industriales B2B.
           </div>
         </div>
 

@@ -230,6 +230,6 @@ configuración Vercel vía MCP). Detente únicamente para pedirme:
 * **`enableAdPixels: false` (por defecto):** solo cookies técnicas estrictamente necesarias (`HttpOnly` de `/admin`, antifraude PCI de Mercado Pago) y analítica propia `/api/track` (sin PII ni terceros). **Cero banner de cookies** (reduce abandono móvil y se declara de forma transparente en `/privacidad`).
 * **`enableAdPixels: true`:** únicamente cuando el cliente instale Meta Pixel, Google Ads/GA4 o TikTok Pixel, activar micro-banner inferior no intrusivo (*Aceptar* / *Solo necesarias*, nunca dark-pattern) conectado a Consent Mode v2 y cumpliendo estándares de la **Ley N° 21.719 de Protección de Datos Personales (Chile)**.
 
-### 9.5 Repositorio interno de plantillas (`Z-MEDIA Vault`)
+### 9.5 Repositorio interno de plantillas (`ZVault` — Zentrelab Vault)
 * Mantener un repositorio privado separado (`z-media-vault`, solo código fuente `< 2 MB`, sin `node_modules`) organizado en `/presets-esteticos`, `/transiciones`, `/heroes`, `/cierres` y `/checklists`.
 * Todo bloque tomado de `21st.dev` o `ui.aceternity.com` se limpia a Tailwind puro + propiedades GPU (`transform`, `opacity`, `clip-path`) antes de incorporarlo al Vault. Ver detalle comercial y 5 nichos en `PLAYBOOK-NICHOS-ZMEDIA.md`.
