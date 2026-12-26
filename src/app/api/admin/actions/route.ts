@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "@/lib/admin-auth";
+import { isAdminAuthorized } from "@/lib/admin-auth";
 import {
   kvDel,
   setAdd,
@@ -10,7 +10,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
-  if (!isAdminRequest(req)) {
+  if (!isAdminAuthorized(req)) {
     return NextResponse.json({ ok: false, error: "No autorizado." }, { status: 401 });
   }
 

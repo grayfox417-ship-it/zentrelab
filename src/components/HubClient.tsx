@@ -37,116 +37,86 @@ export function HubClient() {
       <SiteHeader />
 
       <main>
-        {/* Hero asimétrico Editorial Mineral & Acero */}
+        {/* Hero tipográfico limpio */}
         <section className="border-b border-[#DCD8CE]">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 sm:px-8 sm:py-20 lg:grid-cols-12 lg:gap-10">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <RevealOnScroll>
-                <div className="inline-flex flex-wrap items-center gap-2 border border-[#111315]/20 bg-[#EAE6DC] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider">
-                  <span className="h-2 w-2 rounded-full bg-[#D94E1F]" />
-                  <span>Cobertura remota · Todo Chile</span>
-                </div>
-                <h1 className="mt-6 font-bricolage text-4xl font-bold leading-[1.03] tracking-tight sm:text-6xl lg:text-[62px]">
-                  Tu página web lista para vender, sin pagar mensualidades fijas.
+                <h1 className="font-bricolage text-4xl font-bold leading-[1.01] tracking-tight sm:text-6xl lg:text-[68px]">
+                  Tu web lista para vender. Sin mensualidades.
                 </h1>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-[#111315]/75 sm:text-lg">
-                  Creamos sitios rápidos con Mercado Pago integrado, correos automáticos y un panel simple para tiendas de venta directa y servicios para empresas en Chile.
+                <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#111315]/75 sm:text-xl">
+                  Páginas rápidas con Mercado Pago integrado para tiendas y empresas en Chile.
                 </p>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <a
                     href="#planes"
-                    className="inline-flex min-h-[48px] items-center justify-center bg-[#D94E1F] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
+                    className="inline-flex min-h-[50px] items-center justify-center bg-[#D94E1F] px-7 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
                   >
-                    Ver planes Fundador →
+                    Ver planes →
                   </a>
                   <a
                     href="#calificador"
-                    className="inline-flex min-h-[48px] items-center justify-center border border-[#111315] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
+                    className="inline-flex min-h-[50px] items-center justify-center border border-[#111315] px-7 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
                   >
-                    ¿Cuál plan me conviene?
+                    ¿Cuál me conviene?
                   </a>
                 </div>
               </RevealOnScroll>
             </div>
 
             <div className="lg:col-span-5">
-              <RevealOnScroll variant="clip" delayMs={110}>
+              <RevealOnScroll variant="clip" delayMs={100}>
                 <MediaSlot id="hero-showcase" />
-                <div className="grid grid-cols-3 divide-x divide-white/15 border border-t-0 border-[#111315] bg-[#111315] text-[#F4F2ED]">
-                  <div className="px-3 py-3 sm:px-4">
-                    <p className="font-mono text-[10px] uppercase text-white/55">Alojamiento</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold">$0/mes inicial</p>
+                <div className="grid grid-cols-3 divide-x divide-white/15 border border-t-0 border-[#111315] bg-[#111315] text-center text-[#F4F2ED]">
+                  <div className="px-2 py-3 sm:px-4">
+                    <p className="font-mono text-sm font-semibold">$0/mes</p>
+                    <p className="mt-0.5 font-mono text-[10px] uppercase text-white/55">Inicio</p>
                   </div>
-                  <div className="px-3 py-3 sm:px-4">
-                    <p className="font-mono text-[10px] uppercase text-white/55">Velocidad</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold text-[#D94E1F]">
-                      Ultra rápida
-                    </p>
+                  <div className="px-2 py-3 sm:px-4">
+                    <p className="font-mono text-sm font-semibold text-[#D94E1F]">Rápida</p>
+                    <p className="mt-0.5 font-mono text-[10px] uppercase text-white/55">Celular</p>
                   </div>
-                  <div className="px-3 py-3 sm:px-4">
-                    <p className="font-mono text-[10px] uppercase text-white/55">Ideal para</p>
-                    <p className="mt-0.5 font-mono text-sm font-semibold">1–15 productos</p>
+                  <div className="px-2 py-3 sm:px-4">
+                    <p className="font-mono text-sm font-semibold">1–15</p>
+                    <p className="mt-0.5 font-mono text-[10px] uppercase text-white/55">Productos</p>
                   </div>
                 </div>
               </RevealOnScroll>
             </div>
           </div>
-
-          {/* Ruled Value Strip */}
-          <div className="border-t border-[#DCD8CE] bg-[#EAE6DC]/65">
-            <div className="mx-auto grid max-w-6xl divide-y divide-[#DCD8CE] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              <div className="px-5 py-4 sm:px-8">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/60">
-                  01 · Pagos
-                </p>
-                <p className="mt-1 text-sm font-semibold">Mercado Pago directo en tu página</p>
-              </div>
-              <div className="px-5 py-4 sm:px-8">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/60">
-                  02 · Control
-                </p>
-                <p className="mt-1 text-sm font-semibold">Panel privado para ver visitas y reservas</p>
-              </div>
-              <div className="px-5 py-4 sm:px-8">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/60">
-                  03 · Sin relleno
-                </p>
-                <p className="mt-1 text-sm font-semibold">Sin carteles molestos de cookies al inicio</p>
-              </div>
-            </div>
-          </div>
         </section>
 
-        {/* Nosotros · Zen + Central */}
+        {/* Nosotros · Zen + Central (Opción 1) */}
         <AboutLabSection />
 
-        {/* Pricing Table con Anclaje en Opción B */}
-        <section id="planes" className="scroll-mt-20 border-b border-[#DCD8CE] py-14 sm:py-20">
+        {/* Planes */}
+        <section id="planes" className="scroll-mt-20 border-b border-[#DCD8CE] py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <RevealOnScroll>
-              <div className="flex flex-col gap-4 border-b border-[#111315] pb-6 md:flex-row md:items-end md:justify-between">
+              <div className="flex flex-col gap-3 border-b border-[#111315] pb-6 md:flex-row md:items-end md:justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                    02 / Planes y valores
+                    02 / Planes
                   </span>
-                  <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-5xl">
+                  <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
                     Tres planes. Precios claros.
                   </h2>
                 </div>
-                <p className="max-w-sm text-sm leading-relaxed text-[#111315]/75">
-                  Todos los montos son <strong>netos</strong>. En Pack Base y Embudo Pro reservas tu cupo Fundador pagando solo el 50%.
+                <p className="font-mono text-xs text-[#111315]/65">
+                  Valores netos · Reserva 50% en Base y Pro
                 </p>
               </div>
             </RevealOnScroll>
 
-            <div className="mt-8 grid gap-6 lg:grid-cols-3">
+            <div className="mt-10 grid gap-6 lg:grid-cols-3">
               {PLANS.map((plan, idx) => {
                 const isAnchor = Boolean(plan.anchorRole);
                 const isFeatured = Boolean(plan.featured);
                 return (
-                  <RevealOnScroll key={plan.id} delayMs={idx * 85} className="flex">
+                  <RevealOnScroll key={plan.id} delayMs={idx * 80} className="flex">
                     <article
-                      className={`flex w-full flex-col border p-6 transition-transform duration-300 ease-editorial hover:-translate-y-1 sm:p-7 ${
+                      className={`flex w-full flex-col border p-7 transition-transform duration-300 ease-editorial hover:-translate-y-1 sm:p-8 ${
                         isAnchor
                           ? "border-[#111315] bg-[#111315] text-[#F4F2ED]"
                           : isFeatured
@@ -155,15 +125,13 @@ export function HubClient() {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider">
-                        <span className={isAnchor ? "text-white/65" : "text-[#111315]/60"}>
-                          Plan {plan.code} · {plan.deliveryEstimate}
+                        <span className={isAnchor ? "text-white/60" : "text-[#111315]/55"}>
+                          {plan.deliveryEstimate}
                         </span>
                         {plan.badge ? (
                           <span
                             className={`shrink-0 whitespace-nowrap px-2 py-0.5 text-[10px] font-semibold ${
-                              isAnchor
-                                ? "bg-white/15 text-[#F4F2ED]"
-                                : "bg-[#D94E1F] text-white"
+                              isAnchor ? "bg-white/15 text-[#F4F2ED]" : "bg-[#D94E1F] text-white"
                             }`}
                           >
                             {plan.badge}
@@ -171,55 +139,47 @@ export function HubClient() {
                         ) : null}
                       </div>
 
-                      <h3 className="mt-4 font-bricolage text-2xl font-bold leading-tight">
+                      <h3 className="mt-4 font-bricolage text-3xl font-bold leading-tight">
                         {plan.name}
                       </h3>
                       <p
-                        className={`mt-1.5 text-sm leading-relaxed ${
-                          isAnchor ? "text-white/75" : "text-[#111315]/75"
+                        className={`mt-1.5 text-sm ${
+                          isAnchor ? "text-white/70" : "text-[#111315]/70"
                         }`}
                       >
                         {plan.subtitle}
                       </p>
 
                       <div
-                        className={`mt-5 border-y py-4 ${
+                        className={`mt-6 border-y py-5 ${
                           isAnchor ? "border-white/15" : "border-[#DCD8CE]"
                         }`}
                       >
                         <p
                           className={`font-mono text-xs line-through ${
-                            isAnchor ? "text-white/50" : "text-[#111315]/50"
+                            isAnchor ? "text-white/45" : "text-[#111315]/45"
                           }`}
                         >
-                          Lista: {formatClp(plan.listPriceClp, plan.listPlus)}
+                          {formatClp(plan.listPriceClp, plan.listPlus)}
                         </p>
-                        <p className="mt-1 font-mono text-3xl font-bold tracking-tight">
+                        <p className="mt-1 font-mono text-4xl font-bold tracking-tight">
                           {formatClp(plan.founderPriceClp)}
                         </p>
                         <p
-                          className={`mt-1 font-mono text-xs ${
+                          className={`mt-1.5 font-mono text-xs ${
                             isAnchor ? "text-[#F6B094]" : "text-[#B43B14]"
                           }`}
                         >
-                          Fundador · {plan.depositLabel}
+                          {plan.depositLabel}
                         </p>
                       </div>
 
-                      <p
-                        className={`mt-4 font-mono text-[11px] uppercase tracking-wider ${
-                          isAnchor ? "text-white/65" : "text-[#111315]/65"
-                        }`}
-                      >
-                        Alcance: {plan.skuScope}
-                      </p>
-
-                      <ul className="mt-4 flex-1 space-y-2.5 text-sm leading-snug">
+                      <ul className="mt-6 flex-1 space-y-3 text-sm leading-snug">
                         {plan.features.map((feat) => (
                           <li key={feat} className="flex gap-2.5">
                             <span
                               aria-hidden="true"
-                              className="mt-0.5 shrink-0 font-mono text-xs text-[#D94E1F]"
+                              className="shrink-0 font-mono text-[#D94E1F]"
                             >
                               +
                             </span>
@@ -233,7 +193,7 @@ export function HubClient() {
                       <button
                         type="button"
                         onClick={() => openPlan(plan.id)}
-                        className={`mt-6 inline-flex min-h-[48px] w-full items-center justify-center px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
+                        className={`mt-8 inline-flex min-h-[48px] w-full items-center justify-center px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
                           isAnchor
                             ? "bg-[#F4F2ED] text-[#111315] hover:bg-[#D94E1F] hover:text-white"
                             : isFeatured
@@ -249,31 +209,26 @@ export function HubClient() {
               })}
             </div>
 
-            <div className="mt-6 flex flex-col gap-3 border border-[#DCD8CE] bg-[#EAE6DC] px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-              <p>
-                <strong>Mantención opcional:</strong>{" "}
-                <span className="font-mono font-semibold">
-                  {formatClp(SITE_CONFIG.maintenanceMonthlyClp)} / mes
-                </span>{" "}
-                <span>(cambios del mes y revisión técnica, sin atar tu web).</span>
-              </p>
-              <span className="shrink-0 font-mono text-xs text-[#111315]/70">
-                Opción B: mensualidades externas a cargo del cliente.
-              </span>
-            </div>
+            <p className="mt-6 text-center font-mono text-xs text-[#111315]/65">
+              Mantención opcional:{" "}
+              <strong className="text-[#111315]">
+                {formatClp(SITE_CONFIG.maintenanceMonthlyClp)} / mes
+              </strong>{" "}
+              (sin amarras). En Opción B, las mensualidades externas las paga el cliente.
+            </p>
           </div>
         </section>
 
-        {/* Calculadora 12 meses vs Shopify */}
-        <section id="calculadora" className="scroll-mt-20 border-b border-[#DCD8CE] py-14 sm:py-20">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        {/* Calculadora */}
+        <section id="calculadora" className="scroll-mt-20 border-b border-[#DCD8CE] py-16 sm:py-24">
+          <div className="mx-auto max-w-5xl px-5 sm:px-8">
             <RevealOnScroll>
-              <div className="mb-6">
+              <div className="mb-8">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
                   03 / Ahorro anual
                 </span>
-                <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                  Compara 1 año vs. pagar mensualidades
+                <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
+                  Paga una vez, no todos los meses.
                 </h2>
               </div>
               <ShopifySavingsCalc theme="mineral" />
@@ -281,23 +236,20 @@ export function HubClient() {
           </div>
         </section>
 
-        {/* Calificador Axis $0/mes */}
+        {/* Recomendador */}
         <section
           id="calificador"
-          className="scroll-mt-20 border-b border-[#DCD8CE] bg-[#EAE6DC]/55 py-14 sm:py-20"
+          className="scroll-mt-20 border-b border-[#DCD8CE] bg-[#EAE6DC]/55 py-16 sm:py-24"
         >
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="mx-auto max-w-5xl px-5 sm:px-8">
             <RevealOnScroll>
-              <div className="mb-6 max-w-2xl">
+              <div className="mb-8">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                  04 / Recomendador rápido
+                  04 / Recomendador
                 </span>
-                <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                  Descubre qué plan te conviene antes de reservar
+                <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
+                  ¿Cuál plan te conviene?
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#111315]/75">
-                  Responde 3 preguntas en 30 segundos y te indicamos la mejor opción según el tamaño de tu negocio.
-                </p>
               </div>
               <QualifierFlow
                 theme="mineral"
@@ -307,54 +259,43 @@ export function HubClient() {
           </div>
         </section>
 
-        {/* Vitrina de demos piloto + Presets del Vault */}
-        <section id="demos" className="scroll-mt-20 border-b border-[#DCD8CE] py-14 sm:py-20">
+        {/* Ejemplos */}
+        <section id="demos" className="scroll-mt-20 border-b border-[#DCD8CE] py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <RevealOnScroll>
               <div className="flex flex-col gap-3 border-b border-[#DCD8CE] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                    05 / Ejemplos y rubros
+                    05 / Ejemplos
                   </span>
-                  <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                    Ejemplos para tiendas y empresas de servicios
+                  <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
+                    Tiendas y empresas.
                   </h2>
                 </div>
                 <CopyToClipboard
                   value={SITE_CONFIG.publicContactEmail}
-                  label="Copiar correo directo"
+                  label="Copiar correo"
                   className="border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider hover:bg-[#111315] hover:text-[#F4F2ED]"
                 />
               </div>
             </RevealOnScroll>
 
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
               {PILOT_DEMOS.map((demo, idx) => (
-                <RevealOnScroll key={demo.id} variant="clip" delayMs={idx * 90}>
+                <RevealOnScroll key={demo.id} variant="clip" delayMs={idx * 80}>
                   <article
                     id={demo.id === "forjax" ? "demo-forjax" : undefined}
                     className="flex h-full flex-col border border-[#CFC9BC] bg-white/65"
                   >
                     <MediaSlot id={demo.slotId} className="border-x-0 border-t-0" />
                     <div className="flex flex-1 flex-col p-6">
-                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#111315]/65">
-                        <span>{demo.label}</span>
-                        <span>{demo.category}</span>
-                      </div>
-                      <h3 className="mt-3 font-bricolage text-2xl font-bold">{demo.name}</h3>
-                      <p className="mt-2 flex-1 text-sm leading-relaxed text-[#111315]/75">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+                        {demo.label}
+                      </p>
+                      <h3 className="mt-2 font-bricolage text-3xl font-bold">{demo.name}</h3>
+                      <p className="mt-2 flex-1 text-base leading-relaxed text-[#111315]/75">
                         {demo.summary}
                       </p>
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {demo.metrics.map((m) => (
-                          <span
-                            key={m}
-                            className="border border-[#DCD8CE] bg-[#F4F2ED] px-2.5 py-1 font-mono text-[11px]"
-                          >
-                            {m}
-                          </span>
-                        ))}
-                      </div>
                       <div className="mt-6 flex flex-wrap gap-3">
                         {demo.external ? (
                           <a
@@ -363,22 +304,22 @@ export function HubClient() {
                             rel="noreferrer"
                             className="inline-flex min-h-[44px] items-center bg-[#111315] px-5 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
                           >
-                            Abrir demo en vivo ↗
+                            Ver en vivo ↗
                           </a>
                         ) : (
                           <button
                             type="button"
-                            onClick={() => openPlan("pro", "Referencia ejemplo: FORJAX Empresas")}
+                            onClick={() => openPlan("pro", "Referencia: FORJAX Empresas")}
                             className="inline-flex min-h-[44px] items-center bg-[#111315] px-5 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
                           >
-                            Cotizar para mi empresa →
+                            Cotizar →
                           </button>
                         )}
                         <Link
                           href={demo.spokeHref}
                           className="inline-flex min-h-[44px] items-center border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#EAE6DC]"
                         >
-                          Ver página del rubro
+                          Ver rubro
                         </Link>
                       </div>
                     </div>
@@ -387,68 +328,53 @@ export function HubClient() {
               ))}
             </div>
 
-            {/* Nota de estilos adaptables de ZVault */}
-            <RevealOnScroll className="mt-10">
-              <div className="border border-[#DCD8CE] bg-[#EAE6DC]/60 p-6">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            {/* Paletas adaptables compactas */}
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {VAULT_STYLES.map((style) => (
+                <div
+                  key={style.id}
+                  className="flex items-center justify-between gap-4 border border-[#DCD8CE] bg-[#EAE6DC]/55 px-4 py-3.5"
+                >
                   <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-                      Diseños adaptables
-                    </p>
-                    <h3 className="mt-1 font-bricolage text-xl font-bold">
-                      No usamos plantillas repetidas: adaptamos el estilo a tu marca
-                    </h3>
+                    <p className="font-bricolage text-base font-bold leading-tight">{style.name}</p>
+                    <p className="text-xs text-[#111315]/65">{style.idealFor}</p>
                   </div>
-                  <span className="font-mono text-[11px] text-[#111315]/60">
-                    3 estilos base listos
-                  </span>
+                  <div className="flex shrink-0 gap-1">
+                    {style.swatches.map((hex) => (
+                      <span
+                        key={hex}
+                        className="h-4 w-4 border border-black/15"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
                 </div>
-                <div className="mt-5 grid gap-4 md:grid-cols-3">
-                  {VAULT_STYLES.map((style) => (
-                    <div key={style.id} className="border border-[#D4CFC3] bg-[#F4F2ED] p-4">
-                      <div className="flex gap-1.5">
-                        {style.swatches.map((hex) => (
-                          <span
-                            key={hex}
-                            title={hex}
-                            className="h-5 flex-1 border border-black/15"
-                            style={{ backgroundColor: hex }}
-                          />
-                        ))}
-                      </div>
-                      <p className="mt-3 text-sm font-semibold">{style.name}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-[#111315]/70">
-                        {style.idealFor}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </RevealOnScroll>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* FAQs nativas (<details> 0 KB JS) */}
-        <section id="faqs" className="scroll-mt-20 py-14 sm:py-20">
+        {/* FAQs breves */}
+        <section id="faqs" className="scroll-mt-20 py-16 sm:py-24">
           <div className="mx-auto max-w-4xl px-5 sm:px-8">
             <RevealOnScroll>
               <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                06 / Preguntas frecuentes
+                06 / Dudas
               </span>
-              <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                Dudas frecuentes antes de empezar
+              <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
+                Preguntas cortas.
               </h2>
             </RevealOnScroll>
             <div className="mt-8 divide-y divide-[#CFC9BC] border-y border-[#CFC9BC]">
               {FAQS.map((faq) => (
-                <details key={faq.question} className="group py-4">
-                  <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold">
+                <details key={faq.question} className="group py-5">
+                  <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 text-left font-bricolage text-xl font-bold">
                     <span>{faq.question}</span>
-                    <span className="shrink-0 font-mono text-lg text-[#D94E1F] transition-transform group-open:rotate-45">
+                    <span className="shrink-0 font-mono text-xl text-[#D94E1F] transition-transform group-open:rotate-45">
                       +
                     </span>
                   </summary>
-                  <p className="mt-3 pr-8 text-sm leading-relaxed text-[#111315]/75">
+                  <p className="mt-3 pr-8 text-base leading-relaxed text-[#111315]/75">
                     {faq.answer}
                   </p>
                 </details>

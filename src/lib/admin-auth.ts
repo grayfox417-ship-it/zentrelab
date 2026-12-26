@@ -50,6 +50,11 @@ export function isAdminRequest(req: NextRequest): boolean {
   return verifyAdminSessionToken(cookie);
 }
 
+export function isAdminAuthorized(req: NextRequest): boolean {
+  if (!isAdminPasswordConfigured()) return true;
+  return isAdminRequest(req);
+}
+
 export function extractClientIp(req: NextRequest): string {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();

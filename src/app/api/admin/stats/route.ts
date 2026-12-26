@@ -15,14 +15,8 @@ import { getStockSnapshot, listLeads, listOrders } from "@/lib/stock";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  if (!isAdminPasswordConfigured()) {
-    return NextResponse.json(
-      { ok: false, authenticated: false, passwordConfigured: false },
-      { status: 503 }
-    );
-  }
-
-  if (!isAdminRequest(req)) {
+  const passwordConfigured = isAdminPasswordConfigured();
+  if (passwordConfigured && !isAdminRequest(req)) {
     return NextResponse.json(
       { ok: false, authenticated: false, passwordConfigured: true },
       { status: 401 }
@@ -60,7 +54,8 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     authenticated: true,
-    passwordConfigured: true,
+    passwordConfigured,
+    openMode: !passwordConfigured,
     requesterIp: extractClientIp(req),
     ignoredIps,
     stock,

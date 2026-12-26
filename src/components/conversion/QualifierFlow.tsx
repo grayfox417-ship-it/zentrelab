@@ -111,10 +111,10 @@ export function QualifierFlow({ theme, onSelectPlan }: QualifierFlowProps) {
     <div className={`rounded-2xl p-5 sm:p-7 ${styles.wrapper}`}>
       <div className="flex items-center justify-between gap-4">
         <span className="font-mono text-[11px] uppercase tracking-wider opacity-75">
-          Diagnóstico rápido · 3 preguntas
+          3 preguntas
         </span>
         <span className="font-mono text-xs font-semibold">
-          {isComplete ? "LISTO" : `PASO ${currentStep.stepNumber} / 03`}
+          {isComplete ? "LISTO" : `${currentStep.stepNumber} / 03`}
         </span>
       </div>
 
@@ -132,7 +132,7 @@ export function QualifierFlow({ theme, onSelectPlan }: QualifierFlowProps) {
       >
         {!isComplete ? (
           <div>
-            <h3 className="text-xl font-semibold leading-snug sm:text-2xl">
+            <h3 className="font-bricolage text-2xl font-bold leading-snug sm:text-3xl">
               {currentStep.question}
             </h3>
             <p className={`mt-1.5 text-sm ${styles.muted}`}>{currentStep.helper}</p>

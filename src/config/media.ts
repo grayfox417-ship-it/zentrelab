@@ -52,7 +52,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     sizes: "(min-width: 1024px) 42vw, 100vw",
     priority: true,
     alt: "Flujo de conversión Zentrelab: botón Comprar ahora conectado a Pago aprobado y curva de conversión",
-    label: "HERO · SHOWCASE 16:10",
+    label: "HERO · SHOWCASE",
     spec: {
       desktopSize: "480×300 px (aspect-[16/10])",
       mobileSize: "335×209 px (aspect-[16/10])",
@@ -68,7 +68,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     aspectClass: "aspect-[4/3]",
     sizes: "(min-width: 1024px) 44vw, 100vw",
     alt: "Fotografía editorial del laboratorio de ingeniería web Zentrelab",
-    label: "NOSOTROS · ESTÁTICO 4:3",
+    label: "NOSOTROS · ESTUDIO",
     spec: {
       desktopSize: "520×390 px",
       mobileSize: "335×251 px",
@@ -94,7 +94,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     allowAudio: true,
     seamlessLoop: true,
     alt: "Reel dual Zentrelab: consola Zen activando cuatro nodos y recorrido macro iluminado en bucle continuo",
-    label: "NOSOTROS · REEL 16:9",
+    label: "NOSOTROS · REEL",
     spec: {
       desktopSize: "546×307 px (aspect-video 16:9)",
       mobileSize: "335×188 px (aspect-video 16:9)",
@@ -140,7 +140,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     sizes: "(min-width: 1024px) 38vw, 100vw",
     priority: true,
     alt: "Recorrido vertical de tienda de productos y pago integrado",
-    label: "TIENDAS · VERTICAL 4:5",
+    label: "TIENDAS ONLINE",
     spec: {
       desktopSize: "440×550 px",
       mobileSize: "335×419 px",
@@ -156,7 +156,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     sizes: "(min-width: 1024px) 44vw, 100vw",
     priority: true,
     alt: "Servicios industriales y operaciones para empresas en Antofagasta",
-    label: "EMPRESAS · INDUSTRIAL 16:10",
+    label: "SERVICIOS PARA EMPRESAS",
     spec: {
       desktopSize: "520×325 px",
       mobileSize: "335×209 px",

@@ -98,14 +98,14 @@ export function SpokeClient({ slug }: SpokeClientProps) {
         </section>
 
         {/* Puntos de dolor */}
-        <section className="border-b border-[#DCD8CE] py-14 sm:py-20">
+        <section className="border-b border-[#DCD8CE] py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <RevealOnScroll>
               <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                01 / Problemas habituales
+                01 / Lo habitual
               </span>
-              <h2 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                Qué resolvemos primero
+              <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
+                Qué resolvemos.
               </h2>
             </RevealOnScroll>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -129,9 +129,9 @@ export function SpokeClient({ slug }: SpokeClientProps) {
           <div className="mx-auto grid max-w-6xl gap-8 px-5 sm:px-8 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                02 / Plan recomendado
+                02 / Recomendado
               </span>
-              <h2 className="mt-2 font-bricolage text-3xl font-bold sm:text-4xl">
+              <h2 className="mt-2 font-bricolage text-4xl font-bold sm:text-5xl">
                 {recommended.name}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/75">

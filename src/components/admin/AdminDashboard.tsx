@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { MEDIA_SLOTS } from "@/config/media";
 import { formatClp } from "@/config/oferta";
 
 interface AdminStatsPayload {
   ok: boolean;
   authenticated: boolean;
   passwordConfigured: boolean;
+  openMode?: boolean;
   requesterIp?: string;
   ignoredIps?: string[];
   stock?: {
@@ -243,6 +246,18 @@ export function AdminDashboard() {
           <h1 className="mt-1 font-bricolage text-3xl font-bold">Operación, stock y analítica</h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link
+            href="/"
+            className="inline-flex min-h-[44px] items-center border border-[#CFC9BC] bg-white px-4 font-mono text-xs uppercase tracking-wider hover:border-[#111315]"
+          >
+            Ver sitio →
+          </Link>
+          <Link
+            href="/fork1"
+            className="inline-flex min-h-[44px] items-center border border-[#CFC9BC] bg-white px-4 font-mono text-xs uppercase tracking-wider hover:border-[#111315]"
+          >
+            Ver /fork1 →
+          </Link>
           <button
             type="button"
             onClick={loadStats}
@@ -250,15 +265,25 @@ export function AdminDashboard() {
           >
             Refrescar
           </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex min-h-[44px] items-center bg-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
-          >
-            Salir
-          </button>
+          {!data.openMode ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex min-h-[44px] items-center bg-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
+            >
+              Salir
+            </button>
+          ) : null}
         </div>
       </div>
+
+      {data.openMode ? (
+        <div className="mt-5 border border-[#C58B3B] bg-[#C58B3B]/10 px-4 py-3 text-xs leading-relaxed text-[#5F4114]">
+          <strong>Acceso abierto temporal (sin contraseña).</strong> Cuando definas{" "}
+          <code className="font-mono font-semibold">ADMIN_PASSWORD</code> como variable Secret en
+          Vercel, este panel pedirá clave automáticamente.
+        </div>
+      ) : null}
 
       {data.stock?.lowStockAlert ? (
         <div className="mt-5 border border-[#D94E1F] bg-[#D94E1F]/10 px-4 py-3 text-sm font-medium text-[#7D280C]">
@@ -542,6 +567,69 @@ export function AdminDashboard() {
           </div>
         </section>
       </div>
+      {/* Ficha técnica de medios (info oculta del sitio público) */}
+      <section className="mt-8 border border-[#CFC9BC] bg-white p-6">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#DCD8CE] pb-3">
+          <div>
+            <h2 className="font-bricolage text-xl font-bold">
+              Ficha técnica de medios (info oculta)
+            </h2>
+            <p className="mt-0.5 text-xs text-[#111315]/65">
+              Estas dimensiones y formatos están ocultos en el sitio público y disponibles en{" "}
+              <code className="font-mono">data-media-spec</code>.
+            </p>
+          </div>
+          <span className="font-mono text-xs text-[#D94E1F]">
+            {Object.values(MEDIA_SLOTS).filter((s) => s.type !== "placeholder").length} /{" "}
+            {Object.values(MEDIA_SLOTS).length} activos
+          </span>
+        </div>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left font-mono text-xs">
+            <thead className="border-b border-[#DCD8CE] text-[10px] uppercase text-[#111315]/60">
+              <tr>
+                <th className="py-2 pr-4">Slot ID</th>
+                <th className="py-2 pr-4">Estado</th>
+                <th className="py-2 pr-4">Tipo</th>
+                <th className="py-2 pr-4">Desktop / Móvil</th>
+                <th className="py-2 pr-4">Exportación</th>
+                <th className="py-2 pr-4">Peso máx.</th>
+                <th className="py-2">Ruta destino</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EAE6DC]">
+              {Object.values(MEDIA_SLOTS).map((slot) => {
+                const active = slot.type !== "placeholder";
+                return (
+                  <tr key={slot.id}>
+                    <td className="whitespace-nowrap py-2.5 pr-4 font-semibold">{slot.id}</td>
+                    <td className="whitespace-nowrap py-2.5 pr-4">
+                      <span
+                        className={`px-2 py-0.5 text-[10px] uppercase ${
+                          active
+                            ? "bg-[#1B4332]/15 text-[#122620]"
+                            : "bg-[#EAE6DC] text-[#111315]/70"
+                        }`}
+                      >
+                        {active ? "Activo" : "Pendiente"}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pr-4">{slot.type}</td>
+                    <td className="whitespace-nowrap py-2.5 pr-4">
+                      {slot.spec.desktopSize} · {slot.spec.mobileSize}
+                    </td>
+                    <td className="min-w-[200px] py-2.5 pr-4">{slot.spec.exportRec}</td>
+                    <td className="min-w-[160px] py-2.5 pr-4">{slot.spec.maxWeight}</td>
+                    <td className="whitespace-nowrap py-2.5 text-[#111315]/70">
+                      {slot.spec.targetPath}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

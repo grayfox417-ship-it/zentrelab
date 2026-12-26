@@ -88,15 +88,12 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
     <div className={`rounded-2xl p-5 sm:p-7 ${styles.wrapper}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className={`inline-block rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-wider ${styles.badge}`}>
-            Comparativa anual
-          </span>
-          <h3 className="mt-3 text-xl font-semibold leading-tight sm:text-2xl">
-            ¿Cuánto te cuesta pagar mensualidades en dólares?
+          <h3 className="font-bricolage text-2xl font-bold leading-tight sm:text-3xl">
+            ¿Cuánto pagas al año en otras plataformas?
           </h3>
         </div>
         <p className={`text-xs font-mono ${styles.muted}`}>
-          Valores netos · Alojamiento inicial $0/mes
+          Estimación anual · valores netos
         </p>
       </div>
 
@@ -163,16 +160,16 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
       <div className={`mt-5 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between ${styles.border}`}>
         <div>
           <p className={`text-xs uppercase tracking-wider font-mono ${styles.muted}`}>
-            Diferencia estimada en el primer año
+            Año 1
           </p>
-          <p className={`mt-0.5 font-mono text-2xl font-bold sm:text-3xl ${styles.accentText}`}>
+          <p className={`mt-0.5 font-bricolage text-3xl font-bold sm:text-4xl ${styles.accentText}`}>
             {savingsYear1 > 0
               ? `Ahorras ~${formatClp(savingsYear1)}`
               : `Diferencia ${formatClp(Math.abs(savingsYear1))}`}
           </p>
         </div>
-        <p className={`max-w-sm text-xs leading-relaxed ${styles.muted}`}>
-          {preset.notes} No incluye comisiones bancarias de Mercado Pago (aplica en cualquier sitio).
+        <p className={`max-w-xs text-xs leading-relaxed ${styles.muted}`}>
+          {preset.notes}
         </p>
       </div>
     </div>
