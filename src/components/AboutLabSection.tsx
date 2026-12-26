@@ -170,8 +170,8 @@ export function AboutLabSection() {
           </div>
         </RevealOnScroll>
 
-        {/* Slots duales: Estático (4:3) + Dinámico (16:10) */}
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        {/* Slots duales: Estático (4:3) + Reel dinámico (16:9) */}
+        <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
           <RevealOnScroll variant="clip" delayMs={80}>
             <figure className="border border-[#CFC9BC] bg-[#F4F2ED]">
               <MediaSlot id="about-lab-static" className="border-x-0 border-t-0" />
@@ -186,7 +186,7 @@ export function AboutLabSection() {
             <figure className="border border-[#CFC9BC] bg-[#F4F2ED]">
               <MediaSlot id="about-lab-dynamic" className="border-x-0 border-t-0" />
               <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 font-mono text-[11px] text-[#111315]/70">
-                <span>Slot dinámico · Loop WebM/MP4 o Embed</span>
+                <span>Reel dual 16:9 · Consola + 4 nodos (con sonido)</span>
                 <span className="text-[#D94E1F]">about-lab-dynamic</span>
               </figcaption>
             </figure>

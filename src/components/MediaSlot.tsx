@@ -75,12 +75,13 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
   const activeIdxRef = useRef<0 | 1>(0);
   const fadeRef = useRef<FadeState | null>(null);
   const isMutedRef = useRef(true);
-  const isInViewRef = useRef(true);
+  const isInViewRef = useRef(Boolean(slot.priority));
   const unmuteStartedAtRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
   const hasStartedFirstRef = useRef(false);
   const sourcesRef = useRef<[string | null, string | null]>([null, null]);
 
+  const [shouldLoad, setShouldLoad] = useState(Boolean(slot.priority));
   const [src0, setSrc0] = useState<string | null>(null);
   const [src1, setSrc1] = useState<string | null>(null);
   const [activeIdx, setActiveIdx] = useState<0 | 1>(0);
@@ -119,8 +120,30 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  // Defer RAM preload for below-the-fold reels so Hero LCP stays lightweight
+  useEffect(() => {
+    if (shouldLoad) return;
+    const node = containerRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setShouldLoad(true);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "350px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
   // Sequential RAM buffering: Clip 1 first for instant start, then Clip 2 in background
   useEffect(() => {
+    if (!shouldLoad) return;
     const controller = new AbortController();
     const createdUrls: string[] = [];
 
@@ -157,7 +180,7 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reel[0].src, reel[1]?.src]);
+  }, [shouldLoad, reel[0].src, reel[1]?.src]);
 
   // Start Clip 1 when source attaches + pause/resume with viewport visibility
   useEffect(() => {
@@ -169,7 +192,7 @@ function DualVideoReel({ slot, className = "" }: { slot: MediaSlotConfig; classN
       hasStartedFirstRef.current = true;
       v0.style.opacity = "1";
       v0.style.zIndex = "1";
-      if (!reducedMotionRef.current) {
+      if (isInViewRef.current && !reducedMotionRef.current) {
         v0.play().catch(() => {});
       }
     }
