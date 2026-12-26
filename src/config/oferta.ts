@@ -233,7 +233,7 @@ export const PLANS: PlanDefinition[] = [
   {
     id: "masivo",
     code: "03",
-    name: "Catálogo Masivo — Opción B",
+    name: "Pack Catálogo Masivo",
     subtitle: "Para tiendas con muchas tallas o variantes",
     skuScope: "Hasta 300 productos",
     listPriceClp: 1650000,
@@ -249,7 +249,7 @@ export const PLANS: PlanDefinition[] = [
       "1 página rápida para tu producto estrella",
       "Mensualidades externas a cargo del cliente",
     ],
-    ctaLabel: "Evaluar Opción B",
+    ctaLabel: "Evaluar Catálogo Masivo",
   },
 ];
 
@@ -257,13 +257,13 @@ export const SCOPE_AGREEMENT_POINTS = [
   "Incluye 2 rondas cerradas de ajustes.",
   "Los plazos parten cuando recibimos tu material completo.",
   "Dominio, pagos y cuentas quedan 100% a tu nombre.",
-  "Valores netos. En Opción B, plataformas externas las paga el cliente.",
+  "Valores netos. En Pack Catálogo Masivo, plataformas externas las paga el cliente.",
 ] as const;
 
 export const LEGAL_DISCLOSURES = {
   netPrices: "Precios netos en pesos chilenos (CLP).",
   thirdPartySubscriptions:
-    "En Opción B, las suscripciones externas (Shopify, Jumpseller, complementos y dominio) son a cargo del cliente.",
+    "En Pack Catálogo Masivo, las suscripciones externas (Shopify, Jumpseller, complementos y dominio) son a cargo del cliente.",
   cookiesPolicy:
     "Mientras no activemos anuncios con rastreadores externos, usamos solo cookies técnicas necesarias y medición propia sin datos personales (Ley N° 21.719 Chile).",
   noGuaranteedReturns:
@@ -402,7 +402,7 @@ export const FAQS: FaqItem[] = [
   {
     question: "¿Y si vendo más de 15 productos?",
     answer:
-      "Te recomendamos Opción B (Shopify o Jumpseller hasta 300 productos) más una página rápida para destacar tus productos principales.",
+      "Te recomendamos el Pack Catálogo Masivo (Shopify o Jumpseller hasta 300 productos) más una página rápida para destacar tus productos principales.",
   },
   {
     question: "¿Cómo reservo un Cupo Fundador?",
