@@ -51,7 +51,8 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
   },
   "about-lab-static": {
     id: "about-lab-static",
-    type: "placeholder",
+    type: "image",
+    src: "/media/about-lab-static.webp",
     aspectClass: "aspect-[4/3]",
     sizes: "(min-width: 1024px) 44vw, 100vw",
     alt: "Fotografía editorial del laboratorio de ingeniería web Zentrelab",
@@ -66,7 +67,9 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
   },
   "about-lab-dynamic": {
     id: "about-lab-dynamic",
-    type: "placeholder",
+    type: "image",
+    src: "/media/about-lab-dynamic.webp",
+    poster: "/media/about-lab-dynamic.webp",
     aspectClass: "aspect-[16/10]",
     sizes: "(min-width: 1024px) 44vw, 100vw",
     alt: "Recorrido dinámico del flujo de conversión y panel central de Zentrelab",

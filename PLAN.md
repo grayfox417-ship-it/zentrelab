@@ -5,7 +5,7 @@ Construir y lanzar la marca **Zentrelab** (Zen + Central: calma operativa + cent
 
 ## Decisiones estratégicas vigentes
 - **Marca:** **Zentrelab** — *calma operativa* (Zen) + *central de ventas* (Central): laboratorio de ingeniería web y conversión directa (Antofagasta para todo Chile).
-- **Dirección artística:** Por definir en Fase 0.5 mediante exploración comparativa de 2–3 propuestas visuales generadas por Antigravity inspiradas en `replo.app`, `lapa.ninja`, `21st.dev`, `ui.aceternity.com`, `onepagelove` y `drinklmnt.com`, filtradas estrictamente a propiedades GPU ligeras (`transform`, `opacity`) y legibilidad móvil (`375×812`).
+- **Dirección artística (congelada — P1):** Paleta `#F4F2ED`, `#EAE6DC`, `#111315`, `#D94E1F`, `#DCD8CE` con fuentes variables `Bricolage Grotesque`, `Plus Jakarta Sans` y `JetBrains Mono`. Presets P1/P2/P3 respaldados en `../z-media-vault` (`ZVault`). Animaciones filtradas a propiedades GPU ligeras (`transform`, `opacity`, presupuesto `< 15 KB` gzip) y legibilidad móvil estricta (`375×812`).
 - **Oferta de 3 niveles (precios netos / Cupo Fundador):**
   - **Pack Base (1–15 SKUs, Playbook propio):** Lista `$480.000 CLP` | Fundador `$320.000–$350.000 CLP`.
   - **Pack Embudo Pro (Playbook + Spokes + ManyChat):** Lista `$750.000 CLP` | Fundador `$550.000 CLP`.
@@ -15,18 +15,20 @@ Construir y lanzar la marca **Zentrelab** (Zen + Central: calma operativa + cent
 - **Ruta tributaria:** 1ª venta con Boleta de Honorarios → constitución inmediata de **SpA** en *Tu Empresa en un Día* bajo **Régimen Pro Pyme Transparente (Art. 14 D N°8)**.
 
 ## Fase 0 — Bootstrap y Exploración de Dirección Artística
-- [x] Inicializar repositorio `z-media` en GitHub con `PLAN.md`, `ESTADO.md`, `AGENTS.md`, `DAY0-BRIEF-ZMEDIA.md` y `PLAYBOOK-WEB-ECOMMERCE-AUTO.md`.
-- [x] Generar 2–3 variantes de concepto visual (Hero + grilla de planes + paleta/tipografía variable) basadas en las referencias de repositorios web para que el usuario elija la dirección artística oficial de Zentrelab.
-- [x] Congelar paleta, tipografías variables (`next/font/google`) y tono visual tras aprobación del usuario.
+- [x] Inicializar repositorio en GitHub con `PLAN.md`, `ESTADO.md`, `AGENTS.md`, Day-0 Brief y `PLAYBOOK-WEB-ECOMMERCE-AUTO.md` (migrado y sincronizado a `grayfox417-ship-it/zentrelab.git`, rama `main`).
+- [x] Generar 3 variantes de concepto visual (P1/P2/P3, respaldadas en `ZVault`) basadas en las referencias de repositorios web.
+- [x] Congelar dirección artística **P1** (paleta, tipografías variables `next/font/google` y presupuesto GPU `2.96 KB` gzip).
 
 ## Fase 1 — Sitio comercial de Zentrelab (Hub & Spoke)
-- [x] Scaffolding Next.js (App Router) + TypeScript estricto + Tailwind CSS.
+- [x] Scaffolding Next.js (App Router) + `pnpm` + TypeScript estricto + Tailwind CSS.
 - [x] Centralizar planes, precios, FAQs, ángulos y medios en `src/config/oferta.ts`, `src/config/angulos.ts` y `src/config/media.ts`.
-- [x] Construir Hub (`/`) con anclaje de precios en Opción B, sección de demos en vivo (`fwp-24b` + `FORJAX`), comparativa de packs y `MediaSlot` polimórfico.
-- [x] Construir Spokes (`/marcas-dtc`, `/servicios-industriales`), ruta `/wa` (redirect 307 con `prefetch={false}`) y legales (`/privacidad`, `/terminos`).
-- [x] Integrar checkout embebido Mercado Pago Modo B (reserva de Cupo Fundador / seña 50%), Resend API (correo personal temporal) y `/admin` con stock de cupos atómico y tracking con exclusión de IP propia.
-- [x] Ejecutar auditoría `grep` de términos prohibidos, `npx.cmd tsc --noEmit`, `npm.cmd run build` y QA visual `1280×800` + `375×812` (`scrollWidth <= clientWidth`).
-- [ ] Desplegar en Vercel vía MCP y pasar checklist en vivo (HTTP 200/206, `/wa` 307, `/api/checkout-config`).
+- [x] Construir Hub (`/`) con anclaje de precios en Opción B, sección interactiva `#nosotros` (`AboutLabSection.tsx` + `NativeDrawer` + slots `about-lab-static` y `about-lab-dynamic`), vitrina de demos (`fwp-24b` + `FORJAX`), comparativa de packs y `MediaSlot` polimórfico.
+- [x] Construir Spokes (`/marcas-dtc`, `/servicios-industriales`), SEO técnico (`/robots.txt`, `/sitemap.xml`, `/opengraph-image`, JSON-LD), ruta `/wa` (`307` + `X-Robots-Tag: noindex, nofollow`, `prefetch={false}`) y legales (`/privacidad`, `/terminos`).
+- [x] Integrar checkout embebido Mercado Pago Modo B (`POST /v1/orders`), Resend API, Redis/Lua y `/admin` con stock atómico y tracking con exclusión de IP propia.
+- [x] Ejecutar rebrand limpio (`0` residuos `Z-MEDIA`), auditoría `grep` (`0` términos prohibidos / `0` librerías pesadas), `npx.cmd tsc --noEmit`, `pnpm.cmd build` (`16/16`), QA headless `1280×800` + `375×812` (`0` overflow, `0` errores) y push a `origin/main`.
+- [ ] **Deploy live en Vercel:** importar `grayfox417-ship-it/zentrelab` (`Framework: Next.js`, `Node 22.x`), cargar env vars `Secret` y `Config` (`NEXT_PUBLIC_SITE_URL` en `.vercel.app`) y conectar Upstash Redis (opcional).
+- [ ] **Activos visuales (7 slots en `src/config/media.ts`):** emitir ficha de medidas exacta (incluidos `about-lab-static` y `about-lab-dynamic`), recibir material original, optimizar (`sharp` WebP / `ffmpeg` WebM+MP4+poster) e integrar sin placeholders.
+- [ ] **Verificación en vivo y prueba real:** validar checklist en producción (`HTTP 200/206`, `/wa` `307`, `/api/checkout-config`) y ejecutar 1 prueba real de pago de bajo monto (`pago → webhook HMAC → Resend → /admin`) + reset de métricas a `0`.
 
 ## Fase 2 — Portafolio Piloto (`fwp-24b` + `FORJAX`)
 - [ ] Enlazar y documentar caso/demo **fwp-24b** (Demo 1 — producto físico / venta directa) dentro del Hub de Zentrelab.
