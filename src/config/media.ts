@@ -9,12 +9,21 @@ export type MediaSlotId =
 
 export type MediaSlotType = "placeholder" | "image" | "video" | "embed";
 
+export interface VideoReelItem {
+  src: string;
+  label: string;
+  gain?: number;
+}
+
 export interface MediaSlotConfig {
   id: MediaSlotId;
   type: MediaSlotType;
   src?: string;
   videoWebm?: string;
   videoMp4?: string;
+  videoReel?: VideoReelItem[];
+  crossfadeSec?: number;
+  switchAtSec?: number;
   poster?: string;
   embedUrl?: string;
   aspectClass: string;
@@ -39,20 +48,26 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     id: "hero-showcase",
     type: "video",
     videoMp4: "/media/hero-showcase.mp4",
+    videoReel: [
+      { src: "/media/hero-showcase.mp4", label: "01 · Consola", gain: 0.62 },
+      { src: "/media/hero-showcase-nodes.mp4", label: "02 · Nodos", gain: 1 },
+    ],
+    crossfadeSec: 1.1,
+    switchAtSec: 8.65,
     poster: "/media/hero-showcase-poster.webp",
     aspectClass: "aspect-video",
     sizes: "(min-width: 1024px) 42vw, 100vw",
     priority: true,
     allowAudio: true,
     seamlessLoop: true,
-    alt: "Consola modular Zentrelab iluminando cuatro nodos operativos en bucle continuo",
+    alt: "Reel dual Zentrelab: consola Zen activando cuatro nodos y recorrido macro iluminado en bucle continuo",
     label: "HERO · SHOWCASE 16:9",
     spec: {
       desktopSize: "480×270 px (aspect-video 16:9)",
       mobileSize: "335×188 px (aspect-video 16:9)",
-      exportRec: "1280×720 px (16:9, H.264 + AAC, loop fluido con sonido opcional)",
-      maxWeight: "MP4 ~1.86 MB lossless faststart | Poster WebP < 80 KB",
-      targetPath: "/public/media/hero-showcase.{mp4,-poster.webp}",
+      exportRec: "2× 1280×720 px (16:9, H.264 + AAC, cross-fade equal-power ~17.3 s)",
+      maxWeight: "Clip 1 ~1.86 MB + Clip 2 ~2.81 MB lossless faststart | Poster 22.4 KB",
+      targetPath: "/public/media/hero-showcase{,-nodes}.mp4",
     },
   },
   "about-lab-static": {
