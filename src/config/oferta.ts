@@ -35,7 +35,7 @@ export interface QualifierOption {
   value: string;
   label: string;
   hint: string;
-  weight?: "base" | "pro" | "masivo";
+  weight?: PlanId;
 }
 
 export interface QualifierStep {
@@ -46,20 +46,40 @@ export interface QualifierStep {
   options: QualifierOption[];
 }
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface VaultStylePreview {
+  id: string;
+  name: string;
+  idealFor: string;
+  swatches: readonly string[];
+  refs: string;
+}
+
+/**
+ * Configuración interna de stock (NO exponer stockCap en rutas públicas; solo en /admin).
+ */
+export const STOCK_CONFIG = {
+  stockCap: 3,
+  lowStockAlertThreshold: 1,
+  reservationTtlSeconds: 120,
+} as const;
+
 export const SITE_CONFIG = {
   brand: "Z-MEDIA",
   tagline: "Estudio web de conversión directa",
   location: "Antofagasta, Chile · Cobertura 100% remota todo Chile",
   enableAdPixels: false,
-  founderSlotsTotal: 3,
-  founderSlotsRemaining: 3,
   maintenanceMonthlyClp: 45000,
   demoUrls: {
     fwp24b: "https://fwp-24b.vercel.app/",
     forjax: "#demo-forjax",
   },
-  contactEmailPreview: "hola@z-media.cl",
-  contactRefPreview: "ZMEDIA-FUNDADOR-2026",
+  publicContactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hola@z-media.cl",
+  contactRefLabel: "ZMEDIA-FUNDADOR",
   jsBudgetLabel: "< 15 KB JS",
   hostingLabel: "$0/mes hosting",
 } as const;
@@ -139,6 +159,17 @@ export const SCOPE_AGREEMENT_POINTS = [
   "Todos los valores indicados son netos. En Opción B, suscripciones de terceros corren por cuenta del cliente.",
 ] as const;
 
+export const LEGAL_DISCLOSURES = {
+  netPrices:
+    "Todos los precios publicados en Z-MEDIA son valores netos en pesos chilenos (CLP).",
+  thirdPartySubscriptions:
+    "En el Pack Catálogo Masivo — Opción B, las suscripciones de plataformas externas (Shopify, Jumpseller, apps, dominio) corren directamente por cuenta del cliente.",
+  cookiesPolicy:
+    "Mientras enableAdPixels permanezca en false, este sitio utiliza únicamente cookies técnicas esenciales, antifraude de pasarela y analítica propia sin datos personales ni rastreadores publicitarios de terceros (Ley N° 21.719 Chile).",
+  noGuaranteedReturns:
+    "Z-MEDIA implementa arquitectura técnica y de conversión bajo buenas prácticas; el desempeño comercial final depende de la oferta, tráfico, atención y operación de cada negocio.",
+} as const;
+
 export const SHOPIFY_COMPARISON_PRESETS: ShopifyPreset[] = [
   {
     id: "dtc-inicial",
@@ -206,7 +237,7 @@ export const QUALIFIER_STEPS: QualifierStep[] = [
     id: "urgencia",
     stepNumber: "02",
     question: "¿Cuándo quieres lanzar o renovar tu embudo?",
-    helper: "Solo tomamos 3 Cupos Fundador en esta primera etapa.",
+    helper: "Trabajamos con cupos Fundador acotados para cuidar la entrega.",
     options: [
       {
         value: "ahora",
@@ -256,27 +287,88 @@ export const QUALIFIER_STEPS: QualifierStep[] = [
 export const PILOT_DEMOS = [
   {
     id: "fwp-24b",
+    slotId: "demo-fwp24b",
     label: "Demo 01 · Live",
     name: "fwp-24b",
     category: "Marca DTC · Venta directa",
     summary:
       "Embudo real de producto físico con checkout embebido Mercado Pago, carga rápida en móvil y panel /admin propio.",
     url: SITE_CONFIG.demoUrls.fwp24b,
+    spokeHref: "/marcas-dtc",
     external: true,
     metrics: ["1–15 SKUs", "Pago embebido", "Live en Vercel"],
   },
   {
     id: "forjax",
+    slotId: "demo-forjax",
     label: "Demo 02 · En cola Fase 2",
     name: "FORJAX — Servicios Industriales",
     category: "B2B Industrial · Antofagasta",
     summary:
       "Carpeta corporativa interactiva con fichas técnicas en drawer nativo, copy-to-clipboard para licitaciones y calificador B2B.",
     url: SITE_CONFIG.demoUrls.forjax,
+    spokeHref: "/servicios-industriales",
     external: false,
     metrics: ["Antofagasta", "Drawers <dialog>", "B2B High-Ticket"],
   },
 ] as const;
+
+export const VAULT_STYLES: VaultStylePreview[] = [
+  {
+    id: "editorial-mineral",
+    name: "Editorial Mineral & Acero",
+    idealFor: "B2B industrial, construcción y marcas sobrias (estilo oficial Z-MEDIA).",
+    swatches: ["#F4F2ED", "#111315", "#D94E1F", "#DCD8CE"],
+    refs: "constructiondesourdy.com · locomotive.ca",
+  },
+  {
+    id: "obsidiana-dtc",
+    name: "Obsidiana & Voltaje DTC",
+    idealFor: "Productos físicos de alto contraste, suplementos y campañas performance.",
+    swatches: ["#090B0E", "#12161C", "#C6F432", "#38BDF8"],
+    refs: "drinklmnt.com · replo.app",
+  },
+  {
+    id: "boutique-tinta",
+    name: "Boutique Editorial & Tinta",
+    idealFor: "Clínicas estéticas, consultoría high-ticket y marcas gourmet.",
+    swatches: ["#FAF8F4", "#122620", "#C58B3B", "#E6E1D6"],
+    refs: "minifundi.coffee · onepagelove",
+  },
+];
+
+export const FAQS: FaqItem[] = [
+  {
+    question: "¿Por qué dicen hosting inicial $0/mes? ¿Hay letra chica?",
+    answer:
+      "Utilizamos el plan Hobby gratuito de Vercel (suficiente para la mayoría de pymes con 1–15 SKUs/servicios) junto a Upstash Redis y Resend en capa gratuita. Solo pagas dominio propio (~$10–$15 USD o tarifa .cl anual) y la comisión estándar de Mercado Pago por transacción aprobada. Si tu tráfico crece al punto de superar la capa gratuita, el proyecto migra sin ataduras porque todas las cuentas están a tu nombre.",
+  },
+  {
+    question: "¿Por qué limitan el Playbook propio a 1–15 SKUs?",
+    answer:
+      "Para ofrecer máxima velocidad móvil, costo $0/mes y cero mantenimiento complejo, nuestro Playbook brilla en ofertas enfocadas (1–15 productos o servicios). Si manejas 16 a 300 SKUs con tallas, colores o sincronización de inventario masivo, te derivamos honestamente al Pack Catálogo Masivo — Opción B (Shopify/Jumpseller + landing de campaña).",
+  },
+  {
+    question: "¿Qué incluye la mantención opcional de $45.000 CLP/mes?",
+    answer:
+      "No es obligatoria y no ata tu hosting. Cubre cambios comerciales menores (precios, textos, banners, actualización de cupos), revisión periódica de formularios/pasarela y monitoreo técnico de la web.",
+  },
+  {
+    question: "¿Cómo funciona la seña del 50% en los Cupos Fundador?",
+    answer:
+      "Al reservar Pack Base ($175.000 CLP) o Pack Embudo Pro ($275.000 CLP) congelas el precio Fundador y tu fecha de arranque. El saldo restante (50%) se paga contra entrega de la versión aprobada antes del traspaso al dominio final. Todos los valores son netos.",
+  },
+  {
+    question: "¿El sitio muestra banner de cookies?",
+    answer:
+      "No mientras no cargues píxeles publicitarios de terceros (Meta, Google Ads, TikTok). Operamos únicamente con cookies técnicas necesarias, antifraude de pasarela y analítica propia sin datos personales ni terceros, declarado transparentemente en /privacidad (Ley N° 21.719 Chile). Si más adelante activas Ads con píxeles, encendemos un micro-banner de consentimiento.",
+  },
+  {
+    question: "¿Qué pasa si quiero cambios adicionales después de aprobar el diseño?",
+    answer:
+      "Cada proyecto incluye 2 rondas cerradas de revisión sobre la versión entregada para evitar atrasos infinitos. Cambios mayores fuera de alcance o rondas adicionales se cotizan por escrito antes de ejecutarse.",
+  },
+];
 
 export function formatClp(amount: number, plus = false): string {
   const rounded = Math.round(amount);
@@ -287,8 +379,9 @@ export function formatClp(amount: number, plus = false): string {
 
 export function getPlanById(id: PlanId): PlanDefinition {
   const found = PLANS.find((plan) => plan.id === id);
-  if (!found) {
-    return PLANS[0];
-  }
-  return found;
+  return found ?? PLANS[0];
+}
+
+export function isValidPlanId(value: unknown): value is PlanId {
+  return value === "base" || value === "pro" || value === "masivo";
 }

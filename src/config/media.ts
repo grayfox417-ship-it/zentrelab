@@ -1,0 +1,112 @@
+export type MediaSlotId =
+  | "hero-showcase"
+  | "demo-fwp24b"
+  | "demo-forjax"
+  | "spoke-dtc-hero"
+  | "spoke-industrial-hero";
+
+export type MediaSlotType = "placeholder" | "image" | "video" | "embed";
+
+export interface MediaSlotConfig {
+  id: MediaSlotId;
+  type: MediaSlotType;
+  src?: string;
+  videoWebm?: string;
+  videoMp4?: string;
+  poster?: string;
+  embedUrl?: string;
+  aspectClass: string;
+  objectPosition?: string;
+  sizes: string;
+  priority?: boolean;
+  alt: string;
+  label: string;
+  spec: {
+    desktopSize: string;
+    mobileSize: string;
+    exportRec: string;
+    maxWeight: string;
+    targetPath: string;
+  };
+}
+
+export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
+  "hero-showcase": {
+    id: "hero-showcase",
+    type: "placeholder",
+    aspectClass: "aspect-[16/10]",
+    sizes: "(min-width: 1024px) 42vw, 100vw",
+    priority: true,
+    alt: "Vista previa del sistema web Z-MEDIA en escritorio y móvil",
+    label: "HERO · SHOWCASE",
+    spec: {
+      desktopSize: "520×325 px",
+      mobileSize: "335×209 px",
+      exportRec: "1280×800 px (WebP o loop WebM+MP4 6–10 s sin audio)",
+      maxWeight: "WebP < 120 KB | WebM < 2 MB | MP4 < 2.5 MB",
+      targetPath: "/public/media/hero-showcase.{webp,webm,mp4}",
+    },
+  },
+  "demo-fwp24b": {
+    id: "demo-fwp24b",
+    type: "placeholder",
+    aspectClass: "aspect-[16/10]",
+    sizes: "(min-width: 768px) 48vw, 100vw",
+    alt: "Captura o recorrido móvil del caso piloto fwp-24b",
+    label: "DEMO 01 · fwp-24b",
+    spec: {
+      desktopSize: "560×350 px",
+      mobileSize: "335×209 px",
+      exportRec: "1280×800 px (WebP) o grabación limpia 6–12 s",
+      maxWeight: "WebP < 120 KB | WebM < 2 MB",
+      targetPath: "/public/media/demo-fwp24b.{webp,webm,mp4}",
+    },
+  },
+  "demo-forjax": {
+    id: "demo-forjax",
+    type: "placeholder",
+    aspectClass: "aspect-[16/10]",
+    sizes: "(min-width: 768px) 48vw, 100vw",
+    alt: "Vista previa industrial del caso piloto FORJAX en Antofagasta",
+    label: "DEMO 02 · FORJAX",
+    spec: {
+      desktopSize: "560×350 px",
+      mobileSize: "335×209 px",
+      exportRec: "1280×800 px (WebP) o foto de obra/taller",
+      maxWeight: "WebP < 120 KB",
+      targetPath: "/public/media/demo-forjax.webp",
+    },
+  },
+  "spoke-dtc-hero": {
+    id: "spoke-dtc-hero",
+    type: "placeholder",
+    aspectClass: "aspect-[4/5]",
+    sizes: "(min-width: 1024px) 38vw, 100vw",
+    priority: true,
+    alt: "Recorrido vertical de producto físico y checkout embebido",
+    label: "SPOKE DTC · VERTICAL 4:5",
+    spec: {
+      desktopSize: "440×550 px",
+      mobileSize: "335×419 px",
+      exportRec: "900×1125 px WebP o reel silencioso 8–12 s",
+      maxWeight: "WebP < 120 KB | WebM < 2.2 MB | MP4 < 2.8 MB",
+      targetPath: "/public/media/spoke-dtc-hero.{webp,webm,mp4}",
+    },
+  },
+  "spoke-industrial-hero": {
+    id: "spoke-industrial-hero",
+    type: "placeholder",
+    aspectClass: "aspect-[16/10]",
+    sizes: "(min-width: 1024px) 44vw, 100vw",
+    priority: true,
+    alt: "Servicios industriales B2B y operaciones en Antofagasta",
+    label: "SPOKE B2B · INDUSTRIAL 16:10",
+    spec: {
+      desktopSize: "520×325 px",
+      mobileSize: "335×209 px",
+      exportRec: "1280×800 px WebP (foto industrial o loop terreno)",
+      maxWeight: "WebP < 120 KB | WebM < 2 MB",
+      targetPath: "/public/media/spoke-industrial-hero.{webp,webm,mp4}",
+    },
+  },
+};

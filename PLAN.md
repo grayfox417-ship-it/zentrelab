@@ -17,15 +17,15 @@ Construir y lanzar la marca **Z-MEDIA**, su sitio comercial de captación (Hub &
 ## Fase 0 — Bootstrap y Exploración de Dirección Artística
 - [ ] Inicializar repositorio `z-media` en GitHub con `PLAN.md`, `ESTADO.md`, `AGENTS.md`, `DAY0-BRIEF-ZMEDIA.md` y `PLAYBOOK-WEB-ECOMMERCE-AUTO.md`.
 - [x] Generar 2–3 variantes de concepto visual (Hero + grilla de planes + paleta/tipografía variable) basadas en las referencias de repositorios web para que el usuario elija la dirección artística oficial de Z-MEDIA.
-- [ ] Congelar paleta, tipografías variables (`next/font/google`) y tono visual tras aprobación del usuario.
+- [x] Congelar paleta, tipografías variables (`next/font/google`) y tono visual tras aprobación del usuario.
 
 ## Fase 1 — Sitio comercial de Z-MEDIA (Hub & Spoke)
-- [ ] Scaffolding Next.js (App Router) + TypeScript estricto + Tailwind CSS.
-- [ ] Centralizar planes, precios, FAQs, ángulos y medios en `src/config/oferta.ts`, `src/config/angulos.ts` y `src/config/media.ts`.
-- [ ] Construir Hub (`/`) con anclaje de precios en Opción B, sección de demos en vivo (`fwp-24b` + `FORJAX`), comparativa de packs y `MediaSlot` polimórfico.
-- [ ] Construir Spokes (`/marcas-dtc`, `/servicios-industriales`), ruta `/wa` (redirect 307 con `prefetch={false}`) y legales (`/privacidad`, `/terminos`).
-- [ ] Integrar checkout embebido Mercado Pago Modo B (reserva de Cupo Fundador / seña 50%), Resend API (correo personal temporal) y `/admin` con stock de cupos atómico y tracking con exclusión de IP propia.
-- [ ] Ejecutar auditoría `grep` de términos prohibidos, `npx.cmd tsc --noEmit`, `npm.cmd run build` y QA visual `1280×800` + `375×812` (`scrollWidth <= clientWidth`).
+- [x] Scaffolding Next.js (App Router) + TypeScript estricto + Tailwind CSS.
+- [x] Centralizar planes, precios, FAQs, ángulos y medios en `src/config/oferta.ts`, `src/config/angulos.ts` y `src/config/media.ts`.
+- [x] Construir Hub (`/`) con anclaje de precios en Opción B, sección de demos en vivo (`fwp-24b` + `FORJAX`), comparativa de packs y `MediaSlot` polimórfico.
+- [x] Construir Spokes (`/marcas-dtc`, `/servicios-industriales`), ruta `/wa` (redirect 307 con `prefetch={false}`) y legales (`/privacidad`, `/terminos`).
+- [x] Integrar checkout embebido Mercado Pago Modo B (reserva de Cupo Fundador / seña 50%), Resend API (correo personal temporal) y `/admin` con stock de cupos atómico y tracking con exclusión de IP propia.
+- [x] Ejecutar auditoría `grep` de términos prohibidos, `npx.cmd tsc --noEmit`, `npm.cmd run build` y QA visual `1280×800` + `375×812` (`scrollWidth <= clientWidth`).
 - [ ] Desplegar en Vercel vía MCP y pasar checklist en vivo (HTTP 200/206, `/wa` 307, `/api/checkout-config`).
 
 ## Fase 2 — Portafolio Piloto (`fwp-24b` + `FORJAX`)

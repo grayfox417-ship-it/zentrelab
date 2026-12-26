@@ -1,0 +1,547 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { formatClp } from "@/config/oferta";
+
+interface AdminStatsPayload {
+  ok: boolean;
+  authenticated: boolean;
+  passwordConfigured: boolean;
+  requesterIp?: string;
+  ignoredIps?: string[];
+  stock?: {
+    stockCap: number;
+    confirmedCount: number;
+    activeReservations: number;
+    available: number;
+    lowStockAlert: boolean;
+  };
+  quota?: {
+    commandsUsed: number;
+    commandLimit: number;
+    quotaPct: number;
+    status: "ok" | "warning" | "critical";
+    mode: "upstash" | "memory";
+  };
+  routeViews?: Record<string, string>;
+  funnelCounts?: Record<string, string>;
+  clicks?: Array<{
+    route: string;
+    xPct: number;
+    yPct: number;
+    mobile: boolean;
+    ts: number;
+  }>;
+  orders?: Array<{
+    orderId: string;
+    planId: string;
+    amountClp: number;
+    buyerEmail: string;
+    buyerName: string;
+    status: string;
+    source: string;
+    createdAt: string;
+  }>;
+  leads?: Array<{
+    id: string;
+    planId: string;
+    name: string;
+    email: string;
+    phone: string;
+    business: string;
+    summary: string;
+    createdAt: string;
+  }>;
+}
+
+function KpiCard({
+  label,
+  value,
+  sub,
+  tooltip,
+  alert,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  tooltip: string;
+  alert?: "warn" | "crit";
+}) {
+  return (
+    <div
+      tabIndex={0}
+      className={`admin-tooltip-wrap border p-5 outline-none focus:ring-2 focus:ring-[#D94E1F] ${
+        alert === "crit"
+          ? "border-[#D94E1F] bg-[#D94E1F]/10"
+          : alert === "warn"
+          ? "border-[#C58B3B] bg-[#C58B3B]/10"
+          : "border-[#CFC9BC] bg-white"
+      }`}
+    >
+      <p className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/60">
+        {label}
+      </p>
+      <p className="mt-2 font-bricolage text-3xl font-bold">{value}</p>
+      <p className="mt-1 font-mono text-xs text-[#111315]/65">{sub}</p>
+      <div
+        role="tooltip"
+        className="admin-tooltip-box absolute bottom-full left-0 z-20 mb-2 w-64 border border-[#111315] bg-[#111315] p-3 text-xs leading-relaxed text-[#F4F2ED] shadow-lg"
+      >
+        {tooltip}
+      </div>
+    </div>
+  );
+}
+
+export function AdminDashboard() {
+  const [data, setData] = useState<AdminStatsPayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [heatOpacity, setHeatOpacity] = useState(0.75);
+  const [selectedRoute, setSelectedRoute] = useState("/");
+  const [newIp, setNewIp] = useState("");
+  const [actionMsg, setActionMsg] = useState("");
+
+  const loadStats = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/stats", { cache: "no-store" });
+      const json = (await res.json()) as AdminStatsPayload;
+      setData(json);
+    } catch {
+      setData({ ok: false, authenticated: false, passwordConfigured: true });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError("");
+    const res = await fetch("/api/admin/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    const json = (await res.json()) as { ok?: boolean; error?: string };
+    if (!res.ok || !json.ok) {
+      setAuthError(json.error || "No se pudo iniciar sesión.");
+      return;
+    }
+    setPassword("");
+    await loadStats();
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    await loadStats();
+  };
+
+  const runAction = async (payload: Record<string, unknown>, successText: string) => {
+    setActionMsg("");
+    const res = await fetch("/api/admin/actions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      setActionMsg(successText);
+      await loadStats();
+    } else {
+      setActionMsg("Error al ejecutar la acción.");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-md px-5 py-20 text-center font-mono text-xs uppercase tracking-wider text-[#111315]/60">
+        Cargando panel privado...
+      </div>
+    );
+  }
+
+  if (!data?.authenticated) {
+    return (
+      <div className="mx-auto max-w-md px-5 py-16">
+        <div className="border border-[#111315] bg-white p-7">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+            Z-MEDIA · Acceso privado
+          </p>
+          <h1 className="mt-2 font-bricolage text-2xl font-bold">Panel /admin</h1>
+          {!data?.passwordConfigured ? (
+            <div className="mt-4 border border-[#D94E1F]/40 bg-[#D94E1F]/10 p-3.5 text-xs leading-relaxed text-[#7D280C]">
+              <strong>ADMIN_PASSWORD</strong> aún no está configurada en Vercel / entorno local. Defínela como variable <code>Secret</code> para habilitar el acceso.
+            </div>
+          ) : (
+            <form onSubmit={handleLogin} className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="admin-pwd" className="mb-1 block font-mono text-[11px] uppercase">
+                  Contraseña
+                </label>
+                <input
+                  id="admin-pwd"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="h-11 w-full border border-[#CFC9BC] bg-[#F4F2ED] px-3 text-sm focus:border-[#111315] focus:outline-none"
+                />
+              </div>
+
+              {/* Mini teclado numérico compacto para móvil */}
+              <div className="grid grid-cols-3 gap-1.5 sm:hidden">
+                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "←", "0", "C"].map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => {
+                      if (k === "C") setPassword("");
+                      else if (k === "←") setPassword((p) => p.slice(0, -1));
+                      else setPassword((p) => p + k);
+                    }}
+                    className="h-11 border border-[#DCD8CE] bg-[#F4F2ED] font-mono text-sm font-semibold"
+                  >
+                    {k}
+                  </button>
+                ))}
+              </div>
+
+              {authError ? <p className="text-xs text-[#B43B14]">{authError}</p> : null}
+
+              <button
+                type="submit"
+                className="inline-flex min-h-[48px] w-full items-center justify-center bg-[#111315] font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
+              >
+                Ingresar al panel
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const pageviews = Number(data.funnelCounts?.pageviews ?? 0);
+  const clicksCount = Number(data.funnelCounts?.clicks ?? 0);
+  const routeClicks = (data.clicks ?? []).filter((c) => c.route === selectedRoute);
+  const routesAvailable = Array.from(
+    new Set(["/", "/marcas-dtc", "/servicios-industriales", ...Object.keys(data.routeViews ?? {})])
+  );
+
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#111315] pb-5">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+            Z-MEDIA · Panel privado (noindex)
+          </p>
+          <h1 className="mt-1 font-bricolage text-3xl font-bold">Operación, stock y analítica</h1>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={loadStats}
+            className="inline-flex min-h-[44px] items-center border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider hover:bg-[#EAE6DC]"
+          >
+            Refrescar
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex min-h-[44px] items-center bg-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
+          >
+            Salir
+          </button>
+        </div>
+      </div>
+
+      {data.stock?.lowStockAlert ? (
+        <div className="mt-5 border border-[#D94E1F] bg-[#D94E1F]/10 px-4 py-3 text-sm font-medium text-[#7D280C]">
+          Alerta de reposición: queda(n) <strong>{data.stock.available}</strong> Cupo(s) Fundador de{" "}
+          {data.stock.stockCap}.
+        </div>
+      ) : null}
+
+      {actionMsg ? (
+        <p className="mt-4 border border-[#1B4332]/30 bg-[#1B4332]/10 px-4 py-2 font-mono text-xs text-[#122620]">
+          {actionMsg}
+        </p>
+      ) : null}
+
+      {/* KPIs con tooltips 1000ms */}
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          label="Cupos Fundador"
+          value={`${data.stock?.available ?? 0} / ${data.stock?.stockCap ?? 3}`}
+          sub={`Confirmados: ${data.stock?.confirmedCount ?? 0} · En espera: ${data.stock?.activeReservations ?? 0}`}
+          tooltip="Mide cupos disponibles en tiempo real. Fórmula: stockCap - confirmados - reservas Lua activas (TTL 120s). Solo visible en /admin."
+          alert={data.stock?.lowStockAlert ? "crit" : undefined}
+        />
+        <KpiCard
+          label="Cuota Redis Free"
+          value={`${data.quota?.quotaPct ?? 0}%`}
+          sub={`${data.quota?.commandsUsed ?? 0} / 500.000 (${data.quota?.mode ?? "memory"})`}
+          tooltip="Porcentaje de comandos usados frente al límite mensual gratuito (500k). Alerta preventiva al 75% y crítica al 90%."
+          alert={
+            data.quota?.status === "critical"
+              ? "crit"
+              : data.quota?.status === "warning"
+              ? "warn"
+              : undefined
+          }
+        />
+        <KpiCard
+          label="Vistas totales"
+          value={String(pageviews)}
+          sub="Sin tráfico de /admin ni IPs excluidas"
+          tooltip="Total de cargas de páginas públicas registradas en /api/track excluyendo tu cookie de sesión y las IPs ignoradas."
+        />
+        <KpiCard
+          label="Clics registrados"
+          value={String(clicksCount)}
+          sub={`Órdenes: ${data.orders?.length ?? 0} · Leads: ${data.leads?.length ?? 0}`}
+          tooltip="Interacciones con coordenadas (x%, y%) enviadas para el mapa de calor ligero SVG."
+        />
+      </div>
+
+      {/* Exclusión IP + Embudo por ruta */}
+      <div className="mt-8 grid gap-6 lg:grid-cols-12">
+        <section className="border border-[#CFC9BC] bg-white p-6 lg:col-span-5">
+          <h2 className="font-bricolage text-xl font-bold">Exclusión de tráfico propio</h2>
+          <p className="mt-1 text-xs text-[#111315]/70">
+            Tu IP actual detectada: <strong className="font-mono">{data.requesterIp}</strong>
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              runAction(
+                { action: "add_ip", ip: data.requesterIp },
+                `IP ${data.requesterIp} añadida a exclusiones.`
+              )
+            }
+            className="mt-3 inline-flex min-h-[44px] items-center bg-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
+          >
+            Excluir mi IP actual
+          </button>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newIp.trim()) return;
+              runAction({ action: "add_ip", ip: newIp.trim() }, `IP ${newIp.trim()} añadida.`);
+              setNewIp("");
+            }}
+            className="mt-4 flex gap-2"
+          >
+            <input
+              type="text"
+              value={newIp}
+              onChange={(e) => setNewIp(e.target.value)}
+              placeholder="Ej. 190.160.1.2"
+              className="h-11 flex-1 border border-[#CFC9BC] bg-[#F4F2ED] px-3 font-mono text-xs"
+            />
+            <button
+              type="submit"
+              className="h-11 border border-[#111315] px-4 font-mono text-xs uppercase hover:bg-[#EAE6DC]"
+            >
+              Añadir
+            </button>
+          </form>
+
+          <ul className="mt-4 space-y-2 font-mono text-xs">
+            {(data.ignoredIps ?? []).length === 0 ? (
+              <li className="text-[#111315]/55">Sin IPs dinámicas añadidas aún.</li>
+            ) : (
+              (data.ignoredIps ?? []).map((ip) => (
+                <li
+                  key={ip}
+                  className="flex items-center justify-between border border-[#DCD8CE] px-3 py-2"
+                >
+                  <span>{ip}</span>
+                  <button
+                    type="button"
+                    onClick={() => runAction({ action: "remove_ip", ip }, `IP ${ip} quitada.`)}
+                    className="text-[#B43B14] hover:underline"
+                  >
+                    Quitar
+                  </button>
+                </li>
+              ))
+            )}
+          </ul>
+
+          <div className="mt-6 border-t border-[#DCD8CE] pt-4">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-wider">
+              Vistas por ruta
+            </h3>
+            <ul className="mt-2 space-y-1.5 font-mono text-xs">
+              {Object.entries(data.routeViews ?? {}).length === 0 ? (
+                <li className="text-[#111315]/55">Sin vistas aún.</li>
+              ) : (
+                Object.entries(data.routeViews ?? {}).map(([route, count]) => (
+                  <li key={route} className="flex justify-between">
+                    <span>{route}</span>
+                    <strong>{count}</strong>
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+
+          <div className="mt-6 border-t border-[#DCD8CE] pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm("¿Seguro que deseas reiniciar vistas, clics y heatmap a 0?")) {
+                  runAction({ action: "reset_metrics" }, "Métricas reiniciadas a 0.");
+                }
+              }}
+              className="inline-flex min-h-[44px] w-full items-center justify-center border border-[#D94E1F] font-mono text-xs font-semibold uppercase tracking-wider text-[#B43B14] hover:bg-[#D94E1F] hover:text-white"
+            >
+              Reset total de métricas a 0
+            </button>
+          </div>
+        </section>
+
+        {/* Heatmap SVG ligero (320px) */}
+        <section className="border border-[#CFC9BC] bg-white p-6 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-bricolage text-xl font-bold">Mapa de calor ligero SVG</h2>
+              <p className="text-xs text-[#111315]/65">
+                {routeClicks.length} clic(s) en {selectedRoute}
+              </p>
+            </div>
+            <select
+              value={selectedRoute}
+              onChange={(e) => setSelectedRoute(e.target.value)}
+              className="h-10 border border-[#CFC9BC] bg-[#F4F2ED] px-3 font-mono text-xs"
+            >
+              {routesAvailable.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mt-4 flex items-center gap-3 font-mono text-xs">
+            <span>Opacidad</span>
+            <input
+              type="range"
+              min="0.1"
+              max="1"
+              step="0.05"
+              value={heatOpacity}
+              onChange={(e) => setHeatOpacity(Number(e.target.value))}
+              className="w-40 accent-[#D94E1F]"
+            />
+            <span>{Math.round(heatOpacity * 100)}%</span>
+          </div>
+
+          <div className="mt-4 flex justify-center bg-[#EAE6DC] p-4">
+            <div className="relative h-[480px] w-full max-w-[320px] overflow-hidden border border-[#111315] bg-[#1A1D21]">
+              {/* Wireframe móvil guía */}
+              <div className="pointer-events-none absolute inset-0 space-y-4 p-4 opacity-25">
+                <div className="h-7 bg-white/30" />
+                <div className="h-24 bg-white/25" />
+                <div className="h-10 bg-[#D94E1F]/60" />
+                <div className="h-32 bg-white/15" />
+                <div className="h-32 bg-white/15" />
+              </div>
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="relative h-full w-full mix-blend-screen"
+                style={{ opacity: heatOpacity }}
+              >
+                <defs>
+                  <radialGradient id="zm-heat-dot">
+                    <stop offset="0%" stopColor="#D94E1F" stopOpacity="0.95" />
+                    <stop offset="45%" stopColor="#F6A23C" stopOpacity="0.55" />
+                    <stop offset="100%" stopColor="#D94E1F" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                {routeClicks.map((pt, idx) => (
+                  <circle
+                    key={`${pt.ts}-${idx}`}
+                    cx={pt.xPct}
+                    cy={pt.yPct}
+                    r="8"
+                    fill="url(#zm-heat-dot)"
+                  />
+                ))}
+              </svg>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Órdenes y Leads */}
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <section className="border border-[#CFC9BC] bg-white p-6">
+          <h2 className="font-bricolage text-xl font-bold">Órdenes confirmadas</h2>
+          <div className="mt-4 overflow-x-auto">
+            {(data.orders ?? []).length === 0 ? (
+              <p className="text-xs text-[#111315]/60">Sin órdenes confirmadas aún.</p>
+            ) : (
+              <table className="w-full text-left font-mono text-xs">
+                <thead className="border-b border-[#DCD8CE] text-[10px] uppercase text-[#111315]/60">
+                  <tr>
+                    <th className="py-2 pr-3">Orden</th>
+                    <th className="py-2 pr-3">Plan</th>
+                    <th className="py-2 pr-3">Monto</th>
+                    <th className="py-2">Cliente</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EAE6DC]">
+                  {(data.orders ?? []).map((o) => (
+                    <tr key={o.orderId}>
+                      <td className="py-2 pr-3">{o.orderId}</td>
+                      <td className="py-2 pr-3">{o.planId}</td>
+                      <td className="py-2 pr-3">{formatClp(o.amountClp)}</td>
+                      <td className="py-2">{o.buyerEmail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </section>
+
+        <section className="border border-[#CFC9BC] bg-white p-6">
+          <h2 className="font-bricolage text-xl font-bold">Leads y cotizaciones</h2>
+          <div className="mt-4 overflow-x-auto">
+            {(data.leads ?? []).length === 0 ? (
+              <p className="text-xs text-[#111315]/60">Sin solicitudes aún.</p>
+            ) : (
+              <table className="w-full text-left font-mono text-xs">
+                <thead className="border-b border-[#DCD8CE] text-[10px] uppercase text-[#111315]/60">
+                  <tr>
+                    <th className="py-2 pr-3">Plan</th>
+                    <th className="py-2 pr-3">Nombre</th>
+                    <th className="py-2">Email</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EAE6DC]">
+                  {(data.leads ?? []).map((l) => (
+                    <tr key={l.id}>
+                      <td className="py-2 pr-3">{l.planId}</td>
+                      <td className="py-2 pr-3">{l.name}</td>
+                      <td className="py-2">{l.email}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

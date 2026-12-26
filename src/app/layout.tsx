@@ -3,11 +3,8 @@ import {
   Bricolage_Grotesque,
   Plus_Jakarta_Sans,
   JetBrains_Mono,
-  Archivo,
-  Inter,
-  Fraunces,
-  DM_Sans,
 } from "next/font/google";
+import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -28,35 +25,20 @@ const mono = JetBrains_Mono({
   variable: "--font-mono",
 });
 
-const archivo = Archivo({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-archivo",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  display: "swap",
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
-});
-
-const dm = DM_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-dm",
-});
-
 export const metadata: Metadata = {
-  title: "Z-MEDIA · Exploración de Dirección Artística (Fase 0)",
+  title: {
+    default: "Z-MEDIA · Estudio web de conversión directa en Chile",
+    template: "%s · Z-MEDIA",
+  },
   description:
-    "Tres propuestas visuales de Z-MEDIA sobre arquitectura Next.js + Tailwind con transiciones GPU < 15 KB y precios Cupo Fundador.",
+    "Sitios web rápidos con pasarela Mercado Pago embebida, correos automáticos y panel propio para pymes y negocios en Chile. Hosting inicial $0/mes.",
+  openGraph: {
+    title: "Z-MEDIA · Estudio web de conversión directa en Chile",
+    description:
+      "Embudos Next.js de carga rápida, checkout embebido Mercado Pago Modo B y panel /admin propio sin mensualidades de plataforma.",
+    locale: "es_CL",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -64,19 +46,13 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const fontClasses = [
-    bricolage.variable,
-    jakarta.variable,
-    mono.variable,
-    archivo.variable,
-    inter.variable,
-    fraunces.variable,
-    dm.variable,
-  ].join(" ");
-
   return (
-    <html lang="es" className={fontClasses}>
-      <body className="antialiased selection:bg-neutral-900 selection:text-white">
+    <html
+      lang="es"
+      className={`${bricolage.variable} ${jakarta.variable} ${mono.variable}`}
+    >
+      <body className="min-h-screen bg-[#F4F2ED] font-jakarta text-[#111315] antialiased selection:bg-[#111315] selection:text-[#F4F2ED]">
+        <AnalyticsTracker />
         {children}
       </body>
     </html>
