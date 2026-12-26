@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MEDIA_SLOTS, type MediaSlotId } from "@/config/media";
 
 interface MediaSlotProps {
@@ -9,17 +9,53 @@ interface MediaSlotProps {
   className?: string;
 }
 
+function smoothstep(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
 export function MediaSlot({ id, className = "" }: MediaSlotProps) {
   const slot = MEDIA_SLOTS[id];
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hasLoadedRef = useRef(false);
+  const isMutedRef = useRef(true);
+  const isInViewRef = useRef(true);
+  const unmuteStartedAtRef = useRef<number | null>(null);
+  const reducedMotionRef = useRef(false);
 
-  const [shouldAttachSources, setShouldAttachSources] = useState(false);
+  const [shouldAttachSources, setShouldAttachSources] = useState(
+    Boolean(slot.type === "video" && (slot.priority || slot.seamlessLoop))
+  );
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [blobFailed, setBlobFailed] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    isMutedRef.current = isMuted;
+  }, [isMuted]);
 
   useEffect(() => {
     if (slot.type !== "video") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reducedMotionRef.current = mq.matches;
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => {
+      reducedMotionRef.current = e.matches;
+      setReducedMotion(e.matches);
+      if (e.matches && videoRef.current) {
+        videoRef.current.pause();
+      }
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [slot.type]);
+
+  // Lazy-attach sources for non-priority videos
+  useEffect(() => {
+    if (slot.type !== "video" || shouldAttachSources) return;
     const node = containerRef.current;
     if (!node) return;
 
@@ -38,23 +74,79 @@ export function MediaSlot({ id, className = "" }: MediaSlotProps) {
 
     loadObserver.observe(node);
     return () => loadObserver.disconnect();
-  }, [slot.type]);
+  }, [slot.type, shouldAttachSources]);
 
+  // Optional RAM buffering via Blob URL for zero-stutter looping
   useEffect(() => {
-    if (slot.type !== "video" || !shouldAttachSources || videoFailed) return;
+    if (
+      slot.type !== "video" ||
+      !slot.seamlessLoop ||
+      !slot.videoMp4 ||
+      !shouldAttachSources ||
+      blobUrl ||
+      blobFailed
+    ) {
+      return;
+    }
+
+    const controller = new AbortController();
+    let createdUrl: string | null = null;
+
+    fetch(slot.videoMp4, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.blob();
+      })
+      .then((blob) => {
+        if (controller.signal.aborted) return;
+        createdUrl = URL.createObjectURL(blob);
+        setBlobUrl(createdUrl);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setBlobFailed(true);
+        }
+      });
+
+    return () => {
+      controller.abort();
+      if (createdUrl) {
+        URL.revokeObjectURL(createdUrl);
+      }
+    };
+  }, [slot.type, slot.seamlessLoop, slot.videoMp4, shouldAttachSources, blobUrl, blobFailed]);
+
+  const useBlobSrc = Boolean(slot.seamlessLoop && slot.videoMp4 && blobUrl && !blobFailed);
+  const useFallbackDirectMp4 = Boolean(slot.seamlessLoop && slot.videoMp4 && blobFailed);
+  const isSourceReady =
+    slot.type === "video" &&
+    shouldAttachSources &&
+    (slot.seamlessLoop ? useBlobSrc || useFallbackDirectMp4 : true);
+
+  // Playback + viewport visibility pause/resume
+  useEffect(() => {
+    if (!isSourceReady || videoFailed) return;
     const videoEl = videoRef.current;
     if (!videoEl) return;
 
-    if (!hasLoadedRef.current) {
+    if (!slot.seamlessLoop && !hasLoadedRef.current) {
       hasLoadedRef.current = true;
       videoEl.load();
+    } else if (slot.seamlessLoop && isSourceReady && !hasLoadedRef.current) {
+      hasLoadedRef.current = true;
+      if (!reducedMotionRef.current) {
+        videoEl.play().catch(() => {});
+      }
     }
 
     const playObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          isInViewRef.current = entry.isIntersecting;
           if (entry.isIntersecting) {
-            videoEl.play().catch(() => {});
+            if (!reducedMotionRef.current) {
+              videoEl.play().catch(() => {});
+            }
           } else {
             videoEl.pause();
           }
@@ -65,7 +157,67 @@ export function MediaSlot({ id, className = "" }: MediaSlotProps) {
 
     playObserver.observe(videoEl);
     return () => playObserver.disconnect();
-  }, [shouldAttachSources, slot.type, videoFailed]);
+  }, [isSourceReady, slot.seamlessLoop, videoFailed]);
+
+  // Smooth volume envelope across loop boundaries (avoids AAC seam clicks)
+  useEffect(() => {
+    if (!slot.allowAudio || isMuted || videoFailed) return;
+    let rafId = 0;
+
+    const tick = () => {
+      const videoEl = videoRef.current;
+      if (videoEl && !isMutedRef.current && !videoEl.paused && isInViewRef.current) {
+        const dur = videoEl.duration;
+        const cur = videoEl.currentTime;
+        let edgeGain = 1;
+        if (Number.isFinite(dur) && dur > 1) {
+          const fadeIn = smoothstep(cur / 0.18);
+          const fadeOut = smoothstep((dur - cur) / 0.22);
+          edgeGain = Math.min(fadeIn, fadeOut);
+        }
+        let unmuteGain = 1;
+        if (unmuteStartedAtRef.current !== null) {
+          const elapsed = performance.now() - unmuteStartedAtRef.current;
+          unmuteGain = smoothstep(elapsed / 220);
+          if (elapsed >= 220) {
+            unmuteStartedAtRef.current = null;
+          }
+        }
+        try {
+          videoEl.volume = Math.max(0, Math.min(1, Math.min(edgeGain, unmuteGain)));
+        } catch {
+          // iOS Safari treats HTMLMediaElement.volume as read-only
+        }
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [slot.allowAudio, isMuted, videoFailed]);
+
+  const handleToggleAudio = useCallback(() => {
+    const videoEl = videoRef.current;
+    const nextMuted = !isMutedRef.current;
+    isMutedRef.current = nextMuted;
+    setIsMuted(nextMuted);
+
+    if (!videoEl) return;
+
+    if (!nextMuted) {
+      unmuteStartedAtRef.current = performance.now();
+      try {
+        videoEl.volume = 0;
+      } catch {
+        // Ignore read-only volume environments
+      }
+      videoEl.muted = false;
+      videoEl.play().catch(() => {});
+    } else {
+      unmuteStartedAtRef.current = null;
+      videoEl.muted = true;
+    }
+  }, []);
 
   if (slot.type === "image" && slot.src) {
     return (
@@ -87,6 +239,12 @@ export function MediaSlot({ id, className = "" }: MediaSlotProps) {
   }
 
   if (slot.type === "video" && (slot.videoWebm || slot.videoMp4) && !videoFailed) {
+    const directSrc = useBlobSrc
+      ? blobUrl ?? undefined
+      : useFallbackDirectMp4
+      ? slot.videoMp4
+      : undefined;
+
     return (
       <div
         ref={containerRef}
@@ -94,20 +252,23 @@ export function MediaSlot({ id, className = "" }: MediaSlotProps) {
       >
         <video
           ref={videoRef}
-          autoPlay
+          src={slot.seamlessLoop ? directSrc : undefined}
+          autoPlay={!reducedMotion}
           loop
-          muted
+          muted={isMuted}
           playsInline
-          preload="none"
+          disablePictureInPicture
+          preload={slot.priority || slot.seamlessLoop ? "auto" : "none"}
           poster={slot.poster}
           aria-label={slot.alt}
+          onError={slot.seamlessLoop ? () => setVideoFailed(true) : undefined}
           className="h-full w-full object-cover"
           style={{ objectPosition: slot.objectPosition ?? "center" }}
         >
-          {shouldAttachSources && slot.videoWebm ? (
+          {!slot.seamlessLoop && shouldAttachSources && slot.videoWebm ? (
             <source src={slot.videoWebm} type="video/webm" />
           ) : null}
-          {shouldAttachSources && slot.videoMp4 ? (
+          {!slot.seamlessLoop && shouldAttachSources && slot.videoMp4 ? (
             <source
               src={slot.videoMp4}
               type="video/mp4"
@@ -115,6 +276,53 @@ export function MediaSlot({ id, className = "" }: MediaSlotProps) {
             />
           ) : null}
         </video>
+
+        {slot.allowAudio ? (
+          <button
+            type="button"
+            onClick={handleToggleAudio}
+            aria-pressed={!isMuted}
+            aria-label={isMuted ? "Activar sonido del video" : "Silenciar sonido del video"}
+            className="absolute bottom-3 right-3 inline-flex min-h-[44px] items-center gap-2 border border-white/25 bg-[#111315]/85 px-3 font-mono text-[11px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315]"
+          >
+            {isMuted ? (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0 fill-none stroke-current"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                <path d="m22 9-6 6" />
+                <path d="m16 9 6 6" />
+              </svg>
+            ) : (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0 fill-none stroke-current text-[#F6B094]"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M18.8 5.2a9 9 0 0 1 0 13.6" />
+              </svg>
+            )}
+            <span className="whitespace-nowrap">
+              {isMuted ? "Activar sonido" : "Sonido activo"}
+            </span>
+            {!isMuted ? (
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-[#D94E1F]"
+              />
+            ) : null}
+          </button>
+        ) : null}
       </div>
     );
   }

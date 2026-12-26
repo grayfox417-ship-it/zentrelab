@@ -21,6 +21,8 @@ export interface MediaSlotConfig {
   objectPosition?: string;
   sizes: string;
   priority?: boolean;
+  allowAudio?: boolean;
+  seamlessLoop?: boolean;
   alt: string;
   label: string;
   spec: {
@@ -35,18 +37,22 @@ export interface MediaSlotConfig {
 export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
   "hero-showcase": {
     id: "hero-showcase",
-    type: "placeholder",
-    aspectClass: "aspect-[16/10]",
+    type: "video",
+    videoMp4: "/media/hero-showcase.mp4",
+    poster: "/media/hero-showcase-poster.webp",
+    aspectClass: "aspect-video",
     sizes: "(min-width: 1024px) 42vw, 100vw",
     priority: true,
-    alt: "Vista previa del sistema web Zentrelab en escritorio y móvil",
-    label: "HERO · SHOWCASE",
+    allowAudio: true,
+    seamlessLoop: true,
+    alt: "Consola modular Zentrelab iluminando cuatro nodos operativos en bucle continuo",
+    label: "HERO · SHOWCASE 16:9",
     spec: {
-      desktopSize: "520×325 px",
-      mobileSize: "335×209 px",
-      exportRec: "1280×800 px (WebP o loop WebM+MP4 6–10 s sin audio)",
-      maxWeight: "WebP < 120 KB | WebM < 2 MB | MP4 < 2.5 MB",
-      targetPath: "/public/media/hero-showcase.{webp,webm,mp4}",
+      desktopSize: "480×270 px (aspect-video 16:9)",
+      mobileSize: "335×188 px (aspect-video 16:9)",
+      exportRec: "1280×720 px (16:9, H.264 + AAC, loop fluido con sonido opcional)",
+      maxWeight: "MP4 ~1.86 MB lossless faststart | Poster WebP < 80 KB",
+      targetPath: "/public/media/hero-showcase.{mp4,-poster.webp}",
     },
   },
   "about-lab-static": {
