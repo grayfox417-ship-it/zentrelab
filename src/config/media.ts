@@ -5,7 +5,11 @@ export type MediaSlotId =
   | "demo-fwp24b"
   | "demo-forjax"
   | "spoke-dtc-hero"
-  | "spoke-industrial-hero";
+  | "spoke-industrial-hero"
+  | "savings-slide-01"
+  | "savings-slide-02"
+  | "savings-slide-03"
+  | "savings-slide-04";
 
 export type MediaSlotType = "placeholder" | "image" | "video" | "embed";
 
@@ -105,17 +109,22 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
   },
   "demo-fwp24b": {
     id: "demo-fwp24b",
-    type: "placeholder",
+    type: "video",
+    videoMp4: "/media/demo-fwp24b.mp4",
+    poster: "/media/demo-fwp24b-poster.webp",
     aspectClass: "aspect-[16/10]",
     sizes: "(min-width: 768px) 48vw, 100vw",
-    alt: "Captura o recorrido móvil del caso piloto fwp-24b",
+    priority: false,
+    allowAudio: false,
+    seamlessLoop: true,
+    alt: "Recorrido en video del caso piloto fwp-24b en bucle continuo",
     label: "DEMO 01 · fwp-24b",
     spec: {
       desktopSize: "560×350 px",
       mobileSize: "335×209 px",
-      exportRec: "1280×800 px (WebP) o grabación limpia 6–12 s",
-      maxWeight: "WebP < 120 KB | WebM < 2 MB",
-      targetPath: "/public/media/demo-fwp24b.{webp,webm,mp4}",
+      exportRec: "1280×720 px (H.264, loop limpio 10 s lossless faststart + poster WebP)",
+      maxWeight: "MP4 3.02 MB lossless faststart | Poster 46.6 KB",
+      targetPath: "/public/media/demo-fwp24b.mp4",
     },
   },
   "demo-forjax": {
@@ -163,6 +172,70 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
       exportRec: "1280×800 px WebP (foto industrial o loop terreno)",
       maxWeight: "WebP < 120 KB | WebM < 2 MB",
       targetPath: "/public/media/spoke-industrial-hero.{webp,webm,mp4}",
+    },
+  },
+  "savings-slide-01": {
+    id: "savings-slide-01",
+    type: "placeholder",
+    aspectClass: "aspect-[16/10]",
+    sizes: "(min-width: 1024px) 44vw, 86vw",
+    priority: false,
+    alt: "Comparativa visual de pago único frente a mensualidades en dólares",
+    label: "AHORRO · 01",
+    spec: {
+      desktopSize: "480×300 px",
+      mobileSize: "288×180 px",
+      exportRec: "1280×800 px WebP editorial P1 (< 120 KB) o loop limpio 6–10 s",
+      maxWeight: "WebP < 120 KB | MP4 < 2.5 MB",
+      targetPath: "/public/media/savings-slide-01.webp",
+    },
+  },
+  "savings-slide-02": {
+    id: "savings-slide-02",
+    type: "placeholder",
+    aspectClass: "aspect-[16/10]",
+    sizes: "(min-width: 1024px) 44vw, 86vw",
+    priority: false,
+    alt: "Propiedad total de tu dominio, página web y clientes",
+    label: "AHORRO · 02",
+    spec: {
+      desktopSize: "480×300 px",
+      mobileSize: "288×180 px",
+      exportRec: "1280×800 px WebP editorial P1 (< 120 KB) o loop limpio 6–10 s",
+      maxWeight: "WebP < 120 KB | MP4 < 2.5 MB",
+      targetPath: "/public/media/savings-slide-02.webp",
+    },
+  },
+  "savings-slide-03": {
+    id: "savings-slide-03",
+    type: "placeholder",
+    aspectClass: "aspect-[16/10]",
+    sizes: "(min-width: 1024px) 44vw, 86vw",
+    priority: false,
+    alt: "Experiencia móvil rápida pensada para cerrar compras desde el celular",
+    label: "AHORRO · 03",
+    spec: {
+      desktopSize: "480×300 px",
+      mobileSize: "288×180 px",
+      exportRec: "1280×800 px WebP editorial P1 (< 120 KB) o loop limpio 6–10 s",
+      maxWeight: "WebP < 120 KB | MP4 < 2.5 MB",
+      targetPath: "/public/media/savings-slide-03.webp",
+    },
+  },
+  "savings-slide-04": {
+    id: "savings-slide-04",
+    type: "placeholder",
+    aspectClass: "aspect-[16/10]",
+    sizes: "(min-width: 1024px) 44vw, 86vw",
+    priority: false,
+    alt: "Integración con la pasarela de pagos que prefieras sin comisiones extra",
+    label: "AHORRO · 04",
+    spec: {
+      desktopSize: "480×300 px",
+      mobileSize: "288×180 px",
+      exportRec: "1280×800 px WebP editorial P1 (< 120 KB) o loop limpio 6–10 s",
+      maxWeight: "WebP < 120 KB | MP4 < 2.5 MB",
+      targetPath: "/public/media/savings-slide-04.webp",
     },
   },
 };

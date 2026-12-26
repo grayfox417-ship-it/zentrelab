@@ -20,6 +20,7 @@ import { ScrollProgress } from "@/components/transitions/ScrollProgress";
 import { ScrollUnfold } from "@/components/transitions/ScrollUnfold";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
 import { ShopifySavingsCalc } from "@/components/conversion/ShopifySavingsCalc";
+import { SavingsCarousel } from "@/components/conversion/SavingsCarousel";
 import { QualifierFlow } from "@/components/conversion/QualifierFlow";
 import { EmbeddedCheckoutDrawer } from "@/components/checkout/EmbeddedCheckoutDrawer";
 
@@ -251,9 +252,9 @@ export function HubClient() {
           </div>
         </section>
 
-        {/* Calculadora */}
+        {/* Calculadora + carrusel de diferencias */}
         <section id="calculadora" className="scroll-mt-20 border-b border-[#DCD8CE] py-16 sm:py-24">
-          <div className="mx-auto max-w-5xl px-5 sm:px-8">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <RevealOnScroll>
               <div className="mb-8">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
@@ -264,6 +265,7 @@ export function HubClient() {
                 </h2>
               </div>
               <ShopifySavingsCalc theme="mineral" />
+              <SavingsCarousel className="mt-10" />
             </RevealOnScroll>
           </div>
         </section>

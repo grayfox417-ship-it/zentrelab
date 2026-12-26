@@ -1,3 +1,5 @@
+import type { MediaSlotId } from "./media";
+
 export type PlanId = "base" | "pro" | "masivo";
 
 export interface PlanDefinition {
@@ -29,6 +31,47 @@ export interface ShopifyPreset {
   monthlySalesClp: number;
   extraPlatformFeePct: number;
   notes: string;
+}
+
+export interface SavingsOptionRow {
+  name: string;
+  setupClp: number;
+  monthlyClp: number;
+  year1Clp: number;
+  year2Clp: number;
+  total2YrClp: number;
+  monthlyNote: string;
+}
+
+export interface SavingsScenario {
+  id: string;
+  label: string;
+  description: string;
+  alternatives: [SavingsOptionRow, SavingsOptionRow];
+  zentrelab: {
+    planName: string;
+    setupClp: number;
+    monthlyClp: number;
+    year1Clp: number;
+    year2Clp: number;
+    total2YrClp: number;
+    badge: string;
+    punchline: string;
+  };
+  maxSavings2YrClp: number;
+  vsShopify2YrClp: number;
+}
+
+export interface SavingsCarouselSlide {
+  slotId: Extract<
+    MediaSlotId,
+    "savings-slide-01" | "savings-slide-02" | "savings-slide-03" | "savings-slide-04"
+  >;
+  code: string;
+  eyebrow: string;
+  title: string;
+  summary: string;
+  copyRole: string;
 }
 
 export interface QualifierOption {
@@ -303,6 +346,159 @@ export const SHOPIFY_COMPARISON_PRESETS: ShopifyPreset[] = [
     monthlySalesClp: 0,
     extraPlatformFeePct: 0,
     notes: "Referencia para negocios de servicios.",
+  },
+];
+
+export const SAVINGS_SCENARIOS: SavingsScenario[] = [
+  {
+    id: "tienda-pequena",
+    label: "Tienda pequeña",
+    description: "1–5 productos",
+    alternatives: [
+      {
+        name: "Shopify / Jumpseller",
+        setupClp: 0,
+        monthlyClp: 51000,
+        year1Clp: 612000,
+        year2Clp: 612000,
+        total2YrClp: 1224000,
+        monthlyNote: "Plan + complementos en USD",
+      },
+      {
+        name: "Wix / WordPress + agencia",
+        setupClp: 450000,
+        monthlyClp: 45000,
+        year1Clp: 990000,
+        year2Clp: 540000,
+        total2YrClp: 1530000,
+        monthlyNote: "Hosting + mantención obligatoria",
+      },
+    ],
+    zentrelab: {
+      planName: "Zentrelab · Pack Base",
+      setupClp: 350000,
+      monthlyClp: 0,
+      year1Clp: 350000,
+      year2Clp: 0,
+      total2YrClp: 350000,
+      badge: "Tu mejor opción",
+      punchline: "Pago único. Desde el mes 1 es 100% tuya.",
+    },
+    maxSavings2YrClp: 1180000,
+    vsShopify2YrClp: 874000,
+  },
+  {
+    id: "tienda-crecimiento",
+    label: "Tienda en crecimiento",
+    description: "6–15 productos",
+    alternatives: [
+      {
+        name: "Shopify + complementos",
+        setupClp: 0,
+        monthlyClp: 89000,
+        year1Clp: 1068000,
+        year2Clp: 1068000,
+        total2YrClp: 2136000,
+        monthlyNote: "Plan + apps + comisiones extra",
+      },
+      {
+        name: "WordPress + agencia",
+        setupClp: 650000,
+        monthlyClp: 55000,
+        year1Clp: 1310000,
+        year2Clp: 660000,
+        total2YrClp: 1970000,
+        monthlyNote: "Soporte y plugins todos los meses",
+      },
+    ],
+    zentrelab: {
+      planName: "Zentrelab · Embudo Pro",
+      setupClp: 550000,
+      monthlyClp: 0,
+      year1Clp: 550000,
+      year2Clp: 0,
+      total2YrClp: 550000,
+      badge: "Tu mejor opción",
+      punchline: "Incluye campañas y filtro pre-WhatsApp.",
+    },
+    maxSavings2YrClp: 1586000,
+    vsShopify2YrClp: 1586000,
+  },
+  {
+    id: "servicios-empresas",
+    label: "Servicios o empresas",
+    description: "Cotizaciones y clientes",
+    alternatives: [
+      {
+        name: "Plataformas en USD (Wix Pro / GoHighLevel)",
+        setupClp: 0,
+        monthlyClp: 92000,
+        year1Clp: 1104000,
+        year2Clp: 1104000,
+        total2YrClp: 2208000,
+        monthlyNote: "Arriendo mensual en dólares",
+      },
+      {
+        name: "Agencia tradicional",
+        setupClp: 600000,
+        monthlyClp: 50000,
+        year1Clp: 1200000,
+        year2Clp: 600000,
+        total2YrClp: 1800000,
+        monthlyNote: "Mantención mensual amarrada",
+      },
+    ],
+    zentrelab: {
+      planName: "Zentrelab · Embudo Pro",
+      setupClp: 550000,
+      monthlyClp: 0,
+      year1Clp: 550000,
+      year2Clp: 0,
+      total2YrClp: 550000,
+      badge: "Tu mejor opción",
+      punchline: "Web sobria lista para captar y cerrar.",
+    },
+    maxSavings2YrClp: 1658000,
+    vsShopify2YrClp: 1658000,
+  },
+];
+
+export const SAVINGS_CAROUSEL_SLIDES: SavingsCarouselSlide[] = [
+  {
+    slotId: "savings-slide-01",
+    code: "01",
+    eyebrow: "Sin arriendo mensual",
+    title: "Pagas una vez. El Año 2 cuesta $0.",
+    summary:
+      "En vez de pagar cuentas en dólares cada mes, inviertes una sola vez en un activo tuyo.",
+    copyRole: "gemini:slot-ahorro-mensualidades",
+  },
+  {
+    slotId: "savings-slide-02",
+    code: "02",
+    eyebrow: "100% a tu nombre",
+    title: "Tu dominio, tu web y tus clientes.",
+    summary:
+      "Si mañana quieres cambiar algo o crecer, nadie te retiene ni te cobra por sacar tu información.",
+    copyRole: "gemini:slot-propiedad-total",
+  },
+  {
+    slotId: "savings-slide-03",
+    code: "03",
+    eyebrow: "Pensada para celular",
+    title: "Abre rápido donde compra la gente.",
+    summary:
+      "Menos espera y menos pantallas intermedias significa menos clientes que se van antes de pagar.",
+    copyRole: "gemini:slot-velocidad-movil",
+  },
+  {
+    slotId: "savings-slide-04",
+    code: "04",
+    eyebrow: "Libertad para cobrar",
+    title: "Usa la pasarela de pagos que prefieras.",
+    summary:
+      "Sin comisiones extra de plataformas intermedias sobre cada venta que logras.",
+    copyRole: "gemini:slot-pasarela-libre",
   },
 ];
 

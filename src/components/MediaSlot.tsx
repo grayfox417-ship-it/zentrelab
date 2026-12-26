@@ -689,7 +689,7 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
   const reducedMotionRef = useRef(false);
 
   const [shouldAttachSources, setShouldAttachSources] = useState(
-    Boolean(slot.type === "video" && !slot.videoReel && (slot.priority || slot.seamlessLoop))
+    Boolean(slot.type === "video" && !slot.videoReel && slot.priority)
   );
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [blobFailed, setBlobFailed] = useState(false);
@@ -732,7 +732,7 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
           }
         }
       },
-      { rootMargin: "200px 0px" }
+      { rootMargin: "350px 0px" }
     );
 
     loadObserver.observe(node);
