@@ -35,13 +35,13 @@ export const metadata: Metadata = {
     template: "%s · Zentrelab",
   },
   description:
-    "Páginas web rápidas para emprendedores y empresas en Chile, con Mercado Pago integrado, correos automáticos y panel propio. Alojamiento inicial $0/mes.",
+    "Páginas web rápidas para emprendedores y empresas en Chile, con la pasarela de pagos que elijas, correos automáticos y panel propio. Alojamiento inicial $0/mes.",
   keywords: [
     "diseño web Chile",
     "diseño web Antofagasta",
     "embudos de conversión",
     "alternativa a Shopify Chile",
-    "Mercado Pago embebido",
+    "pasarelas de pago integradas",
     "landing page Next.js",
     "marcas DTC Chile",
     "sitios web servicios industriales B2B",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     siteName: "Zentrelab",
     title: "Zentrelab · Páginas web listas para vender en Chile",
     description:
-      "Webs rápidas para vender directo con Mercado Pago integrado y tiendas amplias con respuestas automáticas en Chile.",
+      "Webs rápidas para vender directo con la pasarela de pagos que prefieras y tiendas amplias con respuestas automáticas en Chile.",
     url: "/",
     locale: "es_CL",
     type: "website",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Zentrelab · Páginas web listas para vender en Chile",
     description:
-      "Tranquilidad diaria y todo conectado para vender con Mercado Pago integrado y alojamiento inicial $0/mes en Chile.",
+      "Tranquilidad diaria y todo conectado para vender con la pasarela de pagos que elijas y alojamiento inicial $0/mes en Chile.",
   },
   robots: {
     index: true,

@@ -5,14 +5,14 @@ import { buildSpokeJsonLd, safeJsonLd } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Marcas DTC (1–15 SKUs)",
   description:
-    "Sitios de conversión directa para marcas de productos físicos en Chile con Mercado Pago embebido y hosting inicial $0/mes.",
+    "Sitios de conversión directa para marcas de productos físicos en Chile con la pasarela de pagos que elijas y alojamiento inicial $0/mes.",
   alternates: {
     canonical: "/marcas-dtc",
   },
   openGraph: {
     title: "Marcas DTC (1–15 SKUs) · Zentrelab",
     description:
-      "Deja de pagar mensualidades USD para vender 1–15 productos físicos. Checkout Mercado Pago embebido y panel propio.",
+      "Deja de pagar mensualidades USD para vender 1–15 productos físicos. Pago online con tu pasarela elegida y panel propio.",
     url: "/marcas-dtc",
     images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
   },

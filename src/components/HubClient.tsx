@@ -47,7 +47,7 @@ export function HubClient() {
                   Tu web lista para vender. Sin mensualidades.
                 </h1>
                 <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#111315]/75 sm:text-xl">
-                  Páginas rápidas con Mercado Pago integrado para tiendas y empresas en Chile.
+                  Páginas rápidas con la pasarela de pagos que elijas, para tiendas y empresas en Chile.
                 </p>
                 <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <a

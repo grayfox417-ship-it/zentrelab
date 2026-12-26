@@ -106,7 +106,7 @@ export const LAB_COMPARISON_ROWS: LabComparisonRow[] = [
   },
   {
     before: "Te sacan de tu web al pagar",
-    after: "Mercado Pago en tu página",
+    after: "Cobros integrados con tu pasarela",
   },
   {
     before: "Cuentas en manos de otros",
@@ -144,9 +144,9 @@ export const LAB_IDENTITY = {
       code: "02",
       label: "Pagos",
       zenBenefit: "Precios y cupos siempre al día.",
-      centralOutcome: "Cobras con Mercado Pago sin salir de tu web.",
+      centralOutcome: "Trabajamos con la pasarela de pagos que prefieras, integrada en tu web.",
       techMetric: "Pago directo",
-      stackTag: "Mercado Pago",
+      stackTag: "Todas las pasarelas",
     },
     {
       id: "correos",
@@ -205,7 +205,7 @@ export const PLANS: PlanDefinition[] = [
     deliveryEstimate: "10–14 días",
     features: [
       "Diseño a medida rápido en celular",
-      "Mercado Pago integrado en tu página",
+      "Pasarela de pagos a tu elección integrada en tu página",
       "Correos automáticos + panel privado ($0/mes inicial)",
     ],
     ctaLabel: "Reservar Base",
@@ -335,7 +335,7 @@ export const QUALIFIER_STEPS: QualifierStep[] = [
     question: "¿Cómo cierras tus ventas?",
     helper: "Adaptamos el camino al pago.",
     options: [
-      { value: "dtc", label: "Pago online", hint: "Mercado Pago directo", weight: "base" },
+      { value: "dtc", label: "Pago online", hint: "Con la pasarela que elijas", weight: "base" },
       { value: "embudo", label: "Instagram + WhatsApp", hint: "Con respuestas rápidas", weight: "pro" },
       { value: "b2b", label: "Cotizaciones", hint: "Para empresas o servicios", weight: "pro" },
     ],
@@ -349,7 +349,7 @@ export const PILOT_DEMOS = [
     label: "Ejemplo 01 · En vivo",
     name: "fwp-24b",
     category: "Tienda directa",
-    summary: "Venta online con Mercado Pago integrado y carga rápida en celular.",
+    summary: "Venta online con pago integrado y carga rápida en celular.",
     url: SITE_CONFIG.demoUrls.fwp24b,
     spokeHref: "/marcas-dtc",
     external: true,
@@ -397,7 +397,7 @@ export const FAQS: FaqItem[] = [
   {
     question: "¿De verdad parte en $0/mes?",
     answer:
-      "Sí. Usamos planes gratuitos que cubren sin problema el inicio de negocios con 1 a 15 productos. Solo pagas tu dominio anual y la comisión normal de Mercado Pago por venta.",
+      "Sí. Usamos planes gratuitos que cubren sin problema el inicio de negocios con 1 a 15 productos. Solo pagas tu dominio anual y la comisión normal de la pasarela de pagos que elijas por venta.",
   },
   {
     question: "¿Y si vendo más de 15 productos?",

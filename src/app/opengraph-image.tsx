@@ -96,7 +96,7 @@ export default function OpenGraphImage() {
         >
           <div style={{ display: "flex", gap: "36px", fontSize: "20px", fontWeight: 600 }}>
             <div style={{ display: "flex", color: "#D94E1F" }}>$0/mes hosting inicial</div>
-            <div style={{ display: "flex" }}>Mercado Pago embebido</div>
+            <div style={{ display: "flex" }}>Pasarela de pagos a elección</div>
             <div style={{ display: "flex" }}>&lt; 15 KB JS GPU</div>
           </div>
           <div style={{ fontSize: "18px", color: "#D5D2CA" }}>Desde $350.000 CLP neto</div>

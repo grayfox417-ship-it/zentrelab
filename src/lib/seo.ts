@@ -24,7 +24,7 @@ export function buildHubJsonLd() {
         "@id": `${siteUrl}/#organization`,
         name: SITE_CONFIG.brand,
         description:
-          "Laboratorio de ingeniería web y conversión directa en Chile. Sistemas digitales de alto rendimiento con checkout embebido Mercado Pago, correos automáticos y panel propio.",
+          "Laboratorio de ingeniería web y conversión directa en Chile. Sistemas digitales de alto rendimiento con integración a la pasarela de pagos que elijas, correos automáticos y panel propio.",
         url: siteUrl,
         email: SITE_CONFIG.publicContactEmail,
         priceRange: "$350.000 - $1.250.000 CLP",

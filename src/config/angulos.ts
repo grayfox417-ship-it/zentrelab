@@ -26,7 +26,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     eyebrow: "Tiendas online",
     headline: "Deja de pagar mensualidades para vender pocos productos.",
     subheadline:
-      "Si vendes entre 1 y 15 productos, una web rápida con Mercado Pago integrado te ahorra costos fijos cada mes.",
+      "Si vendes entre 1 y 15 productos, una web rápida con la pasarela de pagos que elijas te ahorra costos fijos cada mes.",
     recommendedPlanId: "base",
     mediaSlotId: "spoke-dtc-hero",
     demoLabel: "En vivo",
@@ -52,7 +52,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     ],
     deliverables: [
       "Diseño pensado primero para celular",
-      "Mercado Pago integrado en tu página",
+      "Integración con la pasarela de pagos que prefieras",
       "Correos automáticos de confirmación",
       "Panel privado de visitas y stock",
     ],
