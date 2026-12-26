@@ -138,9 +138,63 @@ dialog.zm-drawer[data-closing="true"]::backdrop {
   transition-delay: 1000ms;
 }
 
+@keyframes brandGleamSweep {
+  0%,
+  62% {
+    opacity: 0;
+    clip-path: polygon(-28% 0%, -10% 0%, -22% 100%, -40% 100%);
+  }
+  66% {
+    opacity: 0.72;
+  }
+  78% {
+    opacity: 0.85;
+  }
+  92% {
+    opacity: 0.55;
+    clip-path: polygon(118% 0%, 138% 0%, 126% 100%, 106% 100%);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    clip-path: polygon(118% 0%, 138% 0%, 126% 100%, 106% 100%);
+  }
+}
+
+@keyframes brandPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(2.25);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.25);
+    opacity: 0;
+  }
+}
+
+.brand-gleam-layer {
+  animation: brandGleamSweep 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: clip-path, opacity;
+}
+
+.brand-pulse-ring {
+  animation: brandPulseRing 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .brand-gleam-layer,
+  .brand-pulse-ring {
+    animation: none !important;
+    opacity: 0 !important;
   }
 
   .reveal-gpu,

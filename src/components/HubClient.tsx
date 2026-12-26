@@ -50,7 +50,7 @@ export function HubClient() {
                   Sitios web hechos para cerrar ventas, sin mensualidades fijas.
                 </h1>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-[#111315]/75 sm:text-lg">
-                  Construimos embudos rápidos en Next.js con pasarela Mercado Pago embebida, correos automáticos y panel propio para marcas DTC y servicios B2B en Chile.
+                  Construimos embudos rápidos en Next.js con pasarela Mercado Pago embebida, correos automáticos y panel propio para tiendas de venta directa y servicios para empresas en Chile.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <a
