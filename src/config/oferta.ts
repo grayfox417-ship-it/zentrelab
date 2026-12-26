@@ -397,7 +397,7 @@ export const FAQS: FaqItem[] = [
   {
     question: "¿De verdad parte en $0/mes?",
     answer:
-      "Sí. Usamos planes gratuitos que cubren sin problema el inicio de negocios con 1 a 15 productos. Solo pagas tu dominio anual y la comisión normal de la pasarela de pagos que elijas por venta.",
+      "Sí. Nuestra arquitectura ligera elimina servidores costosos y licencias mensuales de arriendo para negocios de 1 a 15 productos. Solo pagas tu dominio anual y la comisión normal de la pasarela de pagos que elijas por venta.",
   },
   {
     question: "¿Y si vendo más de 15 productos?",

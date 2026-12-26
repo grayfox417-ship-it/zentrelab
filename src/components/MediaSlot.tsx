@@ -606,70 +606,74 @@ function DualVideoReel({
       ref={containerRef}
       data-slot={slot.id}
       data-media-spec={hiddenSpec}
-      className={`relative w-full overflow-hidden border border-[#DCD8CE] bg-[#111315] ${slot.aspectClass} ${className}`}
+      className={`relative w-full overflow-hidden border border-[#DCD8CE] bg-[#111315] ${className}`}
     >
-      <video
-        ref={v0Ref}
-        src={src0 ?? undefined}
-        autoPlay={!reducedMotion && !preferSoundOn}
-        loop
-        muted={isMuted}
-        playsInline
-        disablePictureInPicture
-        preload="auto"
-        poster={slot.poster}
-        aria-label={reel[0].label}
-        onError={() => setFailed(true)}
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ opacity: 1, zIndex: 1, willChange: "opacity" }}
-      />
-      {reel[1] ? (
+      <div className={`relative w-full overflow-hidden ${slot.aspectClass}`}>
         <video
-          ref={v1Ref}
-          src={src1 ?? undefined}
+          ref={v0Ref}
+          src={src0 ?? undefined}
+          autoPlay={!reducedMotion && !preferSoundOn}
           loop
           muted={isMuted}
           playsInline
           disablePictureInPicture
           preload="auto"
-          aria-label={reel[1].label}
+          poster={slot.poster}
+          aria-label={reel[0].label}
+          onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ opacity: 0, zIndex: 0, willChange: "opacity" }}
+          style={{ opacity: 1, zIndex: 1, willChange: "opacity" }}
         />
-      ) : null}
+        {reel[1] ? (
+          <video
+            ref={v1Ref}
+            src={src1 ?? undefined}
+            loop
+            muted={isMuted}
+            playsInline
+            disablePictureInPicture
+            preload="auto"
+            aria-label={reel[1].label}
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ opacity: 0, zIndex: 0, willChange: "opacity" }}
+          />
+        ) : null}
+      </div>
 
-      <button
-        type="button"
-        onClick={handleSwitchScene}
-        disabled={!src1}
-        aria-label="Cambiar plano del video"
-        className="absolute bottom-3 left-3 z-10 inline-flex min-h-[44px] items-center gap-1.5 border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] disabled:opacity-70 sm:gap-2 sm:px-3 sm:text-[11px]"
-      >
-        <span
-          aria-hidden="true"
-          className={`h-1.5 w-1.5 rounded-full ${activeIdx === 0 ? "bg-[#D94E1F]" : "bg-[#F6B094]"}`}
-        />
-        <span className="whitespace-nowrap">{reel[activeIdx]?.label}</span>
-      </button>
-
-      {slot.allowAudio ? (
+      <div className="relative z-10 flex items-center justify-between gap-2 border-t border-white/15 bg-[#111315] p-2 sm:pointer-events-none sm:absolute sm:inset-x-3 sm:bottom-3 sm:border-0 sm:bg-transparent sm:p-0">
         <button
-          ref={audioBtnRef}
           type="button"
-          onClick={handleToggleAudio}
-          aria-pressed={!isMuted}
-          aria-label={isMuted ? "Activar sonido del video" : "Apagar sonido del video"}
-          className="absolute bottom-3 right-3 z-10 inline-flex min-h-[44px] items-center gap-1.5 border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] sm:gap-2 sm:px-3 sm:text-[11px]"
+          onClick={handleSwitchScene}
+          disabled={!src1}
+          aria-label="Cambiar plano del video"
+          className="inline-flex min-h-[44px] items-center gap-1.5 border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] disabled:opacity-70 sm:pointer-events-auto sm:gap-2 sm:px-3 sm:text-[11px]"
         >
-          <AudioIcon muted={isMuted} />
-          <span className="whitespace-nowrap">
-            {isMuted ? "Activar sonido" : "Apagar sonido"}
-          </span>
-          {!isMuted ? (
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
-          ) : null}
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 rounded-full ${activeIdx === 0 ? "bg-[#D94E1F]" : "bg-[#F6B094]"}`}
+          />
+          <span className="whitespace-nowrap">{reel[activeIdx]?.label}</span>
         </button>
-      ) : null}
+
+        {slot.allowAudio ? (
+          <button
+            ref={audioBtnRef}
+            type="button"
+            onClick={handleToggleAudio}
+            aria-pressed={!isMuted}
+            aria-label={isMuted ? "Activar sonido del video" : "Apagar sonido del video"}
+            className="inline-flex min-h-[44px] items-center gap-1.5 border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] sm:pointer-events-auto sm:gap-2 sm:px-3 sm:text-[11px]"
+          >
+            <AudioIcon muted={isMuted} />
+            <span className="whitespace-nowrap">
+              {isMuted ? "Activar sonido" : "Apagar sonido"}
+            </span>
+            {!isMuted ? (
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
+            ) : null}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
