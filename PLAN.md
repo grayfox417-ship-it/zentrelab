@@ -15,7 +15,7 @@ Construir y lanzar la marca **Z-MEDIA**, su sitio comercial de captación (Hub &
 - **Ruta tributaria:** 1ª venta con Boleta de Honorarios → constitución inmediata de **SpA** en *Tu Empresa en un Día* bajo **Régimen Pro Pyme Transparente (Art. 14 D N°8)**.
 
 ## Fase 0 — Bootstrap y Exploración de Dirección Artística
-- [ ] Inicializar repositorio `z-media` en GitHub con `PLAN.md`, `ESTADO.md`, `AGENTS.md`, `DAY0-BRIEF-ZMEDIA.md` y `PLAYBOOK-WEB-ECOMMERCE-AUTO.md`.
+- [x] Inicializar repositorio `z-media` en GitHub con `PLAN.md`, `ESTADO.md`, `AGENTS.md`, `DAY0-BRIEF-ZMEDIA.md` y `PLAYBOOK-WEB-ECOMMERCE-AUTO.md`.
 - [x] Generar 2–3 variantes de concepto visual (Hero + grilla de planes + paleta/tipografía variable) basadas en las referencias de repositorios web para que el usuario elija la dirección artística oficial de Z-MEDIA.
 - [x] Congelar paleta, tipografías variables (`next/font/google`) y tono visual tras aprobación del usuario.
 
