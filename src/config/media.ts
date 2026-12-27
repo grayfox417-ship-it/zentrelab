@@ -36,6 +36,7 @@ export interface MediaSlotConfig {
   priority?: boolean;
   allowAudio?: boolean;
   seamlessLoop?: boolean;
+  fadeToBlackLoop?: boolean;
   alt: string;
   label: string;
   spec: {
@@ -58,6 +59,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     priority: true,
     allowAudio: false,
     seamlessLoop: true,
+    fadeToBlackLoop: true,
     alt: "Consola Zentrelab conectada a cuatro nodos ópticos con tarjetas Carga < 1s, Checkout directo y Hosting $0/mes",
     label: "HERO · SHOWCASE",
     spec: {

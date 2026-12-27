@@ -93,6 +93,8 @@ function DualVideoReel({
   const isInViewRef = useRef(Boolean(slot.priority));
   const unmuteStartedAtRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
+  const fadeOverlayRef = useRef<HTMLDivElement>(null);
+  const hasWrappedRef = useRef(false);
   const hasStartedFirstRef = useRef(false);
   const sourcesRef = useRef<[string | null, string | null]>([null, null]);
   const onReelStepChangeRef = useRef(onReelStepChange);
@@ -727,6 +729,8 @@ export function MediaSlot({
   const isInViewRef = useRef(Boolean(slot.priority));
   const unmuteStartedAtRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
+  const fadeOverlayRef = useRef<HTMLDivElement>(null);
+  const hasWrappedRef = useRef(false);
 
   const [shouldAttachSources, setShouldAttachSources] = useState(
     Boolean(slot.type === "video" && !slot.videoReel && slot.priority)
@@ -748,8 +752,13 @@ export function MediaSlot({
     const onChange = (e: MediaQueryListEvent) => {
       reducedMotionRef.current = e.matches;
       setReducedMotion(e.matches);
-      if (e.matches && videoRef.current) {
-        videoRef.current.pause();
+      if (e.matches) {
+        if (videoRef.current) {
+          videoRef.current.pause();
+        }
+        if (fadeOverlayRef.current) {
+          fadeOverlayRef.current.style.opacity = "0";
+        }
       }
     };
     mq.addEventListener("change", onChange);
@@ -829,6 +838,38 @@ export function MediaSlot({
     const videoEl = videoRef.current;
     if (!node || !videoEl) return;
 
+    hasWrappedRef.current = false;
+    if (fadeOverlayRef.current) {
+      fadeOverlayRef.current.style.opacity = "0";
+    }
+
+    const FADE_OUT_SEC = 0.7;
+    const HOLD_END_SEC = 0.08;
+    const HOLD_START_SEC = 0.08;
+    const FADE_IN_SEC = 0.65;
+
+    const syncFadeOverlay = (cur: number, dur: number) => {
+      const overlay = fadeOverlayRef.current;
+      if (!slot.fadeToBlackLoop || !overlay) return;
+      if (reducedMotionRef.current || !Number.isFinite(dur) || dur <= 2) {
+        overlay.style.opacity = "0";
+        return;
+      }
+      const fadeOutStart = dur - (FADE_OUT_SEC + HOLD_END_SEC);
+      const fadeOutEnd = dur - HOLD_END_SEC;
+      let alpha = 0;
+      if (cur >= fadeOutEnd) {
+        alpha = 1;
+      } else if (cur >= fadeOutStart) {
+        alpha = smoothstep((cur - fadeOutStart) / FADE_OUT_SEC);
+      } else if (hasWrappedRef.current && cur <= HOLD_START_SEC) {
+        alpha = 1;
+      } else if (hasWrappedRef.current && cur < HOLD_START_SEC + FADE_IN_SEC) {
+        alpha = 1 - smoothstep((cur - HOLD_START_SEC) / FADE_IN_SEC);
+      }
+      overlay.style.opacity = alpha.toFixed(4);
+    };
+
     if (!slot.seamlessLoop && !hasLoadedRef.current) {
       hasLoadedRef.current = true;
       videoEl.load();
@@ -847,6 +888,7 @@ export function MediaSlot({
     let rafId = 0;
     let lastCheckAt = performance.now();
     let lastTime = videoEl.currentTime;
+    let prevCur = videoEl.currentTime;
     let lastWrapAt = 0;
     let stallTicks = 0;
 
@@ -874,29 +916,49 @@ export function MediaSlot({
         now - lastWrapAt > 500
       ) {
         lastWrapAt = now;
+        if (slot.fadeToBlackLoop) {
+          hasWrappedRef.current = true;
+          if (fadeOverlayRef.current) {
+            fadeOverlayRef.current.style.opacity = "1";
+          }
+        }
         videoEl.currentTime = 0;
         lastTime = 0;
+        prevCur = 0;
         lastCheckAt = now;
         stallTicks = 0;
-      } else if (now - lastCheckAt >= 1500) {
-        if (videoEl.paused && videoEl.readyState >= 2) {
-          tryPlay();
-          stallTicks = 0;
-        } else if (!videoEl.paused && videoEl.readyState >= 2 && Math.abs(cur - lastTime) < 0.01) {
-          stallTicks += 1;
-          if (stallTicks >= 1) {
-            videoEl.currentTime =
-              Number.isFinite(dur) && cur >= dur - 0.35
-                ? 0
-                : Math.min((Number.isFinite(dur) ? dur : 10) - 0.4, cur + 0.05);
+      } else {
+        if (
+          slot.fadeToBlackLoop &&
+          Number.isFinite(dur) &&
+          dur > 2 &&
+          prevCur > dur - 0.5 &&
+          cur < 0.5
+        ) {
+          hasWrappedRef.current = true;
+        }
+        syncFadeOverlay(cur, dur);
+        prevCur = cur;
+        if (now - lastCheckAt >= 1500) {
+          if (videoEl.paused && videoEl.readyState >= 2) {
             tryPlay();
             stallTicks = 0;
+          } else if (!videoEl.paused && videoEl.readyState >= 2 && Math.abs(cur - lastTime) < 0.01) {
+            stallTicks += 1;
+            if (stallTicks >= 1) {
+              videoEl.currentTime =
+                Number.isFinite(dur) && cur >= dur - 0.35
+                  ? 0
+                  : Math.min((Number.isFinite(dur) ? dur : 10) - 0.4, cur + 0.05);
+              tryPlay();
+              stallTicks = 0;
+            }
+          } else {
+            stallTicks = 0;
           }
-        } else {
-          stallTicks = 0;
+          lastTime = videoEl.currentTime;
+          lastCheckAt = now;
         }
-        lastTime = videoEl.currentTime;
-        lastCheckAt = now;
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -906,11 +968,18 @@ export function MediaSlot({
       if (!slot.seamlessLoop || rafId || document.hidden || reducedMotionRef.current) return;
       lastCheckAt = performance.now();
       lastTime = videoEl.currentTime;
+      prevCur = videoEl.currentTime;
       stallTicks = 0;
       rafId = window.requestAnimationFrame(tick);
     };
 
     const onEnded = () => {
+      if (slot.fadeToBlackLoop) {
+        hasWrappedRef.current = true;
+        if (fadeOverlayRef.current) {
+          fadeOverlayRef.current.style.opacity = "1";
+        }
+      }
       videoEl.currentTime = 0;
       tryPlay();
     };
@@ -973,6 +1042,9 @@ export function MediaSlot({
     playObserver.observe(node);
     return () => {
       stopGuard();
+      if (fadeOverlayRef.current) {
+        fadeOverlayRef.current.style.opacity = "0";
+      }
       videoEl.removeEventListener("ended", onEnded);
       videoEl.removeEventListener("loadeddata", onReady);
       videoEl.removeEventListener("canplay", onReady);
@@ -981,7 +1053,7 @@ export function MediaSlot({
       document.removeEventListener("visibilitychange", onVisibilityChange);
       playObserver.disconnect();
     };
-  }, [isSourceReady, resolvedSrc, slot.seamlessLoop, videoFailed]);
+  }, [isSourceReady, resolvedSrc, slot.seamlessLoop, slot.fadeToBlackLoop, slot.videoMp4, videoFailed]);
 
   useEffect(() => {
     if (slot.videoReel || !slot.allowAudio || isMuted || videoFailed) return;
@@ -1112,6 +1184,16 @@ export function MediaSlot({
             />
           ) : null}
         </video>
+
+        {slot.fadeToBlackLoop ? (
+          <div
+            ref={fadeOverlayRef}
+            aria-hidden="true"
+            data-hero-fade-overlay="true"
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute inset-0 bg-black will-change-[opacity] motion-reduce:hidden"
+          />
+        ) : null}
 
         {slot.allowAudio ? (
           <button
