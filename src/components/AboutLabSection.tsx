@@ -131,34 +131,34 @@ export function AboutLabSection() {
   return (
     <section
       id="nosotros"
-      className="scroll-mt-[72px] border-b border-[#DCD8CE] bg-[#EAE6DC]/45"
+      className="scroll-mt-[68px] border-b border-[#DCD8CE] bg-[#EAE6DC]/45"
     >
       {/* Runway con encabezado fijo Zen + Central + Lab y transición GPU entre Fase 1 y Fase 2 */}
       <div
         ref={runwayRef}
         className="relative min-h-[210vh] sm:min-h-[225vh] motion-reduce:min-h-0"
       >
-        <div className="sticky top-[73px] flex min-h-[calc(100svh-73px)] flex-col justify-center py-3 sm:py-7 motion-reduce:static motion-reduce:min-h-0 motion-reduce:py-16">
+        <div className="sticky top-[73px] flex min-h-[calc(100svh-73px)] flex-col justify-center py-2.5 sm:py-4 motion-reduce:static motion-reduce:min-h-0 motion-reduce:py-16">
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
             {/* Encabezado fijo dentro del bloque sticky */}
-            <div className="border-b border-[#111315] pb-2.5 sm:pb-6">
+            <div className="border-b border-[#111315] pb-2.5 sm:pb-4">
               <div className="flex flex-row items-center justify-between gap-2 sm:items-end sm:gap-3">
                 <div className="min-w-0 max-w-3xl">
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#D94E1F] sm:text-xs">
                     01 / Nosotros
                   </span>
-                  <h2 className="mt-0.5 font-bricolage text-[26px] font-bold leading-[1.03] tracking-tight sm:mt-2 sm:text-5xl lg:text-6xl">
+                  <h2 className="mt-0.5 font-bricolage text-[26px] font-bold leading-[1.03] tracking-tight sm:mt-1 sm:text-4xl lg:text-[46px]">
                     <span>Zen</span>
-                    <span className="mx-1 font-mono text-xl font-normal text-[#D94E1F] sm:mx-2 sm:text-4xl lg:text-5xl">
+                    <span className="mx-1 font-mono text-xl font-normal text-[#D94E1F] sm:mx-2 sm:text-3xl lg:text-4xl">
                       +
                     </span>
                     <span>Central</span>
-                    <span className="mx-1 font-mono text-xl font-normal text-[#D94E1F] sm:mx-2 sm:text-4xl lg:text-5xl">
+                    <span className="mx-1 font-mono text-xl font-normal text-[#D94E1F] sm:mx-2 sm:text-3xl lg:text-4xl">
                       +
                     </span>
                     <span>Lab</span>
                   </h2>
-                  <p className="mt-1 hidden font-bricolage text-sm font-medium text-[#111315]/70 sm:mt-1.5 sm:block sm:text-xl">
+                  <p className="mt-1 hidden font-bricolage text-sm font-medium text-[#111315]/70 sm:block sm:text-base lg:text-lg">
                     Sin enredos para ti. Todo listo para vender.
                   </p>
                 </div>
@@ -166,14 +166,14 @@ export function AboutLabSection() {
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(true)}
-                  className="inline-flex min-h-[44px] w-fit shrink-0 items-center justify-center whitespace-nowrap border border-[#111315] bg-[#F4F2ED] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED] sm:min-h-[48px] sm:px-5 sm:text-xs"
+                  className="inline-flex min-h-[44px] w-fit shrink-0 items-center justify-center whitespace-nowrap border border-[#111315] bg-[#F4F2ED] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED] sm:min-h-[44px] sm:px-4 sm:text-xs"
                 >
                   Manifiesto →
                 </button>
               </div>
 
               {/* Indicador compacto de fase + barra de progreso GPU */}
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 sm:mt-4 motion-reduce:hidden">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 sm:mt-2.5 motion-reduce:hidden">
                 <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider sm:text-[11px]">
                   <button
                     type="button"
@@ -215,7 +215,7 @@ export function AboutLabSection() {
             </div>
 
             {/* Escenario superpuesto: Fase 1 (Comparativa) -> Fase 2 (Zen + Central + Lab y módulos) */}
-            <div className="relative mt-3 grid items-center sm:mt-7 motion-reduce:block motion-reduce:space-y-8">
+            <div className="relative mt-3 grid items-center sm:mt-5 motion-reduce:block motion-reduce:space-y-8">
               {/* Fase 1: Lo habitual vs. Con Zentrelab */}
               <div
                 ref={stage1Ref}
@@ -225,7 +225,7 @@ export function AboutLabSection() {
                 className="col-start-1 row-start-1 will-change-[opacity,transform] motion-reduce:!opacity-100 motion-reduce:!transform-none"
               >
                 <div className="border border-[#111315] bg-[#F4F2ED]">
-                  <div className="grid grid-cols-2 border-b border-[#DCD8CE] px-4 py-3 font-mono text-[11px] uppercase tracking-wider sm:px-7">
+                  <div className="grid grid-cols-2 border-b border-[#DCD8CE] px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider sm:px-6 sm:py-3">
                     <span className="text-[#111315]/50">Lo habitual</span>
                     <span className="inline-flex items-center gap-2 font-bold text-[#D94E1F]">
                       <span
@@ -250,12 +250,12 @@ export function AboutLabSection() {
                     {LAB_COMPARISON_ROWS.map((row, idx) => (
                       <div
                         key={row.before}
-                        className="grid grid-cols-1 gap-1 px-4 py-4 sm:grid-cols-2 sm:items-center sm:gap-6 sm:px-7 sm:py-6"
+                        className="grid grid-cols-1 gap-1 px-4 py-3.5 sm:grid-cols-2 sm:items-center sm:gap-6 sm:px-6 sm:py-4"
                       >
                         <p className="text-sm text-[#111315]/55 line-through decoration-[#111315]/30 sm:text-base">
                           {row.before}
                         </p>
-                        <p className="font-bricolage text-lg font-bold leading-snug text-[#D94E1F] sm:text-2xl">
+                        <p className="font-bricolage text-lg font-bold leading-snug text-[#D94E1F] sm:text-[21px]">
                           <span className="relative inline-block">
                             <span>{row.after}</span>
                             <span
@@ -271,7 +271,7 @@ export function AboutLabSection() {
                     ))}
                   </div>
                 </div>
-                <p className="mt-3 text-center font-mono text-[11px] uppercase tracking-wider text-[#111315]/55 motion-reduce:hidden">
+                <p className="mt-2.5 text-center font-mono text-[11px] uppercase tracking-wider text-[#111315]/55 motion-reduce:hidden">
                   Desliza para ver el sistema ↓
                 </p>
               </div>
@@ -282,47 +282,47 @@ export function AboutLabSection() {
                 aria-hidden={activePhase === 0}
                 data-nosotros-stage="2"
                 style={{ opacity: 0, transform: "translate3d(0, 26px, 0)", pointerEvents: "none" }}
-                className="col-start-1 row-start-1 space-y-2 will-change-[opacity,transform] sm:space-y-4 motion-reduce:!opacity-100 motion-reduce:!transform-none motion-reduce:!pointer-events-auto"
+                className="col-start-1 row-start-1 space-y-2 will-change-[opacity,transform] sm:space-y-3 motion-reduce:!opacity-100 motion-reduce:!transform-none motion-reduce:!pointer-events-auto"
               >
-                <div className="grid gap-1.5 md:grid-cols-3 md:gap-4">
-                  <div className="border border-[#CFC9BC] bg-[#F4F2ED] p-2.5 sm:p-5">
+                <div className="grid gap-1.5 md:grid-cols-3 md:gap-3">
+                  <div className="border border-[#CFC9BC] bg-[#F4F2ED] p-2.5 sm:p-4">
                     <div className="flex items-baseline justify-between gap-2 md:block">
                       <p className="font-mono text-[10px] uppercase tracking-wider text-[#D94E1F] sm:text-[11px]">
                         {LAB_IDENTITY.duality.zen.label}
                       </p>
-                      <h3 className="font-bricolage text-base font-bold leading-tight sm:mt-1 sm:text-2xl">
+                      <h3 className="font-bricolage text-base font-bold leading-tight sm:mt-0.5 sm:text-xl">
                         {LAB_IDENTITY.duality.zen.title}
                       </h3>
                     </div>
-                    <p className="mt-0.5 text-xs leading-snug text-[#111315]/75 sm:mt-1.5 sm:text-sm sm:leading-relaxed">
+                    <p className="mt-0.5 text-xs leading-snug text-[#111315]/75 sm:mt-1 sm:text-sm">
                       {LAB_IDENTITY.duality.zen.summary}
                     </p>
                   </div>
 
-                  <div className="border border-[#111315] bg-[#111315] p-2.5 text-[#F4F2ED] sm:p-5">
+                  <div className="border border-[#111315] bg-[#111315] p-2.5 text-[#F4F2ED] sm:p-4">
                     <div className="flex items-baseline justify-between gap-2 md:block">
                       <p className="font-mono text-[10px] uppercase tracking-wider text-[#F6B094] sm:text-[11px]">
                         {LAB_IDENTITY.duality.central.label}
                       </p>
-                      <h3 className="font-bricolage text-base font-bold leading-tight sm:mt-1 sm:text-2xl">
+                      <h3 className="font-bricolage text-base font-bold leading-tight sm:mt-0.5 sm:text-xl">
                         {LAB_IDENTITY.duality.central.title}
                       </h3>
                     </div>
-                    <p className="mt-0.5 text-xs leading-snug text-white/80 sm:mt-1.5 sm:text-sm sm:leading-relaxed">
+                    <p className="mt-0.5 text-xs leading-snug text-white/80 sm:mt-1 sm:text-sm">
                       {LAB_IDENTITY.duality.central.summary}
                     </p>
                   </div>
 
-                  <div className="border border-[#D94E1F] bg-[#FAF9F6] p-2.5 sm:p-5">
+                  <div className="border border-[#D94E1F] bg-[#FAF9F6] p-2.5 sm:p-4">
                     <div className="flex items-baseline justify-between gap-2 md:block">
                       <p className="font-mono text-[10px] uppercase tracking-wider text-[#D94E1F] sm:text-[11px]">
                         {LAB_IDENTITY.duality.lab.label}
                       </p>
-                      <h3 className="font-bricolage text-base font-bold leading-tight sm:mt-1 sm:text-2xl">
+                      <h3 className="font-bricolage text-base font-bold leading-tight sm:mt-0.5 sm:text-xl">
                         {LAB_IDENTITY.duality.lab.title}
                       </h3>
                     </div>
-                    <p className="mt-0.5 text-xs leading-snug text-[#111315]/75 sm:mt-1.5 sm:text-sm sm:leading-relaxed">
+                    <p className="mt-0.5 text-xs leading-snug text-[#111315]/75 sm:mt-1 sm:text-sm">
                       {LAB_IDENTITY.duality.lab.summary}
                     </p>
                   </div>
@@ -344,14 +344,14 @@ export function AboutLabSection() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setActiveNodeId(node.id)}
-                          className={`flex min-h-[44px] flex-col items-start justify-center border-b border-r border-white/10 px-3 py-1.5 text-left transition-colors last:border-r-0 sm:min-h-[52px] sm:border-b-0 sm:px-4 sm:py-2.5 ${
+                          className={`flex min-h-[44px] flex-col items-start justify-center border-b border-r border-white/10 px-3 py-1.5 text-left transition-colors last:border-r-0 sm:min-h-[46px] sm:border-b-0 sm:px-4 sm:py-2 ${
                             active
                               ? "bg-[#D94E1F] text-white"
                               : "bg-[#111315] text-white/75 hover:bg-white/5 hover:text-white"
                           }`}
                         >
                           <span className="font-mono text-[10px] opacity-75">{node.code}</span>
-                          <span className="font-bricolage text-base font-bold sm:text-lg">
+                          <span className="font-bricolage text-base font-bold sm:text-base">
                             {node.label}
                           </span>
                         </button>
@@ -362,28 +362,28 @@ export function AboutLabSection() {
                   <div
                     key={activeNode.id}
                     role="tabpanel"
-                    className="step-transition grid gap-2 p-3 sm:gap-5 sm:p-6 md:grid-cols-12 md:items-center"
+                    className="step-transition grid gap-2 p-3 sm:gap-4 sm:p-4 lg:p-5 md:grid-cols-12 md:items-center"
                   >
                     <div className="hidden md:col-span-3 md:block">
-                      <h3 className="font-bricolage text-3xl font-bold leading-tight">
+                      <h3 className="font-bricolage text-2xl font-bold leading-tight lg:text-3xl">
                         {activeNode.label}
                       </h3>
                     </div>
 
-                    <div className="grid gap-2 sm:grid-cols-2 sm:gap-4 md:col-span-9">
-                      <div className="border border-white/15 bg-white/5 p-2.5 sm:p-4">
+                    <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 md:col-span-9">
+                      <div className="border border-white/15 bg-white/5 p-2.5 sm:p-3.5">
                         <p className="font-mono text-[10px] uppercase tracking-wider text-white/55">
                           Zen
                         </p>
-                        <p className="mt-0.5 font-bricolage text-sm font-medium leading-snug text-white sm:mt-1 sm:text-lg">
+                        <p className="mt-0.5 font-bricolage text-sm font-medium leading-snug text-white sm:mt-1 sm:text-base">
                           {activeNode.zenBenefit}
                         </p>
                       </div>
-                      <div className="border border-[#D94E1F]/55 bg-[#D94E1F]/10 p-2.5 sm:p-4">
+                      <div className="border border-[#D94E1F]/55 bg-[#D94E1F]/10 p-2.5 sm:p-3.5">
                         <p className="font-mono text-[10px] uppercase tracking-wider text-[#F6B094]">
                           Central
                         </p>
-                        <p className="mt-0.5 font-bricolage text-sm font-medium leading-snug text-white sm:mt-1 sm:text-lg">
+                        <p className="mt-0.5 font-bricolage text-sm font-medium leading-snug text-white sm:mt-1 sm:text-base">
                           {activeNode.centralOutcome}
                         </p>
                       </div>
