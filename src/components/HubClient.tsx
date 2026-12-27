@@ -95,53 +95,55 @@ export function HubClient() {
         <section
           id="reel"
           aria-label="Reel Zentrelab"
-          className="scroll-mt-20 border-b border-[#DCD8CE] bg-[#F4F2ED] py-8 sm:py-14"
+          className="scroll-mt-[68px] border-b border-[#DCD8CE] bg-[#F4F2ED] py-5 sm:py-3 lg:flex lg:min-h-[calc(100svh-73px)] lg:flex-col lg:justify-center"
         >
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                  En movimiento
-                </span>
-                <h2 className="mt-1 font-bricolage text-2xl font-bold tracking-tight sm:text-3xl">
-                  Así corre un sistema Zentrelab.
-                </h2>
-                <p className="mt-1.5 max-w-2xl text-sm text-[#111315]/70 sm:text-base">
-                  Una sola central conecta las 4 piezas de tu negocio sin que nada se trabe.
-                </p>
-              </div>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/55">
-                Consola + 4 nodos
-              </span>
-            </div>
-
-            <ScrollUnfold className="mt-4 sm:mt-6">
-              <MediaSlot
-                id="about-lab-dynamic"
-                preferSoundOn
-                className="border-[#111315]"
-              />
-            </ScrollUnfold>
-
-            <div className="mt-3 grid grid-cols-2 divide-y divide-white/10 border border-[#111315] bg-[#111315] text-[#F4F2ED] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-              {[
-                { code: "01", title: "Visitas", hint: "Abren rápido" },
-                { code: "02", title: "Pagos", hint: "Cobro directo" },
-                { code: "03", title: "Avisos", hint: "Al instante" },
-                { code: "04", title: "Control", hint: "Tus números" },
-              ].map((step) => (
-                <div key={step.code} className="flex items-center gap-2.5 px-3.5 py-2.5 sm:px-4">
-                  <span className="font-mono text-xs font-semibold text-[#D94E1F]">
-                    {step.code}
+          <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+            <div className="mx-auto w-full lg:max-w-[min(100%,calc((100svh-275px)*16/9))]">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+                    En movimiento
                   </span>
-                  <div className="min-w-0">
-                    <p className="font-bricolage text-sm font-bold leading-tight text-white">
-                      {step.title}
-                    </p>
-                    <p className="font-mono text-[10px] text-white/60">{step.hint}</p>
-                  </div>
+                  <h2 className="mt-0.5 font-bricolage text-xl font-bold leading-tight tracking-tight sm:text-2xl lg:text-[26px]">
+                    Así corre un sistema Zentrelab.
+                  </h2>
+                  <p className="mt-1 max-w-2xl text-xs text-[#111315]/70 sm:text-sm">
+                    Una sola central conecta las 4 piezas de tu negocio sin que nada se trabe.
+                  </p>
                 </div>
-              ))}
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#111315]/55 sm:text-[11px]">
+                  Consola + 4 nodos
+                </span>
+              </div>
+
+              <ScrollUnfold className="mt-2.5 sm:mt-3">
+                <MediaSlot
+                  id="about-lab-dynamic"
+                  preferSoundOn
+                  className="border-[#111315]"
+                />
+              </ScrollUnfold>
+
+              <div className="mt-2 grid grid-cols-2 divide-y divide-white/10 border border-[#111315] bg-[#111315] text-[#F4F2ED] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                {[
+                  { code: "01", title: "Visitas", hint: "Abren rápido" },
+                  { code: "02", title: "Pagos", hint: "Cobro directo" },
+                  { code: "03", title: "Avisos", hint: "Al instante" },
+                  { code: "04", title: "Control", hint: "Tus números" },
+                ].map((step) => (
+                  <div key={step.code} className="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2">
+                    <span className="font-mono text-xs font-semibold text-[#D94E1F]">
+                      {step.code}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-bricolage text-xs font-bold leading-tight text-white sm:text-sm">
+                        {step.title}
+                      </p>
+                      <p className="font-mono text-[10px] text-white/60">{step.hint}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -150,32 +152,35 @@ export function HubClient() {
         <AboutLabSection />
 
         {/* Planes */}
-        <section id="planes" className="scroll-mt-20 border-b border-[#DCD8CE] py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <section
+          id="planes"
+          className="scroll-mt-[68px] border-b border-[#DCD8CE] py-10 sm:py-3 lg:flex lg:min-h-[calc(100svh-73px)] lg:flex-col lg:justify-center"
+        >
+          <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
             <RevealOnScroll>
-              <div className="flex flex-col gap-3 border-b border-[#111315] pb-6 md:flex-row md:items-end md:justify-between">
+              <div className="flex flex-col gap-1.5 border-b border-[#111315] pb-2 md:flex-row md:items-end md:justify-between">
                 <div>
-                  <span className="font-mono text-base uppercase tracking-wider text-[#D94E1F]">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
                     02 / Planes
                   </span>
-                  <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-6xl">
+                  <h2 className="mt-0.5 font-bricolage text-2xl font-bold leading-none tracking-tight sm:text-3xl lg:text-[32px]">
                     Tres planes. Precios claros.
                   </h2>
                 </div>
-                <p className="font-mono text-base text-[#111315]/70">
+                <p className="font-mono text-xs text-[#111315]/70 sm:text-sm">
                   Valores netos · Reserva 50% en Base y Pro
                 </p>
               </div>
             </RevealOnScroll>
 
-            <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            <div className="mt-3 grid gap-3 lg:mt-3.5 lg:grid-cols-3 lg:gap-4">
               {PLANS.map((plan, idx) => {
                 const isAnchor = Boolean(plan.anchorRole);
                 const isFeatured = Boolean(plan.featured);
                 return (
                   <RevealOnScroll key={plan.id} delayMs={idx * 80} className="flex">
                     <article
-                      className={`flex w-full flex-col border p-6 transition-transform duration-300 ease-editorial hover:-translate-y-1 sm:p-7 ${
+                      className={`flex w-full flex-col border p-4 transition-transform duration-300 ease-editorial hover:-translate-y-1 lg:p-4 ${
                         isAnchor
                           ? "border-[#111315] bg-[#111315] text-[#F4F2ED]"
                           : isFeatured
@@ -183,13 +188,13 @@ export function HubClient() {
                           : "border-[#CFC9BC] bg-[#F4F2ED] text-[#111315]"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 font-mono text-sm uppercase tracking-wider">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider">
                         <span className={isAnchor ? "text-white/65" : "text-[#111315]/60"}>
                           {plan.deliveryEstimate}
                         </span>
                         {plan.badge ? (
                           <span
-                            className={`shrink-0 whitespace-nowrap px-2.5 py-1 text-xs font-semibold ${
+                            className={`shrink-0 whitespace-nowrap px-2 py-0.5 text-[10px] font-semibold ${
                               isAnchor ? "bg-white/15 text-[#F4F2ED]" : "bg-[#D94E1F] text-white"
                             }`}
                           >
@@ -198,11 +203,11 @@ export function HubClient() {
                         ) : null}
                       </div>
 
-                      <h3 className="mt-4 font-bricolage text-[34px] font-bold leading-tight sm:text-[38px]">
+                      <h3 className="mt-1.5 font-bricolage text-xl font-bold leading-tight lg:text-[23px]">
                         {plan.name}
                       </h3>
                       <p
-                        className={`mt-2 text-justify text-base leading-relaxed sm:text-[17px] ${
+                        className={`mt-0.5 text-justify text-[12.5px] leading-tight lg:text-[13px] ${
                           isAnchor ? "text-white/80" : "text-[#111315]/75"
                         }`}
                       >
@@ -210,22 +215,22 @@ export function HubClient() {
                       </p>
 
                       <div
-                        className={`mt-6 border-y py-5 ${
+                        className={`mt-2 border-y py-2 ${
                           isAnchor ? "border-white/15" : "border-[#DCD8CE]"
                         }`}
                       >
                         <p
-                          className={`font-mono text-base line-through ${
+                          className={`font-mono text-[11px] line-through ${
                             isAnchor ? "text-white/50" : "text-[#111315]/50"
                           }`}
                         >
                           {formatClp(plan.listPriceClp, plan.listPlus)}
                         </p>
-                        <p className="mt-1 font-mono text-[38px] font-bold leading-none tracking-tight sm:text-[42px]">
+                        <p className="mt-0.5 font-mono text-[24px] font-bold leading-none tracking-tight sm:text-[26px] lg:text-[27px]">
                           {formatClp(plan.founderPriceClp)}
                         </p>
                         <p
-                          className={`mt-2 font-mono text-base ${
+                          className={`mt-0.5 font-mono text-[11px] ${
                             isAnchor ? "text-[#F6B094]" : "text-[#B43B14]"
                           }`}
                         >
@@ -233,9 +238,9 @@ export function HubClient() {
                         </p>
                       </div>
 
-                      <ul className="mt-6 flex-1 space-y-3.5 text-justify text-base leading-relaxed sm:text-[17px]">
+                      <ul className="mt-2 flex-1 space-y-1 text-justify text-[12px] leading-snug lg:text-[12.5px]">
                         {plan.features.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2.5">
+                          <li key={feat} className="flex items-start gap-2">
                             <span
                               aria-hidden="true"
                               className="shrink-0 font-mono text-[#D94E1F]"
@@ -252,7 +257,7 @@ export function HubClient() {
                       <button
                         type="button"
                         onClick={() => openPlan(plan.id)}
-                        className={`mt-8 inline-flex min-h-[50px] w-full items-center justify-center px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wider transition-colors ${
+                        className={`mt-3 inline-flex min-h-[44px] w-full items-center justify-center px-4 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors lg:min-h-[40px] ${
                           isAnchor
                             ? "bg-[#F4F2ED] text-[#111315] hover:bg-[#D94E1F] hover:text-white"
                             : isFeatured
@@ -268,7 +273,7 @@ export function HubClient() {
               })}
             </div>
 
-            <p className="mt-8 text-justify font-mono text-base leading-relaxed text-[#111315]/70">
+            <p className="mt-2.5 text-justify font-mono text-[11px] leading-snug text-[#111315]/70">
               Mantención opcional:{" "}
               <strong className="text-[#111315]">
                 {formatClp(SITE_CONFIG.maintenanceMonthlyClp)} / mes
