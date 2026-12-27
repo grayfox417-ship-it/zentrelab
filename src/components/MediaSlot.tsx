@@ -673,41 +673,41 @@ function DualVideoReel({
             style={{ opacity: 0, zIndex: 0, willChange: "opacity" }}
           />
         ) : null}
+      </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-2 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-2.5 sm:gap-3 sm:p-4 md:p-5">
+      <div className="relative z-10 flex items-center justify-between gap-2 border-t border-white/15 bg-[#111315] px-3 py-2.5 sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 sm:border-0 sm:bg-transparent sm:bg-gradient-to-t sm:from-black/75 sm:via-black/25 sm:to-transparent sm:p-4 md:p-5">
+        <button
+          type="button"
+          onClick={handleSwitchScene}
+          disabled={!src1}
+          aria-label="Cambiar plano del video"
+          className="pointer-events-auto inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] disabled:opacity-70 sm:min-h-[40px] sm:gap-2 sm:px-3.5 sm:text-[11px]"
+        >
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 rounded-full ${activeIdx === 0 ? "bg-[#D94E1F]" : "bg-[#F6B094]"}`}
+          />
+          <span className="whitespace-nowrap">{reel[activeIdx]?.label}</span>
+        </button>
+
+        {slot.allowAudio ? (
           <button
+            ref={audioBtnRef}
             type="button"
-            onClick={handleSwitchScene}
-            disabled={!src1}
-            aria-label="Cambiar plano del video"
-            className="pointer-events-auto inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] disabled:opacity-70 sm:gap-2 sm:px-3.5 sm:text-[11px]"
+            onClick={handleToggleAudio}
+            aria-pressed={!isMuted}
+            aria-label={isMuted ? "Activar sonido del video" : "Apagar sonido del video"}
+            className="pointer-events-auto inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] sm:min-h-[40px] sm:gap-2 sm:px-3.5 sm:text-[11px]"
           >
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-1.5 rounded-full ${activeIdx === 0 ? "bg-[#D94E1F]" : "bg-[#F6B094]"}`}
-            />
-            <span className="whitespace-nowrap">{reel[activeIdx]?.label}</span>
+            <AudioIcon muted={isMuted} />
+            <span className="whitespace-nowrap">
+              {isMuted ? "Activar sonido" : "Apagar sonido"}
+            </span>
+            {!isMuted ? (
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
+            ) : null}
           </button>
-
-          {slot.allowAudio ? (
-            <button
-              ref={audioBtnRef}
-              type="button"
-              onClick={handleToggleAudio}
-              aria-pressed={!isMuted}
-              aria-label={isMuted ? "Activar sonido del video" : "Apagar sonido del video"}
-              className="pointer-events-auto inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] sm:gap-2 sm:px-3.5 sm:text-[11px]"
-            >
-              <AudioIcon muted={isMuted} />
-              <span className="whitespace-nowrap">
-                {isMuted ? "Activar sonido" : "Apagar sonido"}
-              </span>
-              {!isMuted ? (
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
-              ) : null}
-            </button>
-          ) : null}
-        </div>
+        ) : null}
       </div>
     </div>
   );

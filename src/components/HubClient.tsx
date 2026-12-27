@@ -96,77 +96,75 @@ export function HubClient() {
         <section
           id="reel"
           aria-label="Reel Zentrelab"
-          className="scroll-mt-[68px] border-b border-[#DCD8CE] bg-[#F4F2ED] py-6 sm:py-5 lg:flex lg:min-h-[calc(100svh-73px)] lg:flex-col lg:justify-center"
+          className="scroll-mt-[73px] border-b border-[#DCD8CE] bg-[#F4F2ED] py-6 sm:py-5 lg:flex lg:min-h-[calc(100svh-73px)] lg:flex-col lg:justify-center lg:py-2.5"
         >
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-            <div className="mx-auto w-full lg:max-w-[min(100%,calc((100svh-270px)*16/9),960px)]">
-              <div className="flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-                    En movimiento
-                  </span>
-                  <h2 className="mt-0.5 font-bricolage text-xl font-bold leading-tight tracking-tight sm:text-2xl lg:text-[26px]">
-                    Así corre un sistema Zentrelab.
-                  </h2>
-                  <p className="mt-1 max-w-2xl text-xs text-[#111315]/70 sm:text-sm">
-                    Una sola central conecta las 4 piezas de tu negocio sin que nada se trabe.
-                  </p>
-                </div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#111315]/55 sm:text-[11px]">
-                  Consola • 4 nodos
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+                  En movimiento
                 </span>
+                <h2 className="mt-0.5 font-bricolage text-xl font-bold leading-tight tracking-tight sm:text-2xl lg:text-[26px]">
+                  Así corre un sistema Zentrelab.
+                </h2>
+                <p className="mt-1 max-w-2xl text-xs text-[#111315]/70 sm:text-sm lg:mt-0.5">
+                  Una sola central conecta las 4 piezas de tu negocio sin que nada se trabe.
+                </p>
               </div>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#111315]/55 sm:text-[11px]">
+                Consola • 4 nodos
+              </span>
+            </div>
 
-              <ScrollUnfold className="mt-2.5 sm:mt-3">
-                <MediaSlot
-                  id="about-lab-dynamic"
-                  preferSoundOn
-                  onReelStepChange={setActiveReelStep}
-                  className="border-[#111315]"
-                />
-              </ScrollUnfold>
+            <ScrollUnfold className="mt-2.5 sm:mt-3 lg:mt-2">
+              <MediaSlot
+                id="about-lab-dynamic"
+                preferSoundOn
+                onReelStepChange={setActiveReelStep}
+                className="border-[#111315]"
+              />
+            </ScrollUnfold>
 
-              <div className="mt-2.5 grid grid-cols-2 divide-y divide-white/10 border border-[#111315] bg-[#111315] text-[#F4F2ED] md:grid-cols-4 md:divide-x md:divide-y-0">
-                {[
-                  { code: "01", title: "Visitas", hint: "Abren rápido" },
-                  { code: "02", title: "Pagos", hint: "Cobro directo" },
-                  { code: "03", title: "Avisos", hint: "Al instante" },
-                  { code: "04", title: "Control", hint: "Tus números" },
-                ].map((step, idx) => {
-                  const isActive = idx === activeReelStep;
-                  return (
-                    <div
-                      key={step.code}
-                      aria-current={isActive ? "step" : undefined}
-                      className={`flex items-start gap-2.5 border-t-2 px-4 py-3.5 transition-colors md:px-5 md:py-4 ${
-                        isActive
-                          ? "border-t-[#D94E1F] bg-[#D94E1F]/15"
-                          : "border-t-transparent bg-transparent"
+            <div className="mt-2.5 grid grid-cols-2 divide-y divide-white/10 border border-[#111315] bg-[#111315] text-[#F4F2ED] md:grid-cols-4 md:divide-x md:divide-y-0 lg:mt-2">
+              {[
+                { code: "01", title: "Visitas", hint: "Abren rápido" },
+                { code: "02", title: "Pagos", hint: "Cobro directo" },
+                { code: "03", title: "Avisos", hint: "Al instante" },
+                { code: "04", title: "Control", hint: "Tus números" },
+              ].map((step, idx) => {
+                const isActive = idx === activeReelStep;
+                return (
+                  <div
+                    key={step.code}
+                    aria-current={isActive ? "step" : undefined}
+                    className={`flex items-start gap-2.5 border-t-2 px-4 py-3 transition-colors md:px-5 md:py-3.5 lg:py-2.5 ${
+                      isActive
+                        ? "border-t-[#D94E1F] bg-[#D94E1F]/15"
+                        : "border-t-transparent bg-transparent"
+                    }`}
+                  >
+                    <span
+                      className={`shrink-0 font-mono text-xs font-semibold leading-5 ${
+                        isActive ? "text-[#FF8A5C]" : "text-[#D94E1F]"
                       }`}
                     >
-                      <span
-                        className={`shrink-0 font-mono text-xs font-semibold leading-5 ${
-                          isActive ? "text-[#FF8A5C]" : "text-[#D94E1F]"
+                      {step.code}
+                    </span>
+                    <div className="min-w-0 leading-snug">
+                      <p className="font-bricolage text-sm font-bold leading-tight text-white">
+                        {step.title}
+                      </p>
+                      <p
+                        className={`mt-0.5 font-mono text-[11px] leading-tight ${
+                          isActive ? "text-white/90" : "text-white/60"
                         }`}
                       >
-                        {step.code}
-                      </span>
-                      <div className="min-w-0 leading-snug">
-                        <p className="font-bricolage text-sm font-bold leading-tight text-white">
-                          {step.title}
-                        </p>
-                        <p
-                          className={`mt-0.5 font-mono text-[11px] leading-tight ${
-                            isActive ? "text-white/90" : "text-white/60"
-                          }`}
-                        >
-                          {step.hint}
-                        </p>
-                      </div>
+                        {step.hint}
+                      </p>
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>

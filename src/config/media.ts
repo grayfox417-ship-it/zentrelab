@@ -95,7 +95,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     crossfadeSec: 1.1,
     switchAtSec: 8.65,
     poster: "/media/about-lab-reel-poster.webp",
-    aspectClass: "aspect-video",
+    aspectClass: "aspect-video lg:aspect-[2/1]",
     sizes: "(min-width: 1280px) 1088px, (min-width: 640px) 92vw, 100vw",
     priority: false,
     allowAudio: true,
@@ -103,7 +103,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     alt: "Reel dual Zentrelab: consola Zen activando cuatro nodos y recorrido macro iluminado en bucle continuo",
     label: "REEL · ZENTRELAB",
     spec: {
-      desktopSize: "1088×612 px (aspect-video 16:9)",
+      desktopSize: "1088×544 px (aspect-[2/1])",
       mobileSize: "335×188 px (aspect-video 16:9)",
       exportRec: "2× 1280×720 px (16:9, H.264 + AAC, cross-fade equal-power ~17.3 s)",
       maxWeight: "Clip 1 ~1.86 MB + Clip 2 ~2.81 MB lossless faststart | Poster 22.4 KB",
