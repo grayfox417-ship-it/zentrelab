@@ -133,6 +133,19 @@ export interface LabComparisonRow {
   after: string;
 }
 
+export type LabPillarId =
+  | "eficiencia"
+  | "velocidad"
+  | "automatizacion"
+  | "autonomia";
+
+export interface LabPillar {
+  id: LabPillarId;
+  code: string;
+  title: string;
+  description: string;
+}
+
 /**
  * Configuración interna de stock (NO exponer stockCap en rutas públicas; solo en /admin).
  */
@@ -193,6 +206,32 @@ export const LAB_IDENTITY = {
   },
   manifesto:
     "Zentrelab crea páginas web claras y rápidas para emprendedores y empresas que quieren vender más sin enredos técnicos ni pagos mensuales inflados. Desde sitios directos para pocos productos hasta tiendas amplias con respuestas automáticas, todo queda ordenado para que cada visita pueda convertirse en un cliente real.",
+  pillars: [
+    {
+      id: "eficiencia",
+      code: "01",
+      title: "Eficiencia económica",
+      description: "Menos costos recurrentes y una inversión inicial definida.",
+    },
+    {
+      id: "velocidad",
+      code: "02",
+      title: "Velocidad",
+      description: "Desarrollo ágil y experiencia optimizada para dispositivos móviles.",
+    },
+    {
+      id: "automatizacion",
+      code: "03",
+      title: "Automatización",
+      description: "Pagos, filtros, notificaciones y procesos comerciales conectados.",
+    },
+    {
+      id: "autonomia",
+      code: "04",
+      title: "Autonomía",
+      description: "El cliente conserva la titularidad y administración de sus activos digitales.",
+    },
+  ] as readonly LabPillar[],
   nodes: [
     {
       id: "trafico",

@@ -7,6 +7,7 @@ import {
   LAB_IDENTITY,
   SITE_CONFIG,
   type LabNode,
+  type LabPillarId,
 } from "@/config/oferta";
 import { MediaSlot } from "@/components/MediaSlot";
 import { RevealOnScroll } from "@/components/transitions/RevealOnScroll";
@@ -22,6 +23,85 @@ function clamp(value: number, min: number, max: number): number {
 function smoothstep(t: number): number {
   const c = clamp(t, 0, 1);
   return c * c * (3 - 2 * c);
+}
+
+function PillarIcon({ id }: { id: LabPillarId }) {
+  return (
+    <span
+      className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#111315] bg-[#111315]"
+      aria-hidden="true"
+    >
+      {id === "eficiencia" && (
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          strokeWidth="1.75"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
+          aria-hidden="true"
+        >
+          <path d="M4 5v14h16" stroke="#F4F2ED" />
+          <path d="M7 9l4 4 3-2 4 3" stroke="#D94E1F" />
+          <path d="M18 14h2v2" stroke="#D94E1F" />
+          <rect x="6" y="15" width="2.5" height="2.5" fill="#F4F2ED" stroke="none" />
+          <rect x="11" y="16" width="8" height="1.5" fill="#D94E1F" stroke="none" />
+        </svg>
+      )}
+      {id === "velocidad" && (
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          strokeWidth="1.75"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
+          aria-hidden="true"
+        >
+          <rect x="5" y="3" width="14" height="18" stroke="#F4F2ED" />
+          <path d="M10 18h4" stroke="#F4F2ED" />
+          <path d="M13 6l-4 6h3.5L11 16l4-6h-3.5L13 6z" fill="#D94E1F" stroke="#D94E1F" strokeWidth="0.75" />
+        </svg>
+      )}
+      {id === "automatizacion" && (
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          strokeWidth="1.75"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
+          aria-hidden="true"
+        >
+          <path d="M6 12h4M14 12h4M12 6v4M12 14v4" stroke="#F4F2ED" />
+          <rect x="3" y="10" width="4" height="4" stroke="#F4F2ED" />
+          <rect x="17" y="10" width="4" height="4" stroke="#F4F2ED" />
+          <rect x="10" y="3" width="4" height="4" stroke="#F4F2ED" />
+          <rect x="10" y="17" width="4" height="4" stroke="#F4F2ED" />
+          <rect x="9.5" y="9.5" width="5" height="5" fill="#D94E1F" stroke="#D94E1F" strokeWidth="0.5" />
+        </svg>
+      )}
+      {id === "autonomia" && (
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          strokeWidth="1.75"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
+          aria-hidden="true"
+        >
+          <path d="M12 3L5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z" stroke="#F4F2ED" />
+          <circle cx="12" cy="10.5" r="2" stroke="#D94E1F" />
+          <path d="M12 12.5V16M12 14.5h2" stroke="#D94E1F" />
+        </svg>
+      )}
+    </span>
+  );
 }
 
 export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: string }) {
@@ -459,7 +539,44 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
             “{LAB_IDENTITY.manifesto}”
           </p>
 
+          <div className="space-y-3" data-manifesto-pillars="true">
+            <div>
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D94E1F]">
+                01 · Fundamentos
+              </p>
+              <h3 className="mt-1 font-bricolage text-xl font-bold tracking-tight text-[#111315]">
+                Los cuatro pilares de Zentrelab
+              </h3>
+            </div>
+            <div className="space-y-2.5">
+              {LAB_IDENTITY.pillars.map((pillar) => (
+                <div
+                  key={pillar.id}
+                  className="flex items-start gap-3.5 border border-[#CFC9BC] bg-white p-3.5 transition-colors hover:border-[#111315]"
+                >
+                  <PillarIcon id={pillar.id} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-mono text-[10px] font-semibold text-[#D94E1F]">
+                        {pillar.code}
+                      </span>
+                      <h4 className="font-bricolage text-base font-bold text-[#111315]">
+                        {pillar.title}
+                      </h4>
+                    </div>
+                    <p className="mt-1 text-sm leading-relaxed text-[#111315]/75">
+                      {pillar.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="space-y-3">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111315]/55">
+              02 · Compromiso de entrega
+            </p>
             {LAB_IDENTITY.engineeringPrinciples.map((principle) => (
               <div key={principle.code} className="border border-[#CFC9BC] bg-white/80 p-4">
                 <p className="font-mono text-[11px] text-[#D94E1F]">{principle.code}</p>
