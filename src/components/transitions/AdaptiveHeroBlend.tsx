@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-type HeroMode = "p1" | "difference";
-
 interface AdaptiveHeroBlendProps {
   videoMp4: string;
   secondaryVideoMp4?: string;
@@ -48,13 +46,11 @@ export function AdaptiveHeroBlend({
   const pastHeroRef = useRef(false);
   const reducedMotionRef = useRef(false);
 
-  const [mode, setMode] = useState<HeroMode>("p1");
   const [pastHero, setPastHero] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [secondaryFailed, setSecondaryFailed] = useState(false);
   const [heroFg, setHeroFg] = useState<"#F4F2ED" | "#111315">("#F4F2ED");
   const [scrimOpacity, setScrimOpacity] = useState(0.48);
-  const [lumaPct, setLumaPct] = useState<number | null>(null);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -244,7 +240,6 @@ export function AdaptiveHeroBlend({
     if (!ctx) return;
 
     let smooth = 0.25;
-    let lastPct = -1;
     let lastFg: "#F4F2ED" | "#111315" = "#F4F2ED";
     let lastScrim = 0.48;
 
@@ -261,11 +256,6 @@ export function AdaptiveHeroBlend({
           sum += (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
         }
         smooth = smooth * 0.65 + (sum / (data.length / 4)) * 0.35;
-        const pct = Math.round(smooth * 100);
-        if (pct !== lastPct) {
-          lastPct = pct;
-          setLumaPct(pct);
-        }
         const isLight = smooth > 0.62;
         const nextFg: "#F4F2ED" | "#111315" = isLight ? "#111315" : "#F4F2ED";
         const nextScrim = isLight ? 0.06 : smooth > 0.32 ? 0.72 : 0.42;
@@ -283,23 +273,13 @@ export function AdaptiveHeroBlend({
     return () => window.clearInterval(id);
   }, [videoFailed]);
 
-  const isDiff = mode === "difference";
-  const headerDiff = isDiff && !pastHero;
-  const videoFilter = isDiff ? "contrast-[1.22] saturate-[1.18]" : "contrast-[1.06] saturate-[0.95]";
-
   return (
     <>
       <header
         data-adaptive-header
         data-past-hero={pastHero ? "true" : "false"}
-        data-hero-mode={mode}
-        style={
-          pastHero
-            ? undefined
-            : headerDiff
-            ? { mixBlendMode: "difference", color: "#FFFFFF" }
-            : { color: heroFg }
-        }
+        data-hero-mode="p1"
+        style={pastHero ? undefined : { color: heroFg }}
         className={`fixed inset-x-0 top-0 z-[60] flex h-[72px] items-center justify-between gap-5 px-[clamp(20px,3.5vw,56px)] transition-[color,background-color,border-color] duration-200 ${
           pastHero
             ? "border-b border-[#DCD8CE] bg-[#F4F2ED]/[0.92] text-[#111315] backdrop-blur-[10px]"
@@ -311,12 +291,7 @@ export function AdaptiveHeroBlend({
             href="#top"
             className="inline-flex items-center gap-2 font-bricolage text-[20px] font-bold tracking-[-0.03em] text-inherit"
           >
-            <span
-              aria-hidden="true"
-              className={`h-[9px] w-[9px] shrink-0 rounded-full ${
-                headerDiff ? "bg-white" : "bg-[#D94E1F]"
-              }`}
-            />
+            <span aria-hidden="true" className="h-[9px] w-[9px] shrink-0 rounded-full bg-[#D94E1F]" />
             <span>Zentrelab</span>
           </a>
           <span className="hidden whitespace-nowrap border-l border-current/25 pl-3 font-mono text-[11px] uppercase tracking-wider opacity-70 sm:inline">
@@ -345,11 +320,7 @@ export function AdaptiveHeroBlend({
           </Link>
           <a
             href="#planes"
-            className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-4 text-[13px] font-semibold transition-opacity hover:opacity-90 ${
-              headerDiff
-                ? "border-[1.5px] border-white bg-transparent text-white"
-                : "bg-[#D94E1F] text-[#F4F2ED]"
-            }`}
+            className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full bg-[#D94E1F] px-4 text-[13px] font-semibold text-[#F4F2ED] transition-opacity hover:opacity-90"
           >
             Reservar cupo
           </a>
@@ -384,7 +355,7 @@ export function AdaptiveHeroBlend({
                 preload="auto"
                 poster={poster}
                 style={{ opacity: 1, zIndex: 1 }}
-                className={`absolute inset-0 block h-full w-full object-cover will-change-[opacity] ${videoFilter}`}
+                className="absolute inset-0 block h-full w-full object-cover contrast-[1.06] saturate-[0.95] will-change-[opacity]"
               >
                 <source src={videoMp4} type="video/mp4" onError={() => setVideoFailed(true)} />
               </video>
@@ -397,7 +368,7 @@ export function AdaptiveHeroBlend({
                   disablePictureInPicture
                   preload="auto"
                   style={{ opacity: 0, zIndex: 0 }}
-                  className={`absolute inset-0 block h-full w-full object-cover will-change-[opacity] ${videoFilter}`}
+                  className="absolute inset-0 block h-full w-full object-cover contrast-[1.06] saturate-[0.95] will-change-[opacity]"
                 >
                   <source
                     src={secondaryVideoMp4}
@@ -414,7 +385,7 @@ export function AdaptiveHeroBlend({
             style={{
               background:
                 "linear-gradient(to top, rgba(17, 19, 21, 0.78) 0%, rgba(17, 19, 21, 0.36) 48%, rgba(17, 19, 21, 0.24) 100%)",
-              opacity: isDiff ? 0.08 : scrimOpacity,
+              opacity: scrimOpacity,
             }}
           />
 
@@ -426,19 +397,16 @@ export function AdaptiveHeroBlend({
 
         <div
           data-hero-content
-          style={isDiff ? { mixBlendMode: "difference", color: "#FFFFFF" } : { color: heroFg }}
+          style={{ color: heroFg }}
           className="relative z-10 max-w-[1120px] transition-colors duration-200"
         >
           <p className="mb-4 inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] opacity-90">
-            <span
-              aria-hidden="true"
-              className={`h-[7px] w-[7px] rounded-full ${isDiff ? "bg-white" : "bg-[#D94E1F]"}`}
-            />
+            <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#D94E1F]" />
             {eyebrow}
           </p>
           <h1 className="max-w-[14ch] font-bricolage text-[clamp(2.5rem,7.2vw,6.4rem)] font-semibold leading-[0.96] tracking-[-0.035em]">
             {titlePrefix}
-            <span className={isDiff ? "text-white" : "text-[#D94E1F]"}>{titleAccent}</span>
+            <span className="text-[#D94E1F]">{titleAccent}</span>
           </h1>
           <p className="mt-5 max-w-[50ch] text-[clamp(15px,1.35vw,18px)] leading-relaxed opacity-90">
             {subtitle}
@@ -447,57 +415,19 @@ export function AdaptiveHeroBlend({
             <a
               href={primaryCtaHref}
               onClick={onPrimaryCtaClick}
-              className={`inline-flex min-h-[46px] items-center justify-center rounded-full px-[22px] text-[14px] font-semibold transition-[transform,opacity] duration-200 hover:-translate-y-px hover:opacity-90 ${
-                isDiff ? "bg-white text-[#111315]" : "bg-[#D94E1F] text-[#F4F2ED]"
-              }`}
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#D94E1F] px-[22px] text-[14px] font-semibold text-[#F4F2ED] transition-[transform,opacity] duration-200 hover:-translate-y-px hover:opacity-90"
             >
               {primaryCtaLabel}
             </a>
             <a
               href={secondaryCtaHref}
-              className={`inline-flex min-h-[46px] items-center justify-center rounded-full border-[1.5px] px-[22px] text-[14px] font-semibold transition-[transform,opacity] duration-200 hover:-translate-y-px hover:opacity-90 ${
-                isDiff ? "border-white/75 text-white" : "border-current text-inherit"
-              }`}
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full border-[1.5px] border-current px-[22px] text-[14px] font-semibold text-inherit transition-[transform,opacity] duration-200 hover:-translate-y-px hover:opacity-90"
             >
               {secondaryCtaLabel}
             </a>
           </div>
         </div>
       </section>
-
-      <aside
-        aria-label="Modo visual del Hero"
-        data-hero-switch
-        className={`fixed bottom-4 right-4 z-[90] isolate inline-flex items-center gap-1 rounded-full border border-[#F4F2ED]/[0.16] bg-[#111315]/[0.88] p-[5px] shadow-[0_12px_30px_rgba(0,0,0,0.32)] backdrop-blur-[12px] transition-[opacity,transform] duration-200 ${
-          pastHero ? "pointer-events-none translate-y-2.5 opacity-0" : "opacity-100"
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => setMode("p1")}
-          aria-pressed={mode === "p1"}
-          className={`whitespace-nowrap rounded-full px-3 py-[7px] font-mono text-[11px] font-medium transition-colors ${
-            mode === "p1" ? "bg-[#D94E1F] text-[#F4F2ED]" : "text-[#F4F2ED]/80 hover:text-white"
-          }`}
-        >
-          Zentrelab P1
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("difference")}
-          aria-pressed={mode === "difference"}
-          className={`whitespace-nowrap rounded-full px-3 py-[7px] font-mono text-[11px] font-medium transition-colors ${
-            mode === "difference"
-              ? "bg-[#D94E1F] text-[#F4F2ED]"
-              : "text-[#F4F2ED]/80 hover:text-white"
-          }`}
-        >
-          Difference puro
-        </button>
-        <span className="hidden px-2.5 font-mono text-[10.5px] text-[#F4F2ED]/65 sm:inline">
-          luma {lumaPct !== null ? `${lumaPct}%` : "--"}
-        </span>
-      </aside>
     </>
   );
 }
