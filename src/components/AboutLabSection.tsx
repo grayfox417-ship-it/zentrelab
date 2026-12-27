@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 import {
   LAB_COMPARISON_ROWS,
@@ -38,6 +39,10 @@ export function AboutLabSection() {
                   +
                 </span>
                 <span>Central</span>
+                <span className="mx-2 font-mono text-3xl font-normal text-[#D94E1F] sm:text-5xl">
+                  +
+                </span>
+                <span>Lab</span>
               </h2>
               <p className="mt-2 font-bricolage text-xl font-medium text-[#111315]/70 sm:text-2xl">
                 Sin enredos para ti. Todo listo para vender.
@@ -54,9 +59,9 @@ export function AboutLabSection() {
           </div>
         </RevealOnScroll>
 
-        {/* Opción 1: Comparativa rápida (3 filas) + Zen/Central compactos */}
-        <div className="mt-10 grid gap-6 lg:grid-cols-12">
-          <RevealOnScroll className="lg:col-span-7">
+        {/* Comparativa destacada + 3 pilares (Zen + Central + Lab) */}
+        <div className="mt-10 space-y-6">
+          <RevealOnScroll>
             <div className="border border-[#111315] bg-[#F4F2ED]">
               <div className="grid grid-cols-2 border-b border-[#DCD8CE] px-5 py-3 font-mono text-[11px] uppercase tracking-wider sm:px-7">
                 <span className="text-[#111315]/50">Lo habitual</span>
@@ -103,9 +108,9 @@ export function AboutLabSection() {
             </div>
           </RevealOnScroll>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
-            <RevealOnScroll delayMs={70}>
-              <div className="border border-[#CFC9BC] bg-[#F4F2ED] p-6">
+          <div className="grid gap-4 md:grid-cols-3">
+            <RevealOnScroll delayMs={60} className="flex">
+              <div className="w-full border border-[#CFC9BC] bg-[#F4F2ED] p-6">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
                   {LAB_IDENTITY.duality.zen.label}
                 </p>
@@ -118,8 +123,8 @@ export function AboutLabSection() {
               </div>
             </RevealOnScroll>
 
-            <RevealOnScroll delayMs={120}>
-              <div className="border border-[#111315] bg-[#111315] p-6 text-[#F4F2ED]">
+            <RevealOnScroll delayMs={110} className="flex">
+              <div className="w-full border border-[#111315] bg-[#111315] p-6 text-[#F4F2ED]">
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#F6B094]">
                   {LAB_IDENTITY.duality.central.label}
                 </p>
@@ -128,6 +133,20 @@ export function AboutLabSection() {
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/80">
                   {LAB_IDENTITY.duality.central.summary}
+                </p>
+              </div>
+            </RevealOnScroll>
+
+            <RevealOnScroll delayMs={160} className="flex">
+              <div className="w-full border border-[#D94E1F] bg-[#FAF9F6] p-6">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+                  {LAB_IDENTITY.duality.lab.label}
+                </p>
+                <h3 className="mt-1 font-bricolage text-2xl font-bold leading-tight">
+                  {LAB_IDENTITY.duality.lab.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#111315]/75">
+                  {LAB_IDENTITY.duality.lab.summary}
                 </p>
               </div>
             </RevealOnScroll>
@@ -240,6 +259,21 @@ export function AboutLabSection() {
         closeButtonClassName="border-[#111315] text-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"
       >
         <div className="space-y-5">
+          <figure className="overflow-hidden border border-[#CFC9BC] bg-white">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE6DC]">
+              <Image
+                src="/media/about-manifesto-portrait.webp"
+                alt="Estudio Zentrelab junto a panel de resultados y conversión"
+                fill
+                sizes="(min-width: 640px) 440px, 92vw"
+                className="object-cover object-top"
+              />
+            </div>
+            <figcaption className="px-3.5 py-2 font-mono text-[10px] uppercase tracking-wider text-[#111315]/60">
+              Estudio Zentrelab · Chile
+            </figcaption>
+          </figure>
+
           <p className="border-l-4 border-[#D94E1F] pl-4 font-bricolage text-lg font-medium leading-relaxed text-[#111315]">
             “{LAB_IDENTITY.manifesto}”
           </p>

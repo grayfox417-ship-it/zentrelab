@@ -90,9 +90,11 @@ export function SpokeClient({ slug }: SpokeClientProps) {
             </div>
 
             <div className="lg:col-span-5">
-              <RevealOnScroll variant="clip" delayMs={100}>
-                <MediaSlot id={spoke.mediaSlotId} />
-              </RevealOnScroll>
+              <div className={slug === "marcas-dtc" ? "mx-auto w-full max-w-[360px]" : ""}>
+                <RevealOnScroll variant="clip" delayMs={100}>
+                  <MediaSlot id={spoke.mediaSlotId} />
+                </RevealOnScroll>
+              </div>
             </div>
           </div>
         </section>

@@ -106,6 +106,9 @@ export function HubClient() {
                 <h2 className="mt-1 font-bricolage text-2xl font-bold tracking-tight sm:text-3xl">
                   Así corre un sistema Zentrelab.
                 </h2>
+                <p className="mt-1.5 max-w-2xl text-sm text-[#111315]/70 sm:text-base">
+                  Una sola central conecta las 4 piezas de tu negocio sin que nada se trabe.
+                </p>
               </div>
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/55">
                 Consola + 4 nodos
@@ -119,6 +122,27 @@ export function HubClient() {
                 className="border-[#111315]"
               />
             </ScrollUnfold>
+
+            <div className="mt-3 grid grid-cols-2 divide-y divide-white/10 border border-[#111315] bg-[#111315] text-[#F4F2ED] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+              {[
+                { code: "01", title: "Visitas", hint: "Abren rápido" },
+                { code: "02", title: "Pagos", hint: "Cobro directo" },
+                { code: "03", title: "Avisos", hint: "Al instante" },
+                { code: "04", title: "Control", hint: "Tus números" },
+              ].map((step) => (
+                <div key={step.code} className="flex items-center gap-2.5 px-3.5 py-2.5 sm:px-4">
+                  <span className="font-mono text-xs font-semibold text-[#D94E1F]">
+                    {step.code}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-bricolage text-sm font-bold leading-tight text-white">
+                      {step.title}
+                    </p>
+                    <p className="font-mono text-[10px] text-white/60">{step.hint}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

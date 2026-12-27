@@ -33,6 +33,22 @@ export interface ShopifyPreset {
   notes: string;
 }
 
+export interface SavingsCompetitor {
+  id: string;
+  name: string;
+  detail: string;
+  monthlyLabel: string;
+  year1Clp: number;
+  year2ExtraClp: number;
+}
+
+export interface ZentrelabComparePlan {
+  id: "base" | "pro";
+  name: string;
+  shortHint: string;
+  oneTimeClp: number;
+}
+
 export interface SavingsOptionRow {
   name: string;
   setupClp: number;
@@ -168,6 +184,11 @@ export const LAB_IDENTITY = {
       label: "Central",
       title: "Todo conectado",
       summary: "Visitas, pagos, avisos y números en un mismo lugar.",
+    },
+    lab: {
+      label: "Lab",
+      title: "Hecho a medida",
+      summary: "Cada web se prueba y ajusta para tu negocio, sin plantillas genéricas.",
     },
   },
   manifesto:
@@ -346,6 +367,56 @@ export const SHOPIFY_COMPARISON_PRESETS: ShopifyPreset[] = [
     monthlySalesClp: 0,
     extraPlatformFeePct: 0,
     notes: "Referencia para negocios de servicios.",
+  },
+];
+
+export const ZENTRELAB_COMPARE_PLANS: ZentrelabComparePlan[] = [
+  {
+    id: "base",
+    name: "Pack Base",
+    shortHint: "Tienda o web directa (1–15 productos)",
+    oneTimeClp: 350000,
+  },
+  {
+    id: "pro",
+    name: "Embudo Pro",
+    shortHint: "Web + campañas + filtro WhatsApp",
+    oneTimeClp: 550000,
+  },
+];
+
+export const SAVINGS_COMPETITORS: SavingsCompetitor[] = [
+  {
+    id: "jumpseller-shopify",
+    name: "Jumpseller / Shopify básico",
+    detail: "Arriendo mensual + complementos",
+    monthlyLabel: "~$55.000 / mes",
+    year1Clp: 660000,
+    year2ExtraClp: 660000,
+  },
+  {
+    id: "wordpress-agencia",
+    name: "WordPress + agencia",
+    detail: "Diseño inicial + mantención mensual fija",
+    monthlyLabel: "Inicio + ~$50.000 / mes",
+    year1Clp: 1150000,
+    year2ExtraClp: 600000,
+  },
+  {
+    id: "wix-apps",
+    name: "Wix Pro / Tienda con apps",
+    detail: "Plan avanzado + herramientas cada mes",
+    monthlyLabel: "~$85.000 / mes",
+    year1Clp: 1020000,
+    year2ExtraClp: 1020000,
+  },
+  {
+    id: "plataformas-usd",
+    name: "Plataformas en dólares",
+    detail: "Sistemas mensuales de embudos y cobro",
+    monthlyLabel: "~$92.000 / mes",
+    year1Clp: 1104000,
+    year2ExtraClp: 1104000,
   },
 ];
 
