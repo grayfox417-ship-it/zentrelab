@@ -10,6 +10,7 @@ import { ScrollUnfold } from "@/components/transitions/ScrollUnfold";
 interface ShowcaseSpokeV2Props {
   slug: SpokeConfig["slug"];
   onSelectPlan: (planId: PlanId, summary?: string) => void;
+  embedded?: boolean;
 }
 
 const SLUG_LAYOUT: Record<
@@ -50,17 +51,13 @@ const SLUG_LAYOUT: Record<
   },
 };
 
-export function ShowcaseSpokeV2({ slug, onSelectPlan }: ShowcaseSpokeV2Props) {
+export function ShowcaseSpokeV2({ slug, onSelectPlan, embedded = false }: ShowcaseSpokeV2Props) {
   const spoke = SPOKES[slug];
   const layout = SLUG_LAYOUT[slug];
   const [activeCardIdx, setActiveCardIdx] = useState<number | null>(null);
 
-  return (
-    <section
-      id={layout.sectionId}
-      className={`scroll-mt-[72px] border-t border-[#DCD8CE] ${layout.sectionBg}`}
-    >
-      <div className="mx-auto max-w-[1380px] px-[clamp(20px,3.5vw,56px)] py-[clamp(64px,9vw,112px)]">
+  const innerContent = (
+    <>
         {/* Parte A: Split editorial modernizado v2 + bucle animado */}
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className={layout.textCol}>
@@ -275,6 +272,24 @@ export function ShowcaseSpokeV2({ slug, onSelectPlan }: ShowcaseSpokeV2Props) {
             })}
           </div>
         </div>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div id={layout.sectionId} className="scroll-mt-[72px] pt-8">
+        {innerContent}
+      </div>
+    );
+  }
+
+  return (
+    <section
+      id={layout.sectionId}
+      className={`scroll-mt-[72px] border-t border-[#DCD8CE] ${layout.sectionBg}`}
+    >
+      <div className="mx-auto max-w-[1380px] px-[clamp(20px,3.5vw,56px)] py-[clamp(64px,9vw,112px)]">
+        {innerContent}
       </div>
     </section>
   );

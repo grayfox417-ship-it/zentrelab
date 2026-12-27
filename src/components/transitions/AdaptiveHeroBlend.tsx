@@ -346,15 +346,18 @@ export function AdaptiveHeroBlend({
           </span>
         </div>
 
-        <nav className="flex items-center gap-[clamp(14px,2.2vw,26px)] text-[14px] font-medium" aria-label="Principal">
-          <a href="#nosotros" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
-            Nosotros
+        <nav className="flex items-center gap-[clamp(14px,2vw,24px)] text-[14px] font-medium" aria-label="Principal">
+          <a href="#como-funciona" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
+            Cómo funciona
+          </a>
+          <a href="#casos" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
+            Casos
           </a>
           <a href="#planes" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
             Planes
           </a>
-          <a href="#casos" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
-            Casos
+          <a href="#estilos" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
+            Estilos
           </a>
           <Link href="/marcas-dtc" className="hidden opacity-90 transition-opacity hover:opacity-100 lg:inline">
             Tiendas
@@ -366,7 +369,7 @@ export function AdaptiveHeroBlend({
             Empresas
           </Link>
           <a
-            href="#planes"
+            href="#reserva"
             className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full bg-[#D94E1F] px-4 text-[13px] font-semibold text-[#F4F2ED] transition-opacity hover:opacity-90"
           >
             Reservar cupo

@@ -24,7 +24,7 @@ function smoothstep(t: number): number {
   return c * c * (3 - 2 * c);
 }
 
-export function AboutLabSection() {
+export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: string }) {
   const [activeNodeId, setActiveNodeId] = useState<LabNode["id"]>(LAB_IDENTITY.nodes[0].id);
   const [activePhase, setActivePhase] = useState<0 | 1>(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -145,7 +145,7 @@ export function AboutLabSection() {
               <div className="flex flex-row items-center justify-between gap-2 sm:items-end sm:gap-3">
                 <div className="min-w-0 max-w-3xl">
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#D94E1F] sm:text-[11px]">
-                    01 / Nosotros
+                    {eyebrow}
                   </span>
                   <h2 className="mt-0.5 font-bricolage text-[26px] font-bold leading-[1.02] tracking-tight sm:text-3xl lg:text-[38px]">
                     <span>Zen</span>
