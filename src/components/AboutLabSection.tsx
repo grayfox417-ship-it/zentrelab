@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   LAB_COMPARISON_ROWS,
   LAB_IDENTITY,
@@ -13,211 +13,392 @@ import { RevealOnScroll } from "@/components/transitions/RevealOnScroll";
 import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
 
+const HEADER_OFFSET_PX = 73;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function smoothstep(t: number): number {
+  const c = clamp(t, 0, 1);
+  return c * c * (3 - 2 * c);
+}
+
 export function AboutLabSection() {
   const [activeNodeId, setActiveNodeId] = useState<LabNode["id"]>(LAB_IDENTITY.nodes[0].id);
+  const [activePhase, setActivePhase] = useState<0 | 1>(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const runwayRef = useRef<HTMLDivElement>(null);
+  const stage1Ref = useRef<HTMLDivElement>(null);
+  const stage2Ref = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLSpanElement>(null);
+  const activePhaseRef = useRef<0 | 1>(0);
 
   const activeNode =
     LAB_IDENTITY.nodes.find((node) => node.id === activeNodeId) ?? LAB_IDENTITY.nodes[0];
 
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let rafId = 0;
+
+    const clearInlineStyles = () => {
+      for (const el of [stage1Ref.current, stage2Ref.current]) {
+        if (!el) continue;
+        el.style.opacity = "";
+        el.style.transform = "";
+        el.style.pointerEvents = "";
+      }
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = "";
+      }
+    };
+
+    const apply = () => {
+      rafId = 0;
+      if (mq.matches) {
+        clearInlineStyles();
+        return;
+      }
+      const runway = runwayRef.current;
+      const stage1 = stage1Ref.current;
+      const stage2 = stage2Ref.current;
+      if (!runway || !stage1 || !stage2) return;
+
+      const travel = Math.max(
+        1,
+        runway.offsetHeight - Math.max(320, window.innerHeight - HEADER_OFFSET_PX)
+      );
+      const raw = clamp((HEADER_OFFSET_PX - runway.getBoundingClientRect().top) / travel, 0, 1);
+      const t = smoothstep(clamp((raw - 0.24) / 0.46, 0, 1));
+
+      const s1Opacity = clamp(1 - t * 1.45, 0, 1);
+      const s2Opacity = clamp((t - 0.24) / 0.76, 0, 1);
+
+      stage1.style.opacity = s1Opacity.toFixed(4);
+      stage1.style.transform = `translate3d(0, ${(-26 * t).toFixed(2)}px, 0)`;
+      stage1.style.pointerEvents = t < 0.5 ? "auto" : "none";
+
+      stage2.style.opacity = s2Opacity.toFixed(4);
+      stage2.style.transform = `translate3d(0, ${(26 * (1 - t)).toFixed(2)}px, 0)`;
+      stage2.style.pointerEvents = t >= 0.5 ? "auto" : "none";
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${raw.toFixed(4)})`;
+      }
+
+      const nextPhase: 0 | 1 = t >= 0.5 ? 1 : 0;
+      if (nextPhase !== activePhaseRef.current) {
+        activePhaseRef.current = nextPhase;
+        setActivePhase(nextPhase);
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(apply);
+      }
+    };
+
+    apply();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    mq.addEventListener("change", apply);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      mq.removeEventListener("change", apply);
+    };
+  }, []);
+
+  const jumpToPhase = useCallback((phase: 0 | 1) => {
+    const runway = runwayRef.current;
+    if (!runway) return;
+    const travel = Math.max(
+      1,
+      runway.offsetHeight - Math.max(320, window.innerHeight - HEADER_OFFSET_PX)
+    );
+    const runwayTop = runway.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET_PX;
+    const targetRaw = phase === 0 ? 0.02 : 0.82;
+    window.scrollTo({
+      top: Math.max(0, runwayTop + targetRaw * travel),
+      behavior: "smooth",
+    });
+  }, []);
+
   return (
     <section
       id="nosotros"
-      className="scroll-mt-20 border-b border-[#DCD8CE] bg-[#EAE6DC]/45 py-16 sm:py-24"
+      className="scroll-mt-[72px] border-b border-[#DCD8CE] bg-[#EAE6DC]/45"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        {/* Encabezado tipográfico */}
-        <RevealOnScroll>
-          <div className="flex flex-col gap-5 border-b border-[#111315] pb-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl">
-              <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                01 / Nosotros
-              </span>
-              <h2 className="mt-3 font-bricolage text-4xl font-bold leading-[1.03] tracking-tight sm:text-6xl">
-                <span>Zen</span>
-                <span className="mx-2 font-mono text-3xl font-normal text-[#D94E1F] sm:text-5xl">
-                  +
-                </span>
-                <span>Central</span>
-                <span className="mx-2 font-mono text-3xl font-normal text-[#D94E1F] sm:text-5xl">
-                  +
-                </span>
-                <span>Lab</span>
-              </h2>
-              <p className="mt-2 font-bricolage text-xl font-medium text-[#111315]/70 sm:text-2xl">
-                Sin enredos para ti. Todo listo para vender.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex min-h-[48px] shrink-0 items-center justify-center border border-[#111315] bg-[#F4F2ED] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
-            >
-              Ver manifiesto →
-            </button>
-          </div>
-        </RevealOnScroll>
-
-        {/* Comparativa destacada + 3 pilares (Zen + Central + Lab) */}
-        <div className="mt-10 space-y-6">
-          <RevealOnScroll>
-            <div className="border border-[#111315] bg-[#F4F2ED]">
-              <div className="grid grid-cols-2 border-b border-[#DCD8CE] px-5 py-3 font-mono text-[11px] uppercase tracking-wider sm:px-7">
-                <span className="text-[#111315]/50">Lo habitual</span>
-                <span className="inline-flex items-center gap-2 font-bold text-[#D94E1F]">
-                  <span className="relative flex h-2 w-2 shrink-0 items-center justify-center" aria-hidden="true">
-                    <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
-                    <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
+      {/* Runway con encabezado fijo Zen + Central + Lab y transición GPU entre Fase 1 y Fase 2 */}
+      <div
+        ref={runwayRef}
+        className="relative min-h-[210vh] sm:min-h-[225vh] motion-reduce:min-h-0"
+      >
+        <div className="sticky top-[73px] flex min-h-[calc(100svh-73px)] flex-col justify-center py-3 sm:py-7 motion-reduce:static motion-reduce:min-h-0 motion-reduce:py-16">
+          <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+            {/* Encabezado fijo dentro del bloque sticky */}
+            <div className="border-b border-[#111315] pb-2.5 sm:pb-6">
+              <div className="flex flex-row items-center justify-between gap-2 sm:items-end sm:gap-3">
+                <div className="min-w-0 max-w-3xl">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#D94E1F] sm:text-xs">
+                    01 / Nosotros
                   </span>
-                  <span className="relative inline-block">
-                    <span>Con Zentrelab</span>
-                    <span
-                      aria-hidden="true"
-                      className="zentrelab-gleam-fast pointer-events-none absolute inset-0 select-none text-[#FF9D6E]"
-                    >
-                      Con Zentrelab
+                  <h2 className="mt-0.5 font-bricolage text-[26px] font-bold leading-[1.03] tracking-tight sm:mt-2 sm:text-5xl lg:text-6xl">
+                    <span>Zen</span>
+                    <span className="mx-1 font-mono text-xl font-normal text-[#D94E1F] sm:mx-2 sm:text-4xl lg:text-5xl">
+                      +
                     </span>
-                  </span>
-                </span>
-              </div>
-              <div className="divide-y divide-[#DCD8CE]">
-                {LAB_COMPARISON_ROWS.map((row, idx) => (
-                  <div
-                    key={row.before}
-                    className="grid grid-cols-1 gap-1 px-5 py-5 sm:grid-cols-2 sm:items-center sm:gap-6 sm:px-7"
-                  >
-                    <p className="text-sm text-[#111315]/55 line-through decoration-[#111315]/30 sm:text-base">
-                      {row.before}
-                    </p>
-                    <p className="font-bricolage text-lg font-bold leading-snug text-[#D94E1F] sm:text-xl">
-                      <span className="relative inline-block">
-                        <span>{row.after}</span>
-                        <span
-                          aria-hidden="true"
-                          style={{ "--gleam-delay": `${idx * 320}ms` } as CSSProperties}
-                          className="zentrelab-gleam-fast pointer-events-none absolute inset-0 select-none text-[#FFA574]"
-                        >
-                          {row.after}
-                        </span>
-                      </span>
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </RevealOnScroll>
+                    <span>Central</span>
+                    <span className="mx-1 font-mono text-xl font-normal text-[#D94E1F] sm:mx-2 sm:text-4xl lg:text-5xl">
+                      +
+                    </span>
+                    <span>Lab</span>
+                  </h2>
+                  <p className="mt-1 hidden font-bricolage text-sm font-medium text-[#111315]/70 sm:mt-1.5 sm:block sm:text-xl">
+                    Sin enredos para ti. Todo listo para vender.
+                  </p>
+                </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
-            <RevealOnScroll delayMs={60} className="flex">
-              <div className="w-full border border-[#CFC9BC] bg-[#F4F2ED] p-6">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-                  {LAB_IDENTITY.duality.zen.label}
-                </p>
-                <h3 className="mt-1 font-bricolage text-2xl font-bold leading-tight">
-                  {LAB_IDENTITY.duality.zen.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#111315]/75">
-                  {LAB_IDENTITY.duality.zen.summary}
-                </p>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  className="inline-flex min-h-[44px] w-fit shrink-0 items-center justify-center whitespace-nowrap border border-[#111315] bg-[#F4F2ED] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED] sm:min-h-[48px] sm:px-5 sm:text-xs"
+                >
+                  Manifiesto →
+                </button>
               </div>
-            </RevealOnScroll>
 
-            <RevealOnScroll delayMs={110} className="flex">
-              <div className="w-full border border-[#111315] bg-[#111315] p-6 text-[#F4F2ED]">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#F6B094]">
-                  {LAB_IDENTITY.duality.central.label}
-                </p>
-                <h3 className="mt-1 font-bricolage text-2xl font-bold leading-tight">
-                  {LAB_IDENTITY.duality.central.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-white/80">
-                  {LAB_IDENTITY.duality.central.summary}
-                </p>
-              </div>
-            </RevealOnScroll>
-
-            <RevealOnScroll delayMs={160} className="flex">
-              <div className="w-full border border-[#D94E1F] bg-[#FAF9F6] p-6">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-                  {LAB_IDENTITY.duality.lab.label}
-                </p>
-                <h3 className="mt-1 font-bricolage text-2xl font-bold leading-tight">
-                  {LAB_IDENTITY.duality.lab.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#111315]/75">
-                  {LAB_IDENTITY.duality.lab.summary}
-                </p>
-              </div>
-            </RevealOnScroll>
-          </div>
-        </div>
-
-        {/* 4 piezas interactivas (tipografía limpia) */}
-        <RevealOnScroll className="mt-10" delayMs={80}>
-          <div className="border border-[#111315] bg-[#111315] text-[#F4F2ED]">
-            <div
-              role="tablist"
-              aria-label="Partes conectadas de una web Zentrelab"
-              className="grid grid-cols-2 border-b border-white/15 sm:grid-cols-4"
-            >
-              {LAB_IDENTITY.nodes.map((node) => {
-                const active = node.id === activeNode.id;
-                return (
+              {/* Indicador compacto de fase + barra de progreso GPU */}
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 sm:mt-4 motion-reduce:hidden">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider sm:text-[11px]">
                   <button
-                    key={node.id}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveNodeId(node.id)}
-                    className={`flex min-h-[56px] flex-col items-start justify-center border-b border-r border-white/10 px-4 py-3 text-left transition-colors last:border-r-0 sm:border-b-0 ${
-                      active
-                        ? "bg-[#D94E1F] text-white"
-                        : "bg-[#111315] text-white/75 hover:bg-white/5 hover:text-white"
+                    onClick={() => jumpToPhase(0)}
+                    aria-current={activePhase === 0 ? "step" : undefined}
+                    className={`min-h-[30px] border px-2.5 py-1 transition-colors ${
+                      activePhase === 0
+                        ? "border-[#D94E1F] bg-[#D94E1F] font-semibold text-white"
+                        : "border-[#CFC9BC] bg-[#F4F2ED] text-[#111315]/65 hover:border-[#111315]"
                     }`}
                   >
-                    <span className="font-mono text-[10px] opacity-75">{node.code}</span>
-                    <span className="font-bricolage text-lg font-bold">{node.label}</span>
+                    01 Comparativa
                   </button>
-                );
-              })}
+                  <button
+                    type="button"
+                    onClick={() => jumpToPhase(1)}
+                    aria-current={activePhase === 1 ? "step" : undefined}
+                    className={`min-h-[30px] border px-2.5 py-1 transition-colors ${
+                      activePhase === 1
+                        ? "border-[#D94E1F] bg-[#D94E1F] font-semibold text-white"
+                        : "border-[#CFC9BC] bg-[#F4F2ED] text-[#111315]/65 hover:border-[#111315]"
+                    }`}
+                  >
+                    02 Sistema
+                  </button>
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  className="h-1 w-28 overflow-hidden bg-[#DCD8CE] sm:w-44"
+                >
+                  <span
+                    ref={progressBarRef}
+                    style={{ transform: "scaleX(0)" }}
+                    className="block h-full w-full origin-left bg-[#D94E1F] will-change-transform"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div
-              key={activeNode.id}
-              role="tabpanel"
-              className="step-transition grid gap-6 p-6 sm:p-8 md:grid-cols-12 md:items-center"
-            >
-              <div className="md:col-span-4">
-                <h3 className="font-bricolage text-3xl font-bold leading-tight sm:text-4xl">
-                  {activeNode.label}
-                </h3>
+            {/* Escenario superpuesto: Fase 1 (Comparativa) -> Fase 2 (Zen + Central + Lab y módulos) */}
+            <div className="relative mt-3 grid items-center sm:mt-7 motion-reduce:block motion-reduce:space-y-8">
+              {/* Fase 1: Lo habitual vs. Con Zentrelab */}
+              <div
+                ref={stage1Ref}
+                aria-hidden={activePhase === 1}
+                data-nosotros-stage="1"
+                style={{ opacity: 1, transform: "translate3d(0, 0px, 0)" }}
+                className="col-start-1 row-start-1 will-change-[opacity,transform] motion-reduce:!opacity-100 motion-reduce:!transform-none"
+              >
+                <div className="border border-[#111315] bg-[#F4F2ED]">
+                  <div className="grid grid-cols-2 border-b border-[#DCD8CE] px-4 py-3 font-mono text-[11px] uppercase tracking-wider sm:px-7">
+                    <span className="text-[#111315]/50">Lo habitual</span>
+                    <span className="inline-flex items-center gap-2 font-bold text-[#D94E1F]">
+                      <span
+                        className="relative flex h-2 w-2 shrink-0 items-center justify-center"
+                        aria-hidden="true"
+                      >
+                        <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
+                        <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
+                      </span>
+                      <span className="relative inline-block">
+                        <span>Con Zentrelab</span>
+                        <span
+                          aria-hidden="true"
+                          className="zentrelab-gleam-fast pointer-events-none absolute inset-0 select-none text-[#FF9D6E]"
+                        >
+                          Con Zentrelab
+                        </span>
+                      </span>
+                    </span>
+                  </div>
+                  <div className="divide-y divide-[#DCD8CE]">
+                    {LAB_COMPARISON_ROWS.map((row, idx) => (
+                      <div
+                        key={row.before}
+                        className="grid grid-cols-1 gap-1 px-4 py-4 sm:grid-cols-2 sm:items-center sm:gap-6 sm:px-7 sm:py-6"
+                      >
+                        <p className="text-sm text-[#111315]/55 line-through decoration-[#111315]/30 sm:text-base">
+                          {row.before}
+                        </p>
+                        <p className="font-bricolage text-lg font-bold leading-snug text-[#D94E1F] sm:text-2xl">
+                          <span className="relative inline-block">
+                            <span>{row.after}</span>
+                            <span
+                              aria-hidden="true"
+                              style={{ "--gleam-delay": `${idx * 320}ms` } as CSSProperties}
+                              className="zentrelab-gleam-fast pointer-events-none absolute inset-0 select-none text-[#FFA574]"
+                            >
+                              {row.after}
+                            </span>
+                          </span>
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <p className="mt-3 text-center font-mono text-[11px] uppercase tracking-wider text-[#111315]/55 motion-reduce:hidden">
+                  Desliza para ver el sistema ↓
+                </p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 md:col-span-8">
-                <div className="border border-white/15 bg-white/5 p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-white/55">
-                    Zen
-                  </p>
-                  <p className="mt-1.5 font-bricolage text-lg font-medium leading-snug text-white">
-                    {activeNode.zenBenefit}
-                  </p>
+              {/* Fase 2: Zen + Central + Lab y sus 4 módulos */}
+              <div
+                ref={stage2Ref}
+                aria-hidden={activePhase === 0}
+                data-nosotros-stage="2"
+                style={{ opacity: 0, transform: "translate3d(0, 26px, 0)", pointerEvents: "none" }}
+                className="col-start-1 row-start-1 space-y-2 will-change-[opacity,transform] sm:space-y-4 motion-reduce:!opacity-100 motion-reduce:!transform-none motion-reduce:!pointer-events-auto"
+              >
+                <div className="grid gap-1.5 md:grid-cols-3 md:gap-4">
+                  <div className="border border-[#CFC9BC] bg-[#F4F2ED] p-2.5 sm:p-5">
+                    <div className="flex items-baseline justify-between gap-2 md:block">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#D94E1F] sm:text-[11px]">
+                        {LAB_IDENTITY.duality.zen.label}
+                      </p>
+                      <h3 className="font-bricolage text-base font-bold leading-tight sm:mt-1 sm:text-2xl">
+                        {LAB_IDENTITY.duality.zen.title}
+                      </h3>
+                    </div>
+                    <p className="mt-0.5 text-xs leading-snug text-[#111315]/75 sm:mt-1.5 sm:text-sm sm:leading-relaxed">
+                      {LAB_IDENTITY.duality.zen.summary}
+                    </p>
+                  </div>
+
+                  <div className="border border-[#111315] bg-[#111315] p-2.5 text-[#F4F2ED] sm:p-5">
+                    <div className="flex items-baseline justify-between gap-2 md:block">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#F6B094] sm:text-[11px]">
+                        {LAB_IDENTITY.duality.central.label}
+                      </p>
+                      <h3 className="font-bricolage text-base font-bold leading-tight sm:mt-1 sm:text-2xl">
+                        {LAB_IDENTITY.duality.central.title}
+                      </h3>
+                    </div>
+                    <p className="mt-0.5 text-xs leading-snug text-white/80 sm:mt-1.5 sm:text-sm sm:leading-relaxed">
+                      {LAB_IDENTITY.duality.central.summary}
+                    </p>
+                  </div>
+
+                  <div className="border border-[#D94E1F] bg-[#FAF9F6] p-2.5 sm:p-5">
+                    <div className="flex items-baseline justify-between gap-2 md:block">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-[#D94E1F] sm:text-[11px]">
+                        {LAB_IDENTITY.duality.lab.label}
+                      </p>
+                      <h3 className="font-bricolage text-base font-bold leading-tight sm:mt-1 sm:text-2xl">
+                        {LAB_IDENTITY.duality.lab.title}
+                      </h3>
+                    </div>
+                    <p className="mt-0.5 text-xs leading-snug text-[#111315]/75 sm:mt-1.5 sm:text-sm sm:leading-relaxed">
+                      {LAB_IDENTITY.duality.lab.summary}
+                    </p>
+                  </div>
                 </div>
-                <div className="border border-[#D94E1F]/55 bg-[#D94E1F]/10 p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#F6B094]">
-                    Central
-                  </p>
-                  <p className="mt-1.5 font-bricolage text-lg font-medium leading-snug text-white">
-                    {activeNode.centralOutcome}
-                  </p>
+
+                {/* 4 piezas interactivas compactas */}
+                <div className="border border-[#111315] bg-[#111315] text-[#F4F2ED]">
+                  <div
+                    role="tablist"
+                    aria-label="Partes conectadas de una web Zentrelab"
+                    className="grid grid-cols-2 border-b border-white/15 sm:grid-cols-4"
+                  >
+                    {LAB_IDENTITY.nodes.map((node) => {
+                      const active = node.id === activeNode.id;
+                      return (
+                        <button
+                          key={node.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setActiveNodeId(node.id)}
+                          className={`flex min-h-[44px] flex-col items-start justify-center border-b border-r border-white/10 px-3 py-1.5 text-left transition-colors last:border-r-0 sm:min-h-[52px] sm:border-b-0 sm:px-4 sm:py-2.5 ${
+                            active
+                              ? "bg-[#D94E1F] text-white"
+                              : "bg-[#111315] text-white/75 hover:bg-white/5 hover:text-white"
+                          }`}
+                        >
+                          <span className="font-mono text-[10px] opacity-75">{node.code}</span>
+                          <span className="font-bricolage text-base font-bold sm:text-lg">
+                            {node.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div
+                    key={activeNode.id}
+                    role="tabpanel"
+                    className="step-transition grid gap-2 p-3 sm:gap-5 sm:p-6 md:grid-cols-12 md:items-center"
+                  >
+                    <div className="hidden md:col-span-3 md:block">
+                      <h3 className="font-bricolage text-3xl font-bold leading-tight">
+                        {activeNode.label}
+                      </h3>
+                    </div>
+
+                    <div className="grid gap-2 sm:grid-cols-2 sm:gap-4 md:col-span-9">
+                      <div className="border border-white/15 bg-white/5 p-2.5 sm:p-4">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-white/55">
+                          Zen
+                        </p>
+                        <p className="mt-0.5 font-bricolage text-sm font-medium leading-snug text-white sm:mt-1 sm:text-lg">
+                          {activeNode.zenBenefit}
+                        </p>
+                      </div>
+                      <div className="border border-[#D94E1F]/55 bg-[#D94E1F]/10 p-2.5 sm:p-4">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#F6B094]">
+                          Central
+                        </p>
+                        <p className="mt-0.5 font-bricolage text-sm font-medium leading-snug text-white sm:mt-1 sm:text-lg">
+                          {activeNode.centralOutcome}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </RevealOnScroll>
+        </div>
+      </div>
 
-        {/* Visual editorial del estudio (sin dimensiones visibles) */}
-        <RevealOnScroll variant="clip" delayMs={60} className="mt-8">
+      {/* Visual editorial del estudio (continúa el flujo normal hacia 02 / Planes) */}
+      <div className="mx-auto max-w-6xl px-5 pb-16 pt-4 sm:px-8 sm:pb-24">
+        <RevealOnScroll variant="clip" delayMs={60}>
           <figure className="grid border border-[#CFC9BC] bg-[#F4F2ED] lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <MediaSlot

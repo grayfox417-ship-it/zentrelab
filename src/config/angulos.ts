@@ -12,7 +12,12 @@ export interface SpokeConfig {
   demoTitle: string;
   demoUrl: string;
   demoExternal: boolean;
-  painPoints: { code: string; title: string; detail: string }[];
+  painPoints: {
+    code: string;
+    problemTitle: string;
+    problemDetail: string;
+    solution: string;
+  }[];
   deliverables: string[];
   ctaPrimary: string;
   ctaSecondary: string;
@@ -36,18 +41,21 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     painPoints: [
       {
         code: "01",
-        title: "Pagos en dólares cada mes",
-        detail: "Plan mensual, complementos y comisiones extra incluso cuando vendes menos.",
+        problemTitle: "Pagos en dólares cada mes",
+        problemDetail: "Plan mensual, apps y comisiones extra incluso los meses lentos.",
+        solution: "Pago único + $0/mes inicial para vender sin arriendo.",
       },
       {
         code: "02",
-        title: "Clientes que abandonan",
-        detail: "Sacar al comprador de tu página en el celular resta confianza.",
+        problemTitle: "Sacar al comprador de tu web",
+        problemDetail: "Redirecciones lentas en el celular que hacen abandonar el carrito.",
+        solution: "Cobro rápido e integrado con la pasarela que elijas.",
       },
       {
         code: "03",
-        title: "Cuentas sin claridad",
-        detail: "Todo repartido en herramientas distintas que cuestan más dinero.",
+        problemTitle: "Anuncios tirados a una portada genérica",
+        problemDetail: "Tráfico de redes perdido sin orden ni control de resultados.",
+        solution: "Páginas dedicadas por campaña + panel propio en un solo lugar.",
       },
     ],
     deliverables: [
@@ -62,7 +70,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
       "Hola Zentrelab, tengo una tienda con 1–15 productos y quiero evaluar una web sin mensualidades.",
     metricsStrip: [
       { label: "Inicio", value: "$0 / mes" },
-      { label: "Ideal", value: "1–15 prod." },
+      { label: "Ideal", value: "1–15 productos" },
       { label: "Entrega", value: "14–21 días" },
     ],
   },
@@ -81,18 +89,21 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     painPoints: [
       {
         code: "01",
-        title: "Lenta en terreno",
-        detail: "Si tu web tarda en abrir desde el celular, pierdes oportunidades.",
+        problemTitle: "Web lenta o improvisada en celular",
+        problemDetail: "Si tarda en abrir en terreno o se ve desordenada, pierdes autoridad.",
+        solution: "Presencia corporativa rápida que proyecta solvencia al instante.",
       },
       {
         code: "02",
-        title: "Difícil de contactar",
-        detail: "Tu cliente necesita escribirte o copiar tu correo en un toque.",
+        problemTitle: "Servicios enredados y contacto difícil",
+        problemDetail: "Sin fichas claras ni acceso directo a tu correo o WhatsApp.",
+        solution: "Catálogo multi-área claro y contacto directo en un toque.",
       },
       {
         code: "03",
-        title: "Consultas sin filtrar",
-        detail: "Un filtro simple separa curiosos de cotizaciones reales.",
+        problemTitle: "Consultas sin filtrar ni seguimiento",
+        problemDetail: "Mensajes vacíos que consumen tiempo comercial sin cerrar contratos.",
+        solution: "Filtro de 3 preguntas y cotizaciones ordenadas directo a WhatsApp.",
       },
     ],
     deliverables: [

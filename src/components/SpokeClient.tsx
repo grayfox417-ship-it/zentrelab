@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { SPOKES, type SpokeConfig } from "@/config/angulos";
 import { SITE_CONFIG, formatClp, getPlanById, type PlanId } from "@/config/oferta";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -99,26 +99,57 @@ export function SpokeClient({ slug }: SpokeClientProps) {
           </div>
         </section>
 
-        {/* Puntos de dolor */}
+        {/* Errores habituales vs. Solución Zentrelab */}
         <section className="border-b border-[#DCD8CE] py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <RevealOnScroll>
               <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                01 / Lo habitual
+                01 / Errores habituales vs. Zentrelab
               </span>
               <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
-                Qué resolvemos.
+                Lo que frena tus ventas. Cómo lo resolvemos.
               </h2>
             </RevealOnScroll>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               {spoke.painPoints.map((item, idx) => (
-                <RevealOnScroll key={item.code} delayMs={idx * 80}>
-                  <article className="h-full border border-[#CFC9BC] bg-white/65 p-6">
-                    <p className="font-mono text-xs text-[#D94E1F]">{item.code}</p>
-                    <h3 className="mt-3 font-bricolage text-xl font-bold">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#111315]/75">
-                      {item.detail}
-                    </p>
+                <RevealOnScroll key={item.code} delayMs={idx * 80} className="flex">
+                  <article className="flex h-full w-full flex-col justify-between gap-5 border border-[#CFC9BC] bg-white/75 p-6">
+                    <div>
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/50">
+                        ✕ Error habitual · {item.code}
+                      </p>
+                      <h3 className="mt-2 font-bricolage text-base font-semibold text-[#111315]/60 line-through decoration-[#111315]/35">
+                        {item.problemTitle}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#111315]/60">
+                        {item.problemDetail}
+                      </p>
+                    </div>
+
+                    <div className="border-t border-[#DCD8CE] pt-4">
+                      <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#D94E1F]">
+                        <span
+                          className="relative flex h-2 w-2 shrink-0 items-center justify-center"
+                          aria-hidden="true"
+                        >
+                          <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
+                          <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
+                        </span>
+                        <span>✓ Con Zentrelab</span>
+                      </p>
+                      <p className="mt-2 font-bricolage text-[19px] font-bold leading-snug text-[#D94E1F] sm:text-[21px]">
+                        <span className="relative inline-block">
+                          <span>{item.solution}</span>
+                          <span
+                            aria-hidden="true"
+                            style={{ "--gleam-delay": `${idx * 280}ms` } as CSSProperties}
+                            className="zentrelab-gleam-fast pointer-events-none absolute inset-0 select-none text-[#FFA574]"
+                          >
+                            {item.solution}
+                          </span>
+                        </span>
+                      </p>
+                    </div>
                   </article>
                 </RevealOnScroll>
               ))}

@@ -27,3 +27,6 @@ coverage/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local branding kit
+/branding-kit/
