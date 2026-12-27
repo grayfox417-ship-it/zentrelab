@@ -310,8 +310,18 @@ function DualVideoReel({
       { threshold: 0.2 }
     );
 
+    const onVisibilityChange = () => {
+      if (!document.hidden && isInViewRef.current && !reducedMotionRef.current) {
+        attemptPlayActive((preferSoundOn && !userMutedRef.current) || !isMutedRef.current);
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      observer.disconnect();
+    };
   }, [src0, preferSoundOn, attemptPlayActive]);
 
   // Global first-gesture audio unlock when browser blocks cold unmuted autoplay
@@ -684,15 +694,14 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
   const videoRef = useRef<HTMLVideoElement>(null);
   const hasLoadedRef = useRef(false);
   const isMutedRef = useRef(true);
-  const isInViewRef = useRef(true);
+  const isInViewRef = useRef(Boolean(slot.priority));
   const unmuteStartedAtRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
 
   const [shouldAttachSources, setShouldAttachSources] = useState(
     Boolean(slot.type === "video" && !slot.videoReel && slot.priority)
   );
-  const [blobUrl, setBlobUrl] = useState<string | null>(null);
-  const [blobFailed, setBlobFailed] = useState(false);
+  const [resolvedSrc, setResolvedSrc] = useState<string | null>(null);
   const [videoFailed, setVideoFailed] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -745,15 +754,14 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
       slot.videoReel ||
       !slot.seamlessLoop ||
       !slot.videoMp4 ||
-      !shouldAttachSources ||
-      blobUrl ||
-      blobFailed
+      !shouldAttachSources
     ) {
       return;
     }
 
     const controller = new AbortController();
     let createdUrl: string | null = null;
+    setResolvedSrc(null);
 
     fetch(slot.videoMp4, { signal: controller.signal })
       .then((res) => {
@@ -763,11 +771,11 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
       .then((blob) => {
         if (controller.signal.aborted) return;
         createdUrl = URL.createObjectURL(blob);
-        setBlobUrl(createdUrl);
+        setResolvedSrc(createdUrl);
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setBlobFailed(true);
+          setResolvedSrc(slot.videoMp4 ?? null);
         }
       });
 
@@ -777,29 +785,143 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
         URL.revokeObjectURL(createdUrl);
       }
     };
-  }, [slot.type, slot.videoReel, slot.seamlessLoop, slot.videoMp4, shouldAttachSources, blobUrl, blobFailed]);
+  }, [slot.type, slot.videoReel, slot.seamlessLoop, slot.videoMp4, shouldAttachSources]);
 
-  const useBlobSrc = Boolean(slot.seamlessLoop && slot.videoMp4 && blobUrl && !blobFailed);
-  const useFallbackDirectMp4 = Boolean(slot.seamlessLoop && slot.videoMp4 && blobFailed);
   const isSourceReady =
     slot.type === "video" &&
     !slot.videoReel &&
     shouldAttachSources &&
-    (slot.seamlessLoop ? useBlobSrc || useFallbackDirectMp4 : true);
+    (slot.seamlessLoop ? Boolean(resolvedSrc) : true);
 
   useEffect(() => {
     if (!isSourceReady || videoFailed) return;
+    const node = containerRef.current;
     const videoEl = videoRef.current;
-    if (!videoEl) return;
+    if (!node || !videoEl) return;
 
     if (!slot.seamlessLoop && !hasLoadedRef.current) {
       hasLoadedRef.current = true;
       videoEl.load();
-    } else if (slot.seamlessLoop && isSourceReady && !hasLoadedRef.current) {
-      hasLoadedRef.current = true;
-      if (!reducedMotionRef.current) {
+    }
+
+    const rect = node.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    isInViewRef.current = rect.top < vh * 0.92 && rect.bottom > vh * 0.08;
+
+    const tryPlay = () => {
+      if (isInViewRef.current && !document.hidden && !reducedMotionRef.current) {
         videoEl.play().catch(() => {});
       }
+    };
+
+    let rafId = 0;
+    let lastCheckAt = performance.now();
+    let lastTime = videoEl.currentTime;
+    let lastWrapAt = 0;
+    let stallTicks = 0;
+
+    const stopGuard = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      if (!isInViewRef.current || document.hidden || reducedMotionRef.current) {
+        rafId = 0;
+        return;
+      }
+
+      const dur = videoEl.duration;
+      const cur = videoEl.currentTime;
+
+      if (
+        !videoEl.paused &&
+        Number.isFinite(dur) &&
+        dur > 2 &&
+        cur >= dur - 0.06 &&
+        now - lastWrapAt > 500
+      ) {
+        lastWrapAt = now;
+        videoEl.currentTime = 0;
+        lastTime = 0;
+        lastCheckAt = now;
+        stallTicks = 0;
+      } else if (now - lastCheckAt >= 1500) {
+        if (videoEl.paused && videoEl.readyState >= 2) {
+          tryPlay();
+          stallTicks = 0;
+        } else if (!videoEl.paused && videoEl.readyState >= 2 && Math.abs(cur - lastTime) < 0.01) {
+          stallTicks += 1;
+          if (stallTicks >= 1) {
+            videoEl.currentTime =
+              Number.isFinite(dur) && cur >= dur - 0.35
+                ? 0
+                : Math.min((Number.isFinite(dur) ? dur : 10) - 0.4, cur + 0.05);
+            tryPlay();
+            stallTicks = 0;
+          }
+        } else {
+          stallTicks = 0;
+        }
+        lastTime = videoEl.currentTime;
+        lastCheckAt = now;
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startGuard = () => {
+      if (!slot.seamlessLoop || rafId || document.hidden || reducedMotionRef.current) return;
+      lastCheckAt = performance.now();
+      lastTime = videoEl.currentTime;
+      stallTicks = 0;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const onEnded = () => {
+      videoEl.currentTime = 0;
+      tryPlay();
+    };
+
+    const onReady = () => {
+      tryPlay();
+      if (isInViewRef.current) {
+        startGuard();
+      }
+    };
+
+    const onStalled = () => {
+      if (videoEl.readyState >= 2 && videoEl.paused) {
+        tryPlay();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopGuard();
+        return;
+      }
+      const r = node.getBoundingClientRect();
+      const h = window.innerHeight || 800;
+      isInViewRef.current = r.top < h * 0.92 && r.bottom > h * 0.08;
+      if (isInViewRef.current) {
+        tryPlay();
+        startGuard();
+      }
+    };
+
+    videoEl.addEventListener("ended", onEnded);
+    videoEl.addEventListener("loadeddata", onReady);
+    videoEl.addEventListener("canplay", onReady);
+    videoEl.addEventListener("stalled", onStalled);
+    videoEl.addEventListener("waiting", onStalled);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    if (isInViewRef.current) {
+      tryPlay();
+      startGuard();
     }
 
     const playObserver = new IntersectionObserver(
@@ -807,10 +929,10 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
         for (const entry of entries) {
           isInViewRef.current = entry.isIntersecting;
           if (entry.isIntersecting) {
-            if (!reducedMotionRef.current) {
-              videoEl.play().catch(() => {});
-            }
+            tryPlay();
+            startGuard();
           } else {
+            stopGuard();
             videoEl.pause();
           }
         }
@@ -818,9 +940,18 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
       { threshold: 0.15 }
     );
 
-    playObserver.observe(videoEl);
-    return () => playObserver.disconnect();
-  }, [isSourceReady, slot.seamlessLoop, videoFailed]);
+    playObserver.observe(node);
+    return () => {
+      stopGuard();
+      videoEl.removeEventListener("ended", onEnded);
+      videoEl.removeEventListener("loadeddata", onReady);
+      videoEl.removeEventListener("canplay", onReady);
+      videoEl.removeEventListener("stalled", onStalled);
+      videoEl.removeEventListener("waiting", onStalled);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      playObserver.disconnect();
+    };
+  }, [isSourceReady, resolvedSrc, slot.seamlessLoop, videoFailed]);
 
   useEffect(() => {
     if (slot.videoReel || !slot.allowAudio || isMuted || videoFailed) return;
@@ -862,7 +993,7 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
 
     if (!nextMuted) {
       unmuteStartedAtRef.current = performance.now();
-      setSafeVolume(videoEl, 0);
+      setSafeVolume(videoEl, 0.02);
       videoEl.muted = false;
       videoEl.play().catch(() => {});
     } else {
@@ -905,11 +1036,7 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
   }
 
   if (slot.type === "video" && (slot.videoWebm || slot.videoMp4) && !videoFailed) {
-    const directSrc = useBlobSrc
-      ? blobUrl ?? undefined
-      : useFallbackDirectMp4
-      ? slot.videoMp4
-      : undefined;
+    const directSrc = resolvedSrc ?? undefined;
 
     return (
       <div
@@ -929,7 +1056,17 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
           preload={slot.priority || slot.seamlessLoop ? "auto" : "none"}
           poster={slot.poster}
           aria-label={slot.alt}
-          onError={slot.seamlessLoop ? () => setVideoFailed(true) : undefined}
+          onError={
+            slot.seamlessLoop
+              ? () => {
+                  if (slot.videoMp4 && resolvedSrc && resolvedSrc.startsWith("blob:")) {
+                    setResolvedSrc(slot.videoMp4);
+                    return;
+                  }
+                  setVideoFailed(true);
+                }
+              : undefined
+          }
           className="h-full w-full object-cover"
           style={{ objectPosition: slot.objectPosition ?? "center" }}
         >
