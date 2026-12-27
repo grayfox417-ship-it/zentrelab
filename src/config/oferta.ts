@@ -542,26 +542,32 @@ export const PILOT_DEMOS = [
   {
     id: "fwp-24b",
     slotId: "demo-fwp24b",
-    label: "Ejemplo 01 · En vivo",
+    label: "Caso 01 · En producción",
     name: "fwp-24b",
-    category: "Tienda directa",
-    summary: "Venta online con pago integrado y carga rápida en celular.",
+    category: "Comercio directo",
+    summary:
+      "Tienda enfocada en venta directa sin mensualidades: el cliente entra desde el celular, elige y paga sin salir de la web.",
     url: SITE_CONFIG.demoUrls.fwp24b,
     spokeHref: "/marcas-dtc",
+    primaryCtaLabel: "Probar sitio en vivo ↗",
+    spokeCtaLabel: "Solución para tiendas →",
     external: true,
-    metrics: [],
+    metrics: ["Pago en la misma web", "Carga ágil en celular", "$0/mes inicial"],
   },
   {
     id: "forjax",
     slotId: "demo-forjax",
-    label: "Ejemplo 02 · Próximamente",
+    label: "Caso 02 · Piloto Antofagasta",
     name: "FORJAX",
     category: "Servicios industriales",
-    summary: "Sitio sobrio para cotizaciones con filtro previo antes de WhatsApp.",
+    summary:
+      "Web sobria para servicios metalmecánicos e industriales en el norte: ordena servicios y filtra cotizaciones antes de WhatsApp.",
     url: SITE_CONFIG.demoUrls.forjax,
     spokeHref: "/servicios-industriales",
+    primaryCtaLabel: "Quiero algo similar →",
+    spokeCtaLabel: "Solución para empresas →",
     external: false,
-    metrics: [],
+    metrics: ["Catálogo claro", "Filtro previo a WhatsApp", "Imagen seria B2B"],
   },
 ] as const;
 
@@ -586,6 +592,27 @@ export const VAULT_STYLES: VaultStylePreview[] = [
     idealFor: "Clínicas, asesorías y gourmet.",
     swatches: ["#FAF8F4", "#122620", "#C58B3B", "#E6E1D6"],
     refs: "minifundi.coffee · onepagelove",
+  },
+  {
+    id: "rosa-cuarcita",
+    name: "Rosa Cuarcita",
+    idealFor: "Estética, cosmética y bienestar.",
+    swatches: ["#FDF4F5", "#F4C2C9", "#C4637B", "#2D1E24"],
+    refs: "editorial pastel rosa",
+  },
+  {
+    id: "vainilla-solar",
+    name: "Vainilla Solar",
+    idealFor: "Pastelería, infantil y marcas cercanas.",
+    swatches: ["#FFFDF2", "#F7E396", "#D99B26", "#2B2418"],
+    refs: "editorial pastel amarillo",
+  },
+  {
+    id: "salvia-niebla",
+    name: "Salvia & Niebla",
+    idealFor: "Salud, nutrición y diseño sustentable.",
+    swatches: ["#F4F8F5", "#C7DDD0", "#5B8E76", "#1C2B24"],
+    refs: "editorial pastel botánico",
   },
 ];
 

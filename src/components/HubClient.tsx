@@ -295,18 +295,21 @@ export function HubClient() {
           </div>
         </section>
 
-        {/* Ejemplos */}
+        {/* Casos reales (Proof of Work) */}
         <section id="demos" className="scroll-mt-20 border-b border-[#DCD8CE] py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
             <RevealOnScroll>
               <div className="flex flex-col gap-3 border-b border-[#DCD8CE] pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                    05 / Ejemplos
+                    05 / Casos reales
                   </span>
                   <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
-                    Tiendas y empresas.
+                    Sistemas reales, listos para vender.
                   </h2>
+                  <p className="mt-2 max-w-2xl text-base text-[#111315]/70">
+                    Proyectos funcionando en Chile: revisa cómo cargan, cómo cobran y cómo ordenan cada consulta antes de decidir.
+                  </p>
                 </div>
                 <CopyToClipboard
                   value={SITE_CONFIG.publicContactEmail}
@@ -325,13 +328,24 @@ export function HubClient() {
                   >
                     <MediaSlot id={demo.slotId} className="border-x-0 border-t-0" />
                     <div className="flex flex-1 flex-col p-6">
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-                        {demo.label}
-                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider">
+                        <span className="text-[#D94E1F]">{demo.label}</span>
+                        <span className="text-[#111315]/55">{demo.category}</span>
+                      </div>
                       <h3 className="mt-2 font-bricolage text-3xl font-bold">{demo.name}</h3>
                       <p className="mt-2 flex-1 text-base leading-relaxed text-[#111315]/75">
                         {demo.summary}
                       </p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {demo.metrics.map((item) => (
+                          <span
+                            key={item}
+                            className="border border-[#DCD8CE] bg-[#F4F2ED] px-2.5 py-1 font-mono text-[11px] text-[#111315]/80"
+                          >
+                            ✓ {item}
+                          </span>
+                        ))}
+                      </div>
                       <div className="mt-6 flex flex-wrap gap-3">
                         {demo.external ? (
                           <a
@@ -340,7 +354,7 @@ export function HubClient() {
                             rel="noreferrer"
                             className="inline-flex min-h-[44px] items-center bg-[#111315] px-5 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
                           >
-                            Ver en vivo ↗
+                            {demo.primaryCtaLabel}
                           </a>
                         ) : (
                           <button
@@ -348,14 +362,14 @@ export function HubClient() {
                             onClick={() => openPlan("pro", "Referencia: FORJAX Empresas")}
                             className="inline-flex min-h-[44px] items-center bg-[#111315] px-5 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
                           >
-                            Cotizar →
+                            {demo.primaryCtaLabel}
                           </button>
                         )}
                         <Link
                           href={demo.spokeHref}
                           className="inline-flex min-h-[44px] items-center border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#EAE6DC]"
                         >
-                          Ver rubro
+                          {demo.spokeCtaLabel}
                         </Link>
                       </div>
                     </div>
@@ -364,28 +378,43 @@ export function HubClient() {
               ))}
             </div>
 
-            {/* Paletas adaptables compactas */}
-            <div className="mt-10 grid gap-4 md:grid-cols-3">
-              {VAULT_STYLES.map((style) => (
-                <div
-                  key={style.id}
-                  className="flex items-center justify-between gap-4 border border-[#DCD8CE] bg-[#EAE6DC]/55 px-4 py-3.5"
-                >
-                  <div>
-                    <p className="font-bricolage text-base font-bold leading-tight">{style.name}</p>
-                    <p className="text-xs text-[#111315]/65">{style.idealFor}</p>
-                  </div>
-                  <div className="flex shrink-0 gap-1">
-                    {style.swatches.map((hex) => (
-                      <span
-                        key={hex}
-                        className="h-4 w-4 border border-black/15"
-                        style={{ backgroundColor: hex }}
-                      />
-                    ))}
-                  </div>
+            {/* Paletas adaptables (6 estilos base, incluidos 3 pasteles) */}
+            <div className="mt-12 border-t border-[#DCD8CE] pt-8">
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+                    Tu marca, tu identidad
+                  </p>
+                  <h3 className="mt-1 font-bricolage text-2xl font-bold tracking-tight">
+                    Adaptamos paleta y estilo a tu negocio.
+                  </h3>
                 </div>
-              ))}
+                <p className="font-mono text-xs text-[#111315]/60">
+                  6 estilos base · desde sobrios hasta pasteles
+                </p>
+              </div>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {VAULT_STYLES.map((style) => (
+                  <div
+                    key={style.id}
+                    className="flex items-center justify-between gap-4 border border-[#DCD8CE] bg-[#EAE6DC]/55 px-4 py-3.5"
+                  >
+                    <div>
+                      <p className="font-bricolage text-base font-bold leading-tight">{style.name}</p>
+                      <p className="mt-0.5 text-xs text-[#111315]/65">{style.idealFor}</p>
+                    </div>
+                    <div className="flex shrink-0 gap-1">
+                      {style.swatches.map((hex) => (
+                        <span
+                          key={hex}
+                          className="h-5 w-5 border border-black/15"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
