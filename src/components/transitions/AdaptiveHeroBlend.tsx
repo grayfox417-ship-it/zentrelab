@@ -7,6 +7,7 @@ type HeroMode = "p1" | "difference";
 
 interface AdaptiveHeroBlendProps {
   videoMp4: string;
+  secondaryVideoMp4?: string;
   poster: string;
   eyebrow: string;
   titlePrefix: string;
@@ -19,18 +20,16 @@ interface AdaptiveHeroBlendProps {
   onPrimaryCtaClick?: () => void;
 }
 
+const CROSSFADE_MS = 380;
+
 function smoothstep(t: number): number {
   const c = Math.max(0, Math.min(1, t));
   return c * c * (3 - 2 * c);
 }
 
-const FADE_OUT_SEC = 0.7;
-const HOLD_END_SEC = 0.08;
-const HOLD_START_SEC = 0.08;
-const FADE_IN_SEC = 0.65;
-
 export function AdaptiveHeroBlend({
   videoMp4,
+  secondaryVideoMp4,
   poster,
   eyebrow,
   titlePrefix,
@@ -43,15 +42,16 @@ export function AdaptiveHeroBlend({
   onPrimaryCtaClick,
 }: AdaptiveHeroBlendProps) {
   const heroRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const fadeOverlayRef = useRef<HTMLDivElement>(null);
-  const hasWrappedRef = useRef(false);
+  const v0Ref = useRef<HTMLVideoElement>(null);
+  const v1Ref = useRef<HTMLVideoElement>(null);
+  const activeIdxRef = useRef<0 | 1>(0);
   const pastHeroRef = useRef(false);
   const reducedMotionRef = useRef(false);
 
   const [mode, setMode] = useState<HeroMode>("p1");
   const [pastHero, setPastHero] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [secondaryFailed, setSecondaryFailed] = useState(false);
   const [heroFg, setHeroFg] = useState<"#F4F2ED" | "#111315">("#F4F2ED");
   const [scrimOpacity, setScrimOpacity] = useState(0.48);
   const [lumaPct, setLumaPct] = useState<number | null>(null);
@@ -64,13 +64,24 @@ export function AdaptiveHeroBlend({
 
     const applyReduced = () => {
       reducedMotionRef.current = mq.matches;
-      const v = videoRef.current;
+      const v0 = v0Ref.current;
+      const v1 = v1Ref.current;
       if (mq.matches) {
-        if (v) v.pause();
-        if (fadeOverlayRef.current) fadeOverlayRef.current.style.opacity = "0";
+        if (v0) {
+          v0.pause();
+          v0.style.opacity = "1";
+          v0.style.zIndex = "1";
+        }
+        if (v1) {
+          v1.pause();
+          v1.style.opacity = "0";
+          v1.style.zIndex = "0";
+        }
+        activeIdxRef.current = 0;
         hero.style.setProperty("--mapped-progress", "0");
-      } else if (v && !pastHeroRef.current && !document.hidden) {
-        v.play().catch(() => {});
+      } else if (!pastHeroRef.current && !document.hidden) {
+        const cur = activeIdxRef.current === 0 ? v0 : v1;
+        cur?.play().catch(() => {});
       }
     };
 
@@ -108,33 +119,46 @@ export function AdaptiveHeroBlend({
   }, []);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video || videoFailed) return;
+    const v0 = v0Ref.current;
+    const v1 = v1Ref.current;
+    if (!v0 || videoFailed) return;
 
-    hasWrappedRef.current = false;
-    if (fadeOverlayRef.current) fadeOverlayRef.current.style.opacity = "0";
+    const hasDual = Boolean(secondaryVideoMp4 && v1 && !secondaryFailed);
+    if (hasDual && v1 && v1.networkState === 0) {
+      v1.load();
+    }
 
+    const getEl = (idx: 0 | 1) => (idx === 0 ? v0 : v1);
     let rafId = 0;
-    let prevCur = video.currentTime;
-    let lastWrapAt = 0;
+    let fadeStart = 0;
+    let fading = false;
+    let fadeFrom: 0 | 1 = 0;
+    let fadeTo: 0 | 1 = 1;
+    let lastSwitchAt = 0;
 
-    const syncFade = (cur: number, dur: number) => {
-      const overlay = fadeOverlayRef.current;
-      if (!overlay) return;
-      if (reducedMotionRef.current || !Number.isFinite(dur) || dur <= 2) {
-        overlay.style.opacity = "0";
+    const startCrossfade = (toIdx: 0 | 1) => {
+      if (fading) return;
+      const fromIdx = activeIdxRef.current;
+      const fromEl = getEl(fromIdx);
+      const toEl = getEl(toIdx);
+      if (!hasDual || !fromEl || !toEl || fromIdx === toIdx || toEl.readyState < 2) {
+        if (fromEl) {
+          fromEl.currentTime = 0;
+          if (!reducedMotionRef.current) fromEl.play().catch(() => {});
+        }
         return;
       }
-      const fadeOutStart = dur - (FADE_OUT_SEC + HOLD_END_SEC);
-      const fadeOutEnd = dur - HOLD_END_SEC;
-      let alpha = 0;
-      if (cur >= fadeOutEnd) alpha = 1;
-      else if (cur >= fadeOutStart) alpha = smoothstep((cur - fadeOutStart) / FADE_OUT_SEC);
-      else if (hasWrappedRef.current && cur <= HOLD_START_SEC) alpha = 1;
-      else if (hasWrappedRef.current && cur < HOLD_START_SEC + FADE_IN_SEC) {
-        alpha = 1 - smoothstep((cur - HOLD_START_SEC) / FADE_IN_SEC);
-      }
-      overlay.style.opacity = alpha.toFixed(4);
+      fading = true;
+      fadeFrom = fromIdx;
+      fadeTo = toIdx;
+      fadeStart = performance.now();
+      lastSwitchAt = fadeStart;
+      toEl.currentTime = 0;
+      toEl.style.opacity = "0";
+      toEl.style.zIndex = "2";
+      fromEl.style.opacity = "1";
+      fromEl.style.zIndex = "1";
+      toEl.play().catch(() => {});
     };
 
     const tick = (now: number) => {
@@ -142,68 +166,77 @@ export function AdaptiveHeroBlend({
         rafId = 0;
         return;
       }
-      const dur = video.duration;
-      const cur = video.currentTime;
-      if (!video.paused && Number.isFinite(dur) && dur > 2 && cur >= dur - 0.06 && now - lastWrapAt > 500) {
-        lastWrapAt = now;
-        hasWrappedRef.current = true;
-        if (fadeOverlayRef.current) fadeOverlayRef.current.style.opacity = "1";
-        video.currentTime = 0;
-        prevCur = 0;
-      } else {
-        if (Number.isFinite(dur) && dur > 2 && prevCur > dur - 0.5 && cur < 0.5) {
-          hasWrappedRef.current = true;
+      if (fading) {
+        const fromEl = getEl(fadeFrom);
+        const toEl = getEl(fadeTo);
+        const p = smoothstep((now - fadeStart) / CROSSFADE_MS);
+        if (toEl) toEl.style.opacity = p.toFixed(4);
+        if (p >= 1) {
+          if (toEl) {
+            toEl.style.opacity = "1";
+            toEl.style.zIndex = "1";
+          }
+          if (fromEl) {
+            fromEl.style.opacity = "0";
+            fromEl.style.zIndex = "0";
+            fromEl.pause();
+          }
+          activeIdxRef.current = fadeTo;
+          fading = false;
         }
-        syncFade(cur, dur);
-        prevCur = cur;
+      } else if (hasDual && now - lastSwitchAt > 800) {
+        const activeEl = getEl(activeIdxRef.current);
+        if (activeEl && !activeEl.paused) {
+          const dur = activeEl.duration;
+          if (Number.isFinite(dur) && dur > 2 && activeEl.currentTime >= dur - 0.5) {
+            startCrossfade(activeIdxRef.current === 0 ? 1 : 0);
+          }
+        }
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
     const startLoop = () => {
       if (!rafId && !document.hidden && !reducedMotionRef.current) {
-        prevCur = video.currentTime;
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    const onEnded = () => {
-      hasWrappedRef.current = true;
-      if (fadeOverlayRef.current) fadeOverlayRef.current.style.opacity = "1";
-      video.currentTime = 0;
-      if (!reducedMotionRef.current) video.play().catch(() => {});
-    };
+    const onEnded0 = () => startCrossfade(hasDual ? 1 : 0);
+    const onEnded1 = () => startCrossfade(0);
 
     const onVisibility = () => {
       if (document.hidden) {
         if (rafId) window.cancelAnimationFrame(rafId);
         rafId = 0;
       } else if (!reducedMotionRef.current) {
-        video.play().catch(() => {});
+        const cur = getEl(activeIdxRef.current);
+        cur?.play().catch(() => {});
         startLoop();
       }
     };
 
     if (!reducedMotionRef.current) {
-      video.play().catch(() => {});
+      const cur = getEl(activeIdxRef.current);
+      cur?.play().catch(() => {});
       startLoop();
     }
-    video.addEventListener("ended", onEnded);
-    video.addEventListener("canplay", startLoop);
+    v0.addEventListener("ended", onEnded0);
+    v0.addEventListener("canplay", startLoop);
+    v1?.addEventListener("ended", onEnded1);
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
-      if (fadeOverlayRef.current) fadeOverlayRef.current.style.opacity = "0";
-      video.removeEventListener("ended", onEnded);
-      video.removeEventListener("canplay", startLoop);
+      v0.removeEventListener("ended", onEnded0);
+      v0.removeEventListener("canplay", startLoop);
+      v1?.removeEventListener("ended", onEnded1);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [videoFailed, videoMp4]);
+  }, [videoFailed, secondaryFailed, videoMp4, secondaryVideoMp4]);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video || videoFailed) return;
+    if (videoFailed) return;
     const canvas = document.createElement("canvas");
     canvas.width = 16;
     canvas.height = 9;
@@ -216,7 +249,8 @@ export function AdaptiveHeroBlend({
     let lastScrim = 0.48;
 
     const id = window.setInterval(() => {
-      if (video.readyState < 2 || pastHeroRef.current || document.hidden || reducedMotionRef.current) {
+      const video = activeIdxRef.current === 0 ? v0Ref.current : v1Ref.current;
+      if (!video || video.readyState < 2 || pastHeroRef.current || document.hidden || reducedMotionRef.current) {
         return;
       }
       try {
@@ -251,6 +285,7 @@ export function AdaptiveHeroBlend({
 
   const isDiff = mode === "difference";
   const headerDiff = isDiff && !pastHero;
+  const videoFilter = isDiff ? "contrast-[1.22] saturate-[1.18]" : "contrast-[1.06] saturate-[0.95]";
 
   return (
     <>
@@ -338,32 +373,44 @@ export function AdaptiveHeroBlend({
           {videoFailed ? (
             <img src={poster} alt="" className="h-full w-full object-cover" />
           ) : (
-            <video
-              ref={videoRef}
-              autoPlay
-              loop
-              muted
-              playsInline
-              disablePictureInPicture
-              preload="auto"
-              poster={poster}
-              className={`block h-full w-full object-cover ${
-                isDiff ? "contrast-[1.22] saturate-[1.18]" : "contrast-[1.06] saturate-[0.95]"
-              }`}
-            >
-              <source src={videoMp4} type="video/mp4" onError={() => setVideoFailed(true)} />
-            </video>
+            <>
+              <video
+                ref={v0Ref}
+                autoPlay
+                loop
+                muted
+                playsInline
+                disablePictureInPicture
+                preload="auto"
+                poster={poster}
+                style={{ opacity: 1, zIndex: 1 }}
+                className={`absolute inset-0 block h-full w-full object-cover will-change-[opacity] ${videoFilter}`}
+              >
+                <source src={videoMp4} type="video/mp4" onError={() => setVideoFailed(true)} />
+              </video>
+              {secondaryVideoMp4 && !secondaryFailed ? (
+                <video
+                  ref={v1Ref}
+                  loop
+                  muted
+                  playsInline
+                  disablePictureInPicture
+                  preload="auto"
+                  style={{ opacity: 0, zIndex: 0 }}
+                  className={`absolute inset-0 block h-full w-full object-cover will-change-[opacity] ${videoFilter}`}
+                >
+                  <source
+                    src={secondaryVideoMp4}
+                    type="video/mp4"
+                    onError={() => setSecondaryFailed(true)}
+                  />
+                </video>
+              ) : null}
+            </>
           )}
 
           <div
-            ref={fadeOverlayRef}
-            data-hero-fade-overlay="true"
-            style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 z-[1] bg-black will-change-[opacity] motion-reduce:hidden"
-          />
-
-          <div
-            className="absolute inset-0 z-[2] transition-opacity duration-300"
+            className="absolute inset-0 z-[3] transition-opacity duration-300"
             style={{
               background:
                 "linear-gradient(to top, rgba(17, 19, 21, 0.78) 0%, rgba(17, 19, 21, 0.36) 48%, rgba(17, 19, 21, 0.24) 100%)",
@@ -372,7 +419,7 @@ export function AdaptiveHeroBlend({
           />
 
           <div
-            className="absolute inset-0 z-[3] bg-[#111315]"
+            className="absolute inset-0 z-[4] bg-[#111315]"
             style={{ opacity: "calc(var(--mapped-progress, 0) * 0.68)" }}
           />
         </div>

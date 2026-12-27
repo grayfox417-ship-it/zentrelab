@@ -71,6 +71,7 @@ export function HubV2Client() {
 
       <AdaptiveHeroBlend
         videoMp4="/media/hero-main.mp4"
+        secondaryVideoMp4="/media/about-lab-nodes.mp4"
         poster="/media/hero-main-poster.webp"
         eyebrow="01 / Laboratorio web · Chile · 100% remoto"
         titlePrefix="Páginas web hechas para "
