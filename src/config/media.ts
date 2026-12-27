@@ -60,7 +60,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     allowAudio: false,
     seamlessLoop: true,
     fadeToBlackLoop: true,
-    alt: "Consola Zentrelab conectada a cuatro nodos ópticos con tarjetas Carga < 1s, Checkout directo y Hosting $0/mes",
+    alt: "Consola Zentrelab conectada a cuatro nodos ópticos con tarjetas Carga < 1s, Checkout directo y Sin arriendo mensual",
     label: "HERO · SHOWCASE",
     spec: {
       desktopSize: "696×392 px (aspect-video 16:9)",
@@ -195,7 +195,7 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     aspectClass: "aspect-[16/10]",
     sizes: "(min-width: 1024px) 44vw, 86vw",
     priority: false,
-    alt: "Bloque editorial Hosting $0/mes junto a escalera de bloques representando reducción de costos fijos",
+    alt: "Bloque editorial Sin arriendo mensual junto a escalera de bloques representando reducción de costos fijos",
     label: "AHORRO · 01",
     spec: {
       desktopSize: "480×300 px",

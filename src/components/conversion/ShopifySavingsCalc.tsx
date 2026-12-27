@@ -148,7 +148,7 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
       >
         <span className="inline-flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-sm bg-[#D94E1F]" aria-hidden="true" />
-          <span>Pago único Zentrelab · $0 en Año 2</span>
+          <span>Pago único Zentrelab · Sin arriendo en Año 2</span>
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-sm bg-[#111315]/45" aria-hidden="true" />
@@ -177,12 +177,12 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
                 </span>
               </div>
               <p className="mt-1 font-mono text-xs text-white/70">
-                Al mes: <strong className="text-[#F6B094]">$0</strong> · Año 1:{" "}
+                Al mes plataforma: <strong className="text-[#F6B094]">$0</strong> · Año 1:{" "}
                 <strong className="text-white">{formatClp(selectedPlan.oneTimeClp)}</strong>
                 {isTwoYears ? (
                   <>
                     {" "}
-                    · Año 2: <strong className="text-[#F6B094]">$0</strong>
+                    · Año 2 plataforma: <strong className="text-[#F6B094]">$0</strong>
                   </>
                 ) : null}
               </p>
@@ -206,7 +206,7 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
               />
             </div>
             <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-semibold text-[#F6B094]">
-              {isTwoYears ? "Ya es tuya — $0 en Año 2" : "Sin arriendo mensual"}
+              {isTwoYears ? "Sin arriendo de plataforma en Año 2" : "Sin arriendo mensual"}
             </span>
           </div>
         </article>
@@ -277,8 +277,8 @@ export function ShopifySavingsCalc({ theme }: ShopifySavingsCalcProps) {
           Con {selectedPlan.name} ahorras entre {formatClp(minSaving)} y{" "}
           {formatClp(maxSaving)} en {isTwoYears ? "2 años" : "1 año"}.
         </p>
-        <p className={`max-w-xs text-xs leading-relaxed ${styles.muted}`}>
-          Pagas una sola vez. Sin mensualidades en dólares y tu web queda 100% a tu nombre.
+        <p className={`max-w-sm text-xs leading-relaxed ${styles.muted}`}>
+          Valores referenciales en CLP. Dominio, pasarela e infraestructura externa según tráfico corren directo a nombre del cliente.
         </p>
       </div>
     </div>

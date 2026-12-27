@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { formatClp, getPlanById, type PlanId } from "@/config/oferta";
+import { captureAndGetUtms } from "@/lib/utm";
 import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { ScopeCheckbox } from "@/components/conversion/ScopeCheckbox";
 
@@ -40,7 +41,7 @@ declare global {
         }) => Promise<{ id: string }>;
       };
       getPaymentMethods: (opts: { bin: string }) => Promise<{
-        results?: Array<{ id?: string; name?: string }>;
+        results?: Array<{ id?: string; name?: string; payment_type_id?: string }>;
       }>;
     };
   }
@@ -66,6 +67,10 @@ export function EmbeddedCheckoutDrawer({
   const [business, setBusiness] = useState("");
   const [installments, setInstallments] = useState("1");
   const [paymentMethodId, setPaymentMethodId] = useState("visa");
+  const [paymentTypeId, setPaymentTypeId] = useState<
+    "credit_card" | "debit_card" | "prepaid_card"
+  >("credit_card");
+  const [utms, setUtms] = useState({ utmSource: "", utmCampaign: "" });
 
   const mpInstanceRef = useRef<InstanceType<NonNullable<Window["MercadoPago"]>> | null>(null);
   const mountedRef = useRef(false);
@@ -79,6 +84,7 @@ export function EmbeddedCheckoutDrawer({
     if (!open) return;
     setScopeAccepted(false);
     setFeedback(null);
+    setUtms(captureAndGetUtms());
     fetch("/api/checkout-config", { cache: "no-store" })
       .then((r) => r.json())
       .then((data: CheckoutConfigState) => setCfg(data))
@@ -122,6 +128,8 @@ export function EmbeddedCheckoutDrawer({
     }
     if (mountedRef.current) return;
 
+    let fieldsToUnmount: Array<{ unmount?: () => void }> = [];
+
     try {
       const mp = new window.MercadoPago(cfg.mpPublicKey, { locale: "es-CL" });
       mpInstanceRef.current = mp;
@@ -129,6 +137,7 @@ export function EmbeddedCheckoutDrawer({
       const cardNumber = mp.fields.create("cardNumber", { placeholder: "Número de tarjeta" });
       const expirationDate = mp.fields.create("expirationDate", { placeholder: "MM/AA" });
       const securityCode = mp.fields.create("securityCode", { placeholder: "CVV" });
+      fieldsToUnmount = [cardNumber, expirationDate, securityCode];
 
       cardNumber.mount("mp-card-number");
       expirationDate.mount("mp-expiration-date");
@@ -139,8 +148,15 @@ export function EmbeddedCheckoutDrawer({
         if (bin.length >= 6) {
           try {
             const pm = await mp.getPaymentMethods({ bin });
-            const firstId = pm.results?.[0]?.id;
-            if (firstId) setPaymentMethodId(firstId);
+            const first = pm.results?.[0];
+            if (first?.id) setPaymentMethodId(first.id);
+            if (
+              first?.payment_type_id === "credit_card" ||
+              first?.payment_type_id === "debit_card" ||
+              first?.payment_type_id === "prepaid_card"
+            ) {
+              setPaymentTypeId(first.payment_type_id);
+            }
           } catch {}
         }
       });
@@ -154,6 +170,11 @@ export function EmbeddedCheckoutDrawer({
     }
 
     return () => {
+      for (const field of fieldsToUnmount) {
+        try {
+          field.unmount?.();
+        } catch {}
+      }
       mountedRef.current = false;
     };
   }, [open, sdkReady, isDirectPayPlan, cfg?.mpPublicKey]);
@@ -181,6 +202,7 @@ export function EmbeddedCheckoutDrawer({
             scopeAccepted: true,
             token: tokenResp.id,
             paymentMethodId,
+            paymentTypeId,
             installments: Number(installments) || 1,
             buyerName,
             buyerEmail,
@@ -210,17 +232,26 @@ export function EmbeddedCheckoutDrawer({
         return;
       }
 
+      const currentUtms = captureAndGetUtms();
       const leadRes = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           planId: activePlan.id,
+          planInteres: activePlan.name,
           scopeAccepted: true,
           name: buyerName,
+          nombre: buyerName,
           email: buyerEmail,
           phone: buyerPhone,
+          telefono: buyerPhone,
+          contacto: buyerPhone || buyerEmail,
           business,
           summary: qualifierSummary || activePlan.name,
+          rubroONota: [business, qualifierSummary || activePlan.name].filter(Boolean).join(" · "),
+          origenCanal: "web",
+          utmSource: currentUtms.utmSource,
+          utmCampaign: currentUtms.utmCampaign,
         }),
       });
       const leadJson = (await leadRes.json()) as { ok?: boolean; message?: string; error?: string };
@@ -242,11 +273,23 @@ export function EmbeddedCheckoutDrawer({
     }
   };
 
-  const waQuery = activePlan
-    ? `/wa?plan=${encodeURIComponent(activePlan.name)}&msg=${encodeURIComponent(
-        `Hola Zentrelab, me interesa ${activePlan.name}.${qualifierSummary ? ` Filtro: ${qualifierSummary}` : ""}`
-      )}`
-    : "/wa";
+  const waQuery = (() => {
+    if (!activePlan) return "/wa?src=prefiltro";
+    const params = new URLSearchParams({
+      src: "prefiltro",
+      plan: activePlan.name,
+      msg: `Hola Zentrelab, me interesa ${activePlan.name}.${qualifierSummary ? ` Filtro: ${qualifierSummary}` : ""}`,
+    });
+    if (buyerName.trim()) params.set("nombre", buyerName.trim());
+    if (buyerPhone.trim() || buyerEmail.trim()) {
+      params.set("contacto", buyerPhone.trim() || buyerEmail.trim());
+    }
+    const note = [business.trim(), qualifierSummary.trim()].filter(Boolean).join(" · ");
+    if (note) params.set("nota", note);
+    if (utms.utmSource) params.set("utm_source", utms.utmSource);
+    if (utms.utmCampaign) params.set("utm_campaign", utms.utmCampaign);
+    return `/wa?${params.toString()}`;
+  })();
 
   return (
     <NativeDrawer

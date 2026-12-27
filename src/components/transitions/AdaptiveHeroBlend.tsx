@@ -15,6 +15,7 @@ interface AdaptiveHeroBlendProps {
   primaryCtaHref: string;
   secondaryCtaLabel: string;
   secondaryCtaHref: string;
+  microText?: string;
   onPrimaryCtaClick?: () => void;
 }
 
@@ -37,6 +38,7 @@ export function AdaptiveHeroBlend({
   primaryCtaHref,
   secondaryCtaLabel,
   secondaryCtaHref,
+  microText,
   onPrimaryCtaClick,
 }: AdaptiveHeroBlendProps) {
   const heroRef = useRef<HTMLElement>(null);
@@ -391,7 +393,7 @@ export function AdaptiveHeroBlend({
           ["--text-halo" as string]: 0.58,
           clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
         }}
-        className="relative flex h-[100svh] max-h-[980px] min-h-[580px] w-full flex-col justify-end overflow-hidden px-[clamp(20px,3.5vw,56px)] pb-[clamp(82px,9vw,112px)] pt-[96px]"
+        className="relative flex h-[100svh] max-h-[980px] min-h-[580px] w-full flex-col justify-end overflow-hidden px-[clamp(20px,3.5vw,56px)] pb-[clamp(36px,5.5vw,76px)] pt-[96px]"
       >
         <div
           aria-hidden="true"
@@ -504,11 +506,11 @@ export function AdaptiveHeroBlend({
               fontWeight: 480,
               textShadow: "0 2px 16px rgba(17, 19, 21, var(--hero-shadow-alpha, 0.55))",
             }}
-            className="mt-5 max-w-[50ch] text-[clamp(15px,1.35vw,18px)] leading-relaxed transition-[color] duration-200"
+            className="mt-4 max-w-[60ch] text-[clamp(14px,1.2vw,16.5px)] leading-relaxed transition-[color] duration-200"
           >
             {subtitle}
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             <a
               href={primaryCtaHref}
               onClick={onPrimaryCtaClick}
@@ -523,6 +525,9 @@ export function AdaptiveHeroBlend({
               {secondaryCtaLabel}
             </a>
           </div>
+          {microText ? (
+            <p className="mt-4 font-mono text-[11px] tracking-wide opacity-80">{microText}</p>
+          ) : null}
         </div>
       </section>
     </>

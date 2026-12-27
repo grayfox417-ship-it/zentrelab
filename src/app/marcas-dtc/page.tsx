@@ -5,7 +5,7 @@ import { buildSpokeJsonLd, safeJsonLd } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Marcas DTC (1–15 SKUs)",
   description:
-    "Sitios de conversión directa para marcas de productos físicos en Chile con la pasarela de pagos que elijas y alojamiento inicial $0/mes.",
+    "Sitios de conversión directa para marcas de productos físicos en Chile con la pasarela de pagos que elijas, sin arriendos mensuales de plataforma.",
   alternates: {
     canonical: "/marcas-dtc",
   },

@@ -120,6 +120,7 @@ export function CategoryHoverListing({
                 className="col-start-2 text-left font-mono lg:col-start-auto lg:text-right"
               >
                 <span className="block whitespace-nowrap text-[clamp(15px,1.45vw,20px)] font-semibold">
+                  {plan.pricePrefix ?? ""}
                   {formatClp(plan.founderPriceClp)}
                 </span>
                 <span className="mt-0.5 block whitespace-nowrap text-[11.5px] line-through opacity-55">
@@ -136,7 +137,7 @@ export function CategoryHoverListing({
                 zIndex: zMap[plan.id] ?? 12,
                 clipPath: isActive && !isOpen ? "inset(0 0 0% 0)" : "inset(0 0 100% 0)",
               }}
-              className={`pointer-events-none absolute right-[clamp(170px,15vw,210px)] hidden aspect-[16/10] w-[clamp(150px,12.5vw,180px)] -translate-y-1/2 overflow-hidden rounded-lg border border-[#F4F2ED]/25 bg-[#111315] shadow-[0_20px_44px_rgba(17,19,21,0.28)] transition-[clip-path,opacity] duration-300 ease-[cubic-bezier(0.5,0,0,1)] lg:block motion-reduce:transition-none ${
+              className={`pointer-events-none absolute right-[clamp(195px,16.5vw,235px)] hidden aspect-[16/10] w-[clamp(150px,12.5vw,180px)] -translate-y-1/2 overflow-hidden rounded-lg border border-[#F4F2ED]/25 bg-[#111315] shadow-[0_20px_44px_rgba(17,19,21,0.28)] transition-[clip-path,opacity] duration-300 ease-[cubic-bezier(0.5,0,0,1)] lg:block motion-reduce:transition-none ${
                 isActive && !isOpen ? "opacity-100" : "opacity-0"
               }`}
             >
@@ -166,7 +167,9 @@ export function CategoryHoverListing({
                   <div>
                     <p className="mb-2.5 text-[15px] leading-relaxed text-[#F4F2ED]/90">
                       <strong className="font-semibold text-white">{plan.subtitle}</strong>{" "}
-                      <span className="text-[#F4F2ED]/65">{plan.skuScope}.</span>
+                      <span className="text-[#F4F2ED]/65">
+                        {plan.skuScope.endsWith(":") ? plan.skuScope : `${plan.skuScope}.`}
+                      </span>
                     </p>
                     <ul className="grid gap-1.5 text-[13.5px] text-[#F4F2ED]/80">
                       {plan.features.map((feat) => (

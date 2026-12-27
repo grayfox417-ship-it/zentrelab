@@ -27,6 +27,10 @@ import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
 import { ShopifySavingsCalc } from "@/components/conversion/ShopifySavingsCalc";
 import { SavingsCarousel } from "@/components/conversion/SavingsCarousel";
 import { QualifierFlow } from "@/components/conversion/QualifierFlow";
+import {
+  CalBookingModal,
+  getConfiguredCalUrl,
+} from "@/components/conversion/CalBookingModal";
 import { EmbeddedCheckoutDrawer } from "@/components/checkout/EmbeddedCheckoutDrawer";
 
 const PLAN_PREVIEWS: Record<PlanId, string> = {
@@ -64,10 +68,37 @@ const FEATURED_WORKS: FeaturedWorkItem[] = [
 ];
 
 const HOW_IT_WORKS_STEPS = [
-  { code: "01", title: "Diseño", hint: "Rápida en móvil" },
-  { code: "02", title: "Pagos", hint: "Cobro directo" },
-  { code: "03", title: "Automatización", hint: "Avisos al instante" },
-  { code: "04", title: "Control", hint: "Tus números" },
+  { code: "01", title: "Atrae", hint: "Google, Instagram, TikTok o campañas" },
+  { code: "02", title: "Convence", hint: "Estándar profesional para facilitar decisión" },
+  { code: "03", title: "Convierte", hint: "Pagos online, agenda y pre-filtro WhatsApp" },
+  { code: "04", title: "Controla", hint: "Pedidos, avisos y prospectos en tu panel" },
+] as const;
+
+const DIFFERENTIATOR_BLOCKS = [
+  {
+    code: "01",
+    title: "Sin arriendo de plataforma",
+    detail:
+      "Pago único por el desarrollo, sin mensualidades fijas de plataforma ni comisiones extra por venta.",
+  },
+  {
+    code: "02",
+    title: "Todo a tu nombre",
+    detail:
+      "Dominio, cuentas, cobros y operación quedan registrados directamente a nombre de tu negocio.",
+  },
+  {
+    code: "03",
+    title: "Diseñada para móvil",
+    detail:
+      "Carga veloz y recorrido simple en celular para que las visitas de redes y campañas no se pierdan.",
+  },
+  {
+    code: "04",
+    title: "Libertad para cobrar",
+    detail:
+      "Mercado Pago o Webpay según la afiliación de tu negocio; las comisiones corresponden únicamente a la pasarela.",
+  },
 ] as const;
 
 function isDarkHex(hex: string): boolean {
@@ -82,11 +113,13 @@ function isDarkHex(hex: string): boolean {
 export function HubV2Client() {
   const [drawerPlanId, setDrawerPlanId] = useState<PlanId | null>(null);
   const [qualifierSummary, setQualifierSummary] = useState("");
+  const [calModalOpen, setCalModalOpen] = useState(false);
   const [activeReelStep, setActiveReelStep] = useState<0 | 1 | 2 | 3>(0);
   const [selectedStyleId, setSelectedStyleId] = useState<string>(VAULT_STYLES[0].id);
   const [activeVertical, setActiveVertical] = useState<"marcas-dtc" | "servicios-industriales">(
     "marcas-dtc"
   );
+  const calUrl = getConfiguredCalUrl();
 
   const activeStyle =
     VAULT_STYLES.find((style) => style.id === selectedStyleId) ?? VAULT_STYLES[0];
@@ -106,19 +139,20 @@ export function HubV2Client() {
     <div className="min-h-screen bg-[#F4F2ED] font-jakarta text-[#111315]">
       <ScrollProgress wrapperClassName="z-[70]" className="bg-[#D94E1F]" />
 
-      {/* 1. HERO (sin cambios de contenido) */}
+      {/* 1. HERO */}
       <AdaptiveHeroBlend
         videoMp4="/media/hero-main.mp4"
         secondaryVideoMp4="/media/about-lab-nodes.mp4"
         poster="/media/hero-main-poster.webp"
-        eyebrow="01 / Laboratorio web · Chile · 100% remoto"
+        eyebrow="ESTUDIO WEB · CHILE · 100% REMOTO"
         titlePrefix="Páginas web hechas para "
         titleAccent="vender."
-        subtitle="Pago único, $0/mes inicial y todo a tu nombre. Rápidas en celular, con pagos integrados y panel privado."
+        subtitle="No necesitas otra página bonita. Necesitas un sistema web que trabaje para tu negocio: muestra tus productos, recibe pagos, ordena tus prospectos y agenda reuniones. Rápida en celular, conectada a tu operación y 100% a tu nombre. Pago único por desarrollo, sin arriendos mensuales de plataforma ni comisiones por venta."
         primaryCtaLabel="Ver planes Fundador"
         primaryCtaHref="#planes"
-        secondaryCtaLabel="Explorar casos"
+        secondaryCtaLabel="Explorar proyectos reales"
         secondaryCtaHref="#casos"
+        microText="Dominio y cuentas a tu nombre · Alcance definido · 2 rondas de ajustes"
       />
 
       <main className="relative z-20 bg-[#F4F2ED] text-[#111315]">
@@ -133,17 +167,14 @@ export function HubV2Client() {
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
                 <span className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
-                  02 / Así funciona Zentrelab
+                  DE LA VISITA A LA VENTA
                 </span>
                 <h2 className="mt-0.5 font-bricolage text-xl font-bold leading-tight tracking-tight sm:text-2xl lg:text-[26px]">
-                  Diseño, pagos, automatización y control.
+                  Tu web no solo muestra tu negocio. Lo pone en movimiento.
                 </h2>
-                <p className="mt-1 max-w-2xl text-xs text-[#111315]/70 sm:text-sm lg:mt-0.5">
-                  Una sola central conecta las 4 piezas de tu negocio sin que nada se trabe.
-                </p>
               </div>
               <span className="font-mono text-[10px] uppercase tracking-wider text-[#111315]/55 sm:text-[11px]">
-                Consola • 4 nodos
+                01 — Atrae · 04 — Controla
               </span>
             </div>
 
@@ -174,7 +205,7 @@ export function HubV2Client() {
                         isActive ? "text-[#FF8A5C]" : "text-[#D94E1F]"
                       }`}
                     >
-                      {step.code}
+                      {step.code} —
                     </span>
                     <div className="min-w-0 leading-snug">
                       <p className="font-bricolage text-sm font-bold leading-tight text-white">
@@ -192,6 +223,9 @@ export function HubV2Client() {
                 );
               })}
             </div>
+            <p className="mt-2.5 text-center font-mono text-xs font-medium text-[#111315]/75">
+              Una web. Tu operación conectada. Tu negocio bajo control.
+            </p>
           </div>
         </section>
 
@@ -203,27 +237,54 @@ export function HubV2Client() {
           <span id="demos" className="scroll-mt-[72px]" />
           <div className="mx-auto max-w-[1380px] px-[clamp(20px,3.5vw,56px)]">
             <FeaturedWorkList
-              eyebrow="03 / Casos reales"
-              title="Sistemas en producción."
-              hint="fwp-24b y FORJAX funcionando como demostración real de capacidad."
+              eyebrow="PROYECTOS EN PRODUCCIÓN"
+              title="No vendemos promesas. Mira lo que construimos."
+              hint="Proyectos reales en producción con arquitectura propia."
               items={FEATURED_WORKS}
             />
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/marcas-dtc"
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#111315] px-5 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              <article className="flex flex-col justify-between gap-4 border border-[#CFC9BC] bg-white/75 p-6">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+                    CASO 01 — FWP-24B
+                  </p>
+                  <h3 className="mt-1 font-bricolage text-2xl font-bold text-[#111315]">
+                    E-commerce · Venta directa
+                  </h3>
+                </div>
+                <a
+                  href={SITE_CONFIG.demoUrls.fwp24b}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] w-fit items-center rounded-full bg-[#111315] px-5 font-mono text-xs uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
                 >
-                  Solución para tiendas →
-                </Link>
+                  Explorar tienda en vivo →
+                </a>
+              </article>
+
+              <article className="flex flex-col justify-between gap-4 border border-[#CFC9BC] bg-white/75 p-6">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+                    CASO 02 — FORJAX
+                  </p>
+                  <h3 className="mt-1 font-bricolage text-2xl font-bold text-[#111315]">
+                    Sitio corporativo · Servicios industriales
+                  </h3>
+                </div>
                 <Link
                   href="/servicios-industriales"
-                  className="inline-flex min-h-[44px] items-center rounded-full border-[1.5px] border-[#111315] px-5 font-mono text-xs uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#EAE6DC]"
+                  className="inline-flex min-h-[44px] w-fit items-center rounded-full border-[1.5px] border-[#111315] px-5 font-mono text-xs uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
                 >
-                  Solución para empresas →
+                  Explorar proyecto →
                 </Link>
-              </div>
+              </article>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+              <p className="font-bricolage text-lg font-semibold text-[#111315]/85">
+                Tu negocio puede ser el próximo proyecto en producción.
+              </p>
               <CopyToClipboard
                 value={SITE_CONFIG.publicContactEmail}
                 label="Copiar correo"
@@ -242,10 +303,10 @@ export function HubV2Client() {
             <div className="mb-[clamp(28px,4vw,44px)] flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="mb-2.5 font-mono text-xs font-medium uppercase tracking-[0.09em] text-[#D94E1F]">
-                  04 / Planes Fundador
+                  SOLUCIONES CON ALCANCE DEFINIDO
                 </p>
                 <h2 className="font-bricolage text-[clamp(2rem,4.4vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.03em]">
-                  Elige tu escala.
+                  Elige la solución que necesita tu negocio.
                 </h2>
               </div>
               <p className="max-w-[34ch] text-sm leading-relaxed text-[#4f5258]">
@@ -271,9 +332,14 @@ export function HubV2Client() {
               ))}
             </div>
 
-            <p className="mt-4 text-center font-mono text-xs leading-relaxed text-[#111315]/70">
+            <p className="mt-4 text-center font-mono text-xs leading-relaxed text-[#111315]/75">
+              Precios netos en pesos chilenos. Los plazos comienzan una vez recibido el material
+              completo. Dominio, comisiones de pasarela e infraestructura o plataformas externas de
+              terceros corren directamente en cuentas a nombre del cliente.
+            </p>
+            <p className="mt-2 text-center font-mono text-[11px] text-[#111315]/60">
               Mantención opcional:{" "}
-              <strong className="text-[#111315]">$45.000/mes</strong> sin amarras.
+              <strong className="text-[#111315]">$45.000 CLP netos/mes</strong> sin amarras.
             </p>
           </div>
         </section>
@@ -287,10 +353,10 @@ export function HubV2Client() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="font-mono text-xs font-medium uppercase tracking-[0.09em] text-[#D94E1F]">
-                  05 / Estilos y personalización
+                  DISEÑO CON IDENTIDAD PROPIA
                 </p>
                 <h2 className="mt-2 font-bricolage text-[clamp(2rem,4.4vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.03em]">
-                  Tu marca, no una web genérica.
+                  Tu marca no tiene por qué parecerse a todas las demás.
                 </h2>
               </div>
               <p className="max-w-[36ch] text-sm leading-relaxed text-[#4f5258]">
@@ -439,7 +505,7 @@ export function HubV2Client() {
 
         {/* 6. DIFERENCIADORES Y AHORRO (NO usar overflow-hidden para preservar sticky de AboutLabSection) */}
         <div id="diferenciadores" className="scroll-mt-[72px]">
-          <AboutLabSection eyebrow="06 / Diferenciadores" />
+          <AboutLabSection eyebrow="UNA INVERSIÓN, NO OTRO ARRIENDO" />
 
           <section
             id="calculadora"
@@ -449,13 +515,44 @@ export function HubV2Client() {
               <RevealOnScroll>
                 <div className="mb-8">
                   <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                    06 / Ahorro real
+                    UNA INVERSIÓN, NO OTRO ARRIENDO
                   </span>
                   <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
-                    Paga una vez, no todos los meses.
+                    Deja de pagar por mantener una web alquilada.
                   </h2>
                 </div>
-                <ShopifySavingsCalc theme="mineral" />
+
+                <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {DIFFERENTIATOR_BLOCKS.map((item) => (
+                    <article
+                      key={item.code}
+                      className="flex flex-col border border-[#CFC9BC] bg-white/80 p-5"
+                    >
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#D94E1F]">
+                        {item.code} — {item.title}
+                      </p>
+                      <p className="mt-2 text-sm leading-relaxed text-[#111315]/75">
+                        {item.detail}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#DCD8CE] pt-8">
+                  <h3 className="font-bricolage text-2xl font-bold tracking-tight sm:text-3xl">
+                    ¿Cuánto te cuesta mantener tu web durante dos años?
+                  </h3>
+                  <a
+                    href="#comparador-inversion"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-[#111315] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
+                  >
+                    Comparar mi inversión →
+                  </a>
+                </div>
+
+                <div id="comparador-inversion" className="scroll-mt-24">
+                  <ShopifySavingsCalc theme="mineral" />
+                </div>
                 <SavingsCarousel className="mt-10" />
               </RevealOnScroll>
             </div>
@@ -469,18 +566,28 @@ export function HubV2Client() {
         >
           <div className="mx-auto max-w-5xl px-5 sm:px-8">
             <RevealOnScroll>
-              <div className="mb-8">
-                <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                  07 / Recomendador y dudas
-                </span>
-                <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
-                  Elige con claridad antes de reservar.
-                </h2>
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
+                    RECOMENDADOR Y DUDAS
+                  </span>
+                  <h2 className="mt-2 font-bricolage text-4xl font-bold tracking-tight sm:text-5xl">
+                    ¿Qué plan necesita realmente tu negocio?
+                  </h2>
+                </div>
+                <a
+                  href="#qualifier-box"
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#111315] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
+                >
+                  Encontrar mi plan →
+                </a>
               </div>
-              <QualifierFlow
-                theme="mineral"
-                onSelectPlan={(planId, summary) => openPlan(planId, summary)}
-              />
+              <div id="qualifier-box" className="scroll-mt-24">
+                <QualifierFlow
+                  theme="mineral"
+                  onSelectPlan={(planId, summary) => openPlan(planId, summary)}
+                />
+              </div>
             </RevealOnScroll>
 
             <div id="faqs" className="scroll-mt-20 mt-16 border-t border-[#CFC9BC] pt-12">
@@ -489,7 +596,7 @@ export function HubV2Client() {
                   Preguntas frecuentes
                 </span>
                 <h3 className="mt-2 font-bricolage text-3xl font-bold tracking-tight sm:text-4xl">
-                  Preguntas cortas.
+                  Respuestas claras antes de partir.
                 </h3>
               </RevealOnScroll>
               <div className="mt-6 divide-y divide-[#CFC9BC] border-y border-[#CFC9BC]">
@@ -525,14 +632,14 @@ export function HubV2Client() {
                 <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
                 <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
               </span>
-              08 / Reserva
+              TU NEGOCIO PUEDE DAR EL SIGUIENTE PASO
             </span>
             <h2 className="mt-5 font-bricolage text-[clamp(2.2rem,5vw,4.2rem)] font-semibold leading-[1.01] tracking-[-0.03em]">
-              Congela tu Cupo Fundador hoy.
+              Construyamos una web que trabaje para tu negocio.
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">
-              Reserva 50% en Pack Base y Embudo Pro, o evaluación directa en Pack Gran Escala.
-              Dominio, cuentas y pagos quedan 100% a tu nombre.
+              Agenda una evaluación de 15 minutos o cuéntanos qué vendes y cómo operas.
+              Definiremos el plan adecuado y un alcance claro antes de comenzar.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -541,27 +648,26 @@ export function HubV2Client() {
                 onClick={() => openPlan("pro", "Cierre 08 / Reserva")}
                 className="inline-flex min-h-[50px] items-center justify-center rounded-full bg-[#D94E1F] px-7 text-[14px] font-semibold text-[#F4F2ED] transition-[transform,background-color] duration-200 hover:-translate-y-px hover:bg-[#B83E16] motion-reduce:transform-none motion-reduce:transition-none"
               >
-                Reservar Embudo Pro ($550.000) →
+                Quiero mi web →
               </button>
               <button
                 type="button"
-                onClick={() => openPlan("base", "Cierre 08 / Reserva")}
+                onClick={() => {
+                  if (calUrl) {
+                    setCalModalOpen(true);
+                  } else {
+                    openPlan("pro", "Solicitud evaluación de 15 min");
+                  }
+                }}
                 className="inline-flex min-h-[50px] items-center justify-center rounded-full border-[1.5px] border-white/40 px-6 text-[14px] font-semibold text-[#F4F2ED] transition-colors hover:border-white hover:bg-white/10"
               >
-                Reservar Pack Base ($350.000) →
-              </button>
-              <button
-                type="button"
-                onClick={() => openPlan("masivo", "Cierre 08 / Reserva")}
-                className="inline-flex min-h-[50px] items-center justify-center rounded-full border border-white/25 bg-white/5 px-6 text-[14px] font-semibold text-white/90 transition-colors hover:border-[#D94E1F] hover:text-white"
-              >
-                Evaluar Gran Escala
+                Agendar evaluación de 15 min →
               </button>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
-                href="/wa"
+                href="/wa?src=prefiltro&plan=Evaluaci%C3%B3n+15+min"
                 prefetch={false}
                 className="inline-flex min-h-[44px] items-center rounded-full border border-white/20 px-5 font-mono text-xs uppercase tracking-wider text-white/80 transition-colors hover:border-white hover:text-white"
               >
@@ -574,14 +680,22 @@ export function HubV2Client() {
               />
             </div>
 
-            <p className="mt-6 font-mono text-[11px] text-white/50">
-              Valores netos CLP · 2 rondas cerradas · Mantención opcional $45.000/mes sin amarras.
+            <p className="mt-6 font-mono text-[11px] text-white/55">
+              Reserva tu proyecto con el 50% en Base y Pro. El saldo se paga cuando apruebas la
+              entrega.
             </p>
           </div>
         </section>
       </main>
 
       <SiteFooter />
+
+      <CalBookingModal
+        open={calModalOpen}
+        calUrl={calUrl}
+        onClose={() => setCalModalOpen(false)}
+        onFallbackContact={() => openPlan("pro", "Solicitud evaluación de 15 min")}
+      />
 
       <EmbeddedCheckoutDrawer
         open={Boolean(drawerPlanId)}

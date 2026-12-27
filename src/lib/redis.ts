@@ -252,6 +252,35 @@ export async function hashIncr(key: string, field: string, by = 1): Promise<void
   });
 }
 
+export async function hashGet(key: string, field: string): Promise<string | null> {
+  if (isRedisConfigured()) {
+    return (await redisCmd<string>(["HGET", key, field])) ?? null;
+  }
+  return memFallbackGet((s) => s.hashes.get(key)?.get(field) ?? null);
+}
+
+export async function hashSet(key: string, field: string, value: string): Promise<void> {
+  if (isRedisConfigured()) {
+    await redisCmd(["HSET", key, field, value]);
+    return;
+  }
+  await memFallbackGet((s) => {
+    const map = s.hashes.get(key) ?? new Map<string, string>();
+    map.set(field, value);
+    s.hashes.set(key, map);
+  });
+}
+
+export async function hashDel(key: string, field: string): Promise<void> {
+  if (isRedisConfigured()) {
+    await redisCmd(["HDEL", key, field]);
+    return;
+  }
+  await memFallbackGet((s) => {
+    s.hashes.get(key)?.delete(field);
+  });
+}
+
 export async function hashGetAll(key: string): Promise<Record<string, string>> {
   if (isRedisConfigured()) {
     const res = await redisCmd<string[]>(["HGETALL", key]);

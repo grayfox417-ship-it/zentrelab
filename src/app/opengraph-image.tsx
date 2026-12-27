@@ -95,7 +95,7 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", gap: "36px", fontSize: "20px", fontWeight: 600 }}>
-            <div style={{ display: "flex", color: "#D94E1F" }}>$0/mes hosting inicial</div>
+            <div style={{ display: "flex", color: "#D94E1F" }}>Sin arriendo mensual</div>
             <div style={{ display: "flex" }}>Pasarela de pagos a elección</div>
             <div style={{ display: "flex" }}>&lt; 15 KB JS GPU</div>
           </div>

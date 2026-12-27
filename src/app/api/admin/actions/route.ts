@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthorized } from "@/lib/admin-auth";
+import { clearCrmLeads, isValidLeadStatus, updateCrmLeadStatus } from "@/lib/crm";
 import {
   kvDel,
   setAdd,
@@ -37,6 +38,36 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "IP vacía." }, { status: 400 });
     }
     await setRemove("zm:ignored_ips", ip);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "update_lead_status") {
+    const id = String(body.id ?? "").trim();
+    const estado = body.estado;
+    if (!id || !isValidLeadStatus(estado)) {
+      return NextResponse.json(
+        { ok: false, error: "ID o estado inválido." },
+        { status: 400 }
+      );
+    }
+    const lead = await updateCrmLeadStatus(id, estado);
+    if (!lead) {
+      return NextResponse.json(
+        { ok: false, error: "Lead no encontrado." },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({ ok: true, lead });
+  }
+
+  if (action === "reset_leads") {
+    if (body.confirm !== "RESET_LEADS") {
+      return NextResponse.json(
+        { ok: false, error: "Confirmación requerida para limpiar leads." },
+        { status: 400 }
+      );
+    }
+    await clearCrmLeads();
     return NextResponse.json({ ok: true });
   }
 

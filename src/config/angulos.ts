@@ -43,7 +43,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
         code: "01",
         problemTitle: "Pagos en dólares cada mes",
         problemDetail: "Plan mensual, apps y comisiones extra incluso los meses lentos.",
-        solution: "Pago único + $0/mes inicial para vender sin arriendo.",
+        solution: "Pago único, sin arriendos mensuales de plataforma ni comisiones por venta.",
       },
       {
         code: "02",
@@ -69,7 +69,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     waMessage:
       "Hola Zentrelab, tengo una tienda con 1–15 productos y quiero evaluar una web sin mensualidades.",
     metricsStrip: [
-      { label: "Inicio", value: "$0 / mes" },
+      { label: "Modelo", value: "Pago único" },
       { label: "Ideal", value: "1–15 productos" },
       { label: "Entrega", value: "14–21 días" },
     ],

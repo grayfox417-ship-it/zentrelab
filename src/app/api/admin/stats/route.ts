@@ -4,13 +4,14 @@ import {
   isAdminPasswordConfigured,
   isAdminRequest,
 } from "@/lib/admin-auth";
+import { LEAD_STATUSES, listCrmLeads, type LeadStatus } from "@/lib/crm";
 import {
   getRedisQuotaSnapshot,
   hashGetAll,
   listRead,
   setMembers,
 } from "@/lib/redis";
-import { getStockSnapshot, listLeads, listOrders } from "@/lib/stock";
+import { getStockSnapshot, listOrders } from "@/lib/stock";
 
 export const dynamic = "force-dynamic";
 
@@ -32,8 +33,24 @@ export async function GET(req: NextRequest) {
       listRead("zm:heatmap_clicks", 120),
       setMembers("zm:ignored_ips"),
       listOrders(30),
-      listLeads(30),
+      listCrmLeads(100),
     ]);
+
+  const leadCounts: Record<LeadStatus, number> = {
+    Nuevo: 0,
+    Contactado: 0,
+    Cotizado: 0,
+    Ganado: 0,
+    Perdido: 0,
+  };
+  for (const status of LEAD_STATUSES) {
+    leadCounts[status] = 0;
+  }
+  for (const lead of leads) {
+    if (lead.estado in leadCounts) {
+      leadCounts[lead.estado] += 1;
+    }
+  }
 
   const clicks = rawClicks
     .map((item) => {
@@ -65,5 +82,6 @@ export async function GET(req: NextRequest) {
     clicks,
     orders,
     leads,
+    leadCounts,
   });
 }

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { formatClp, getPlanById, isValidPlanId } from "@/config/oferta";
-import { createMpOrder, isMpConfigured } from "@/lib/mp";
+import { createMpOrder, isMpConfigured, isValidMpPaymentType } from "@/lib/mp";
 import { sendTransactionalEmail } from "@/lib/resend";
 import {
   commitConfirmedSale,
@@ -44,6 +44,9 @@ export async function POST(req: NextRequest) {
 
   const token = String(body.token ?? "").trim();
   const paymentMethodId = String(body.paymentMethodId ?? "visa").trim();
+  const paymentTypeId = isValidMpPaymentType(body.paymentTypeId)
+    ? body.paymentTypeId
+    : "credit_card";
   const installments = Number(body.installments ?? 1);
   const buyerName = String(body.buyerName ?? "").trim().slice(0, 120);
   const buyerEmail = String(body.buyerEmail ?? "").trim().slice(0, 160);
@@ -96,6 +99,7 @@ export async function POST(req: NextRequest) {
     description: `Zentrelab ${plan.name} (Seña 50% Cupo Fundador)`,
     token,
     paymentMethodId,
+    paymentTypeId,
     installments,
     payerEmail: buyerEmail,
     payerRut: buyerRut,

@@ -10,6 +10,7 @@ export interface PlanDefinition {
   skuScope: string;
   listPriceClp: number;
   listPlus?: boolean;
+  pricePrefix?: string;
   founderPriceClp: number;
   depositClp: number | null;
   depositLabel: string;
@@ -168,13 +169,13 @@ export const SITE_CONFIG = {
   publicContactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hola@zentrelab.cl",
   contactRefLabel: "ZENTRELAB-FUNDADOR",
   jsBudgetLabel: "Ultra rápida",
-  hostingLabel: "$0/mes inicial",
+  hostingLabel: "Sin arriendo mensual",
 } as const;
 
 export const LAB_COMPARISON_ROWS: LabComparisonRow[] = [
   {
     before: "Mensualidades en dólares",
-    after: "Pago único + $0/mes inicial",
+    after: "Pago único, sin arriendo de plataforma",
   },
   {
     before: "Te sacan de tu web al pagar",
@@ -266,7 +267,7 @@ export const LAB_IDENTITY = {
       label: "Números",
       zenBenefit: "Sin carteles molestos al entrar.",
       centralOutcome: "Panel privado para ver visitas y reservas.",
-      techMetric: "$0/mes",
+      techMetric: "Control total",
       stackTag: "Panel privado",
     },
   ] as LabNode[],
@@ -299,70 +300,72 @@ export const PLANS: PlanDefinition[] = [
     id: "base",
     code: "01",
     name: "Pack Base",
-    subtitle: "Vende online desde el día uno.",
-    skuScope: "1–15 productos o servicios",
+    subtitle: "Tu negocio listo para vender online.",
+    skuScope: "1 a 15 productos o servicios",
     listPriceClp: 480000,
     founderPriceClp: 350000,
     depositClp: 175000,
-    depositLabel: "Reserva 50%: $175.000 CLP",
-    deliveryEstimate: "10–14 días",
+    depositLabel: "Reserva 50%: $175.000",
+    deliveryEstimate: "Entrega estimada: 10–14 días",
     features: [
-      "Diseño a medida, rápido en móvil",
-      "Pagos integrados en tu web",
-      "Correos automáticos y panel ($0/mes inicial)",
+      "Diseño adaptado a tu marca rápido en celular",
+      "Catálogo de 1 a 15 productos o servicios",
+      "Pagos online integrados en tu web",
+      "Correos automáticos y panel privado con gestión de prospectos (Mini-CRM)",
     ],
-    ctaLabel: "Reservar Base",
+    ctaLabel: "Reservar Pack Base",
   },
   {
     id: "pro",
     code: "02",
-    name: "Embudo Pro",
-    subtitle: "Convierte clics en clientes listos para comprar.",
-    skuScope: "1–15 productos + campañas",
+    name: "Pack Embudo Pro",
+    subtitle: "Más que una web: un sistema para captar y cerrar clientes.",
+    skuScope: "Todo lo del Pack Base, más:",
     listPriceClp: 750000,
     founderPriceClp: 550000,
     depositClp: 275000,
-    depositLabel: "Reserva 50%: $275.000 CLP",
+    depositLabel: "Reserva 50%: $275.000",
     badge: "Más elegido",
     featured: true,
-    deliveryEstimate: "14–21 días",
+    deliveryEstimate: "Entrega estimada: 14–21 días",
     features: [
-      "Todo lo del Pack Base",
-      "2 landings de cierre para campañas",
-      "Pre-filtro automático antes de WhatsApp",
-      "Listo para Meta, TikTok y Google",
+      "2 landing pages enfocadas en conversión",
+      "Pre-filtro automático antes de WhatsApp conectado a tu panel",
+      "Agenda de reuniones o reservas online integrada",
+      "Estructura preparada para campañas en Meta, TikTok y Google",
     ],
-    ctaLabel: "Reservar Pro",
+    ctaLabel: "Elegir Embudo Pro",
   },
   {
     id: "masivo",
     code: "03",
     name: "Pack Gran Escala",
-    subtitle: "Centro digital para grandes catálogos y equipos.",
-    skuScope: "Catálogos amplios o empresas",
+    subtitle: "Una plataforma digital para operaciones más complejas.",
+    skuScope: "Hasta 300 productos o múltiples líneas de servicio",
     listPriceClp: 1650000,
     listPlus: true,
+    pricePrefix: "Desde ",
     founderPriceClp: 1250000,
     depositClp: null,
     depositLabel: "Evaluación directa",
     badge: "Gran escala",
     anchorRole: true,
-    deliveryEstimate: "21–30 días",
+    deliveryEstimate: "Entrega estimada: 21–30 días",
     features: [
-      "Todo lo de Embudo Pro",
-      "Hasta 300 productos o múltiples áreas",
-      "Cotizaciones filtradas y respuestas automáticas",
-      "Entrega a medida, 100% a tu nombre",
+      "Hasta 300 productos o múltiples líneas de servicio",
+      "Catálogos, cotizaciones filtradas y flujos comerciales estructurados",
+      "Integración con plataformas especializadas y automatización de respuestas",
+      "Desarrollo y entrega según alcance acordado",
     ],
-    ctaLabel: "Evaluar Gran Escala",
+    ctaLabel: "Evaluar mi proyecto",
   },
 ];
 
 export const SCOPE_AGREEMENT_POINTS = [
-  "Incluye 2 rondas cerradas de ajustes.",
-  "Los plazos parten cuando recibimos tu material completo.",
-  "Dominio, pagos y cuentas quedan 100% a tu nombre.",
-  "Valores netos. En Pack Gran Escala, plataformas externas las paga el cliente.",
+  "Precios netos en pesos chilenos.",
+  "Los plazos comienzan una vez recibido el material completo (2 rondas de ajustes).",
+  "Dominio y cuentas quedan 100% a tu nombre.",
+  "Dominio, pasarela e infraestructura o plataformas externas corren en cuentas a nombre del cliente.",
 ] as const;
 
 export const LEGAL_DISCLOSURES = {
@@ -579,37 +582,37 @@ export const SAVINGS_CAROUSEL_SLIDES: SavingsCarouselSlide[] = [
   {
     slotId: "savings-slide-01",
     code: "01",
-    eyebrow: "Sin arriendo mensual",
-    title: "Pagas una vez. El Año 2 cuesta $0.",
+    eyebrow: "01 — SIN ARRIENDO DE PLATAFORMA",
+    title: "Pagas una vez por el desarrollo.",
     summary:
-      "En vez de pagar cuentas en dólares cada mes, inviertes una sola vez en un activo tuyo.",
+      "Eliminas mensualidades de plataforma y comisiones extra por venta; tu web queda como un activo propio.",
     copyRole: "gemini:slot-ahorro-mensualidades",
   },
   {
     slotId: "savings-slide-02",
     code: "02",
-    eyebrow: "100% a tu nombre",
-    title: "Tu dominio, tu web y tus clientes.",
+    eyebrow: "02 — TODO A TU NOMBRE",
+    title: "Dominio, cuentas y activos 100% tuyos.",
     summary:
-      "Si mañana quieres cambiar algo o crecer, nadie te retiene ni te cobra por sacar tu información.",
+      "Sin bloqueos ni intermediarios: conservas la titularidad y administración total de tu operación digital.",
     copyRole: "gemini:slot-propiedad-total",
   },
   {
     slotId: "savings-slide-03",
     code: "03",
-    eyebrow: "Pensada para celular",
-    title: "Abre rápido donde compra la gente.",
+    eyebrow: "03 — DISEÑADA PARA MÓVIL",
+    title: "Rápida donde realmente compra tu cliente.",
     summary:
-      "Menos espera y menos pantallas intermedias significa menos clientes que se van antes de pagar.",
+      "Experiencia pensada primero para celular: menos espera, menos fricción y mayor probabilidad de cierre.",
     copyRole: "gemini:slot-velocidad-movil",
   },
   {
     slotId: "savings-slide-04",
     code: "04",
-    eyebrow: "Libertad para cobrar",
-    title: "Usa la pasarela de pagos que prefieras.",
+    eyebrow: "04 — LIBERTAD PARA COBRAR",
+    title: "Mercado Pago o Webpay según tu afiliación.",
     summary:
-      "Sin comisiones extra de plataformas intermedias sobre cada venta que logras.",
+      "Trabajas con la pasarela que elijas; las comisiones corresponden únicamente a la pasarela, nunca a Zentrelab.",
     copyRole: "gemini:slot-pasarela-libre",
   },
 ];
@@ -664,7 +667,7 @@ export const PILOT_DEMOS = [
     primaryCtaLabel: "Probar sitio en vivo ↗",
     spokeCtaLabel: "Solución para tiendas →",
     external: true,
-    metrics: ["Pago en la misma web", "Carga ágil en celular", "$0/mes inicial"],
+    metrics: ["Pago en la misma web", "Carga ágil en celular", "Sin arriendo mensual"],
   },
   {
     id: "forjax",
@@ -730,29 +733,39 @@ export const VAULT_STYLES: VaultStylePreview[] = [
 
 export const FAQS: FaqItem[] = [
   {
-    question: "¿De verdad parte en $0/mes?",
+    question: "¿Tengo que pagar mensualidades por mantener mi web?",
     answer:
-      "Sí. Nuestra arquitectura ligera elimina servidores costosos y licencias mensuales de arriendo para negocios de 1 a 15 productos. Solo pagas tu dominio anual y la comisión normal de la pasarela de pagos que elijas por venta.",
+      "No pagas arriendo mensual a Zentrelab ni comisiones por venta. El desarrollo es un pago único y tú asumes directamente a tu nombre tu dominio anual, las comisiones de la pasarela que elijas y la infraestructura o herramientas externas según el tráfico o alcance de tu operación.",
   },
   {
-    question: "¿Y si vendo más de 15 productos o soy una empresa grande?",
+    question: "¿Y si vendo más de 15 productos o tengo una empresa con varias áreas?",
     answer:
-      "Te recomendamos el Pack Gran Escala: armamos una tienda de gran catálogo (hasta 300 productos en Shopify o Jumpseller) o un sitio corporativo multi-área, más una página rápida para campañas en Instagram, Facebook, TikTok o Google.",
+      "Para operaciones más complejas ofrecemos el Pack Gran Escala: hasta 300 productos o múltiples líneas de servicio, cotizaciones filtradas, integraciones y plataformas especializadas según el alcance acordado.",
   },
   {
-    question: "¿Cómo reservo un Cupo Fundador?",
+    question: "¿Qué incluye el panel privado (Mini-CRM) y la agenda online?",
     answer:
-      "Pagas el 50% al reservar para congelar el valor y el otro 50% cuando apruebas tu web lista. Todos los precios son netos.",
+      "Tu panel privado registra automáticamente los prospectos de formularios y del pre-filtro de WhatsApp con estados (Nuevo, Contactado, Cotizado, Ganado, Perdido) y botón de respuesta directa. En Pack Embudo Pro además integra agenda online para reuniones o reservas.",
   },
   {
-    question: "¿La mantención de $45.000 CLP/mes es obligatoria?",
+    question: "¿Con qué pasarelas de pago se puede cobrar?",
     answer:
-      "No. Es opcional para cambios menores y revisión mensual. Todo queda siempre a tu nombre.",
+      "Integramos Mercado Pago o Webpay según la afiliación de tu negocio. Las comisiones por transacción corresponden únicamente a la pasarela, nunca a Zentrelab.",
   },
   {
-    question: "¿Cuántos cambios incluye?",
+    question: "¿Cómo reservo un Cupo Fundador y cómo se paga?",
     answer:
-      "2 rondas cerradas de ajustes antes de publicar. Cambios extra se cotizan aparte.",
+      "En Pack Base y Pack Embudo Pro reservas con el 50% al inicio para congelar el valor Fundador y pagas el 50% restante cuando apruebas la entrega. Pack Gran Escala parte por evaluación directa. Todos los valores son netos en CLP.",
+  },
+  {
+    question: "¿La mantención mensual es obligatoria?",
+    answer:
+      "No. La mantención opcional cuesta $45.000 CLP netos mensuales, sin amarras ni bloqueo de accesos. Dominio, cuentas y activos quedan siempre a tu nombre.",
+  },
+  {
+    question: "¿Cuántas rondas de ajustes incluye y cuándo corre el plazo?",
+    answer:
+      "Incluye 2 rondas cerradas de ajustes antes de publicar. Los plazos estimados (10–14, 14–21 o 21–30 días) comienzan una vez recibido el material completo.",
   },
 ];
 

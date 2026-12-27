@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: "%s · Zentrelab",
   },
   description:
-    "Páginas web rápidas para emprendedores y empresas en Chile, con la pasarela de pagos que elijas, correos automáticos y panel propio. Alojamiento inicial $0/mes.",
+    "Páginas web rápidas para emprendedores y empresas en Chile, con la pasarela de pagos que elijas, correos automáticos y panel propio, sin arriendos mensuales de plataforma ni comisiones por venta.",
   keywords: [
     "diseño web Chile",
     "diseño web Antofagasta",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Zentrelab · Páginas web listas para vender en Chile",
     description:
-      "Tranquilidad diaria y todo conectado para vender con la pasarela de pagos que elijas y alojamiento inicial $0/mes en Chile.",
+      "Tranquilidad diaria y todo conectado para vender con la pasarela de pagos que elijas, sin arriendos mensuales de plataforma ni comisiones por venta.",
   },
   robots: {
     index: true,

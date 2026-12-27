@@ -4,6 +4,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { MEDIA_SLOTS } from "@/config/media";
 import { formatClp } from "@/config/oferta";
+import {
+  LEAD_STATUSES,
+  buildWhatsAppReplyUrl,
+  type CrmLead,
+  type LeadStatus,
+} from "@/lib/crm-types";
 
 interface AdminStatsPayload {
   ok: boolean;
@@ -45,16 +51,29 @@ interface AdminStatsPayload {
     source: string;
     createdAt: string;
   }>;
-  leads?: Array<{
-    id: string;
-    planId: string;
-    name: string;
-    email: string;
-    phone: string;
-    business: string;
-    summary: string;
-    createdAt: string;
-  }>;
+  leads?: CrmLead[];
+  leadCounts?: Record<LeadStatus, number>;
+}
+
+const CHANNEL_BADGE_MAP: Record<CrmLead["origenCanal"], { label: string; cls: string }> = {
+  web: { label: "Web", cls: "bg-[#EAE6DC] text-[#111315]" },
+  wa_prefiltro: { label: "Pre-filtro WA", cls: "bg-[#1B4332]/15 text-[#122620]" },
+  whatsapp_cloud_api: { label: "WA Cloud API", cls: "bg-[#D94E1F]/15 text-[#8B2B0D]" },
+};
+
+function formatShortDate(iso: string): string {
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+    return d.toLocaleString("es-CL", {
+      day: "2-digit",
+      month: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return iso.slice(0, 10);
+  }
 }
 
 function KpiCard({
@@ -105,6 +124,8 @@ export function AdminDashboard() {
   const [selectedRoute, setSelectedRoute] = useState("/");
   const [newIp, setNewIp] = useState("");
   const [actionMsg, setActionMsg] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"Todos" | LeadStatus>("Todos");
+  const [updatingLeadId, setUpdatingLeadId] = useState<string | null>(null);
 
   const loadStats = useCallback(async () => {
     setLoading(true);
@@ -157,6 +178,28 @@ export function AdminDashboard() {
       await loadStats();
     } else {
       setActionMsg("Error al ejecutar la acción.");
+    }
+  };
+
+  const handleLeadStatusChange = async (leadId: string, estado: LeadStatus) => {
+    setUpdatingLeadId(leadId);
+    setActionMsg("");
+    try {
+      const res = await fetch("/api/admin/actions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "update_lead_status", id: leadId, estado }),
+      });
+      if (res.ok) {
+        setActionMsg(`Estado actualizado a ${estado}.`);
+        await loadStats();
+      } else {
+        setActionMsg("No se pudo actualizar el estado del lead.");
+      }
+    } catch {
+      setActionMsg("Error de red al actualizar estado.");
+    } finally {
+      setUpdatingLeadId(null);
     }
   };
 
@@ -235,6 +278,20 @@ export function AdminDashboard() {
   const routesAvailable = Array.from(
     new Set(["/", "/marcas-dtc", "/servicios-industriales", ...Object.keys(data.routeViews ?? {})])
   );
+  const allLeads = data.leads ?? [];
+  const filteredLeads =
+    statusFilter === "Todos"
+      ? allLeads
+      : allLeads.filter((lead) => lead.estado === statusFilter);
+  const leadCounts: Record<LeadStatus, number> = {
+    Nuevo: data.leadCounts?.Nuevo ?? allLeads.filter((l) => l.estado === "Nuevo").length,
+    Contactado:
+      data.leadCounts?.Contactado ?? allLeads.filter((l) => l.estado === "Contactado").length,
+    Cotizado:
+      data.leadCounts?.Cotizado ?? allLeads.filter((l) => l.estado === "Cotizado").length,
+    Ganado: data.leadCounts?.Ganado ?? allLeads.filter((l) => l.estado === "Ganado").length,
+    Perdido: data.leadCounts?.Perdido ?? allLeads.filter((l) => l.estado === "Perdido").length,
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
@@ -507,66 +564,274 @@ export function AdminDashboard() {
         </section>
       </div>
 
-      {/* Órdenes y Leads */}
-      <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <section className="border border-[#CFC9BC] bg-white p-6">
-          <h2 className="font-bricolage text-xl font-bold">Órdenes confirmadas</h2>
-          <div className="mt-4 overflow-x-auto">
-            {(data.orders ?? []).length === 0 ? (
-              <p className="text-xs text-[#111315]/60">Sin órdenes confirmadas aún.</p>
-            ) : (
-              <table className="w-full text-left font-mono text-xs">
-                <thead className="border-b border-[#DCD8CE] text-[10px] uppercase text-[#111315]/60">
-                  <tr>
-                    <th className="py-2 pr-3">Orden</th>
-                    <th className="py-2 pr-3">Plan</th>
-                    <th className="py-2 pr-3">Monto</th>
-                    <th className="py-2">Cliente</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EAE6DC]">
-                  {(data.orders ?? []).map((o) => (
-                    <tr key={o.orderId}>
-                      <td className="py-2 pr-3">{o.orderId}</td>
-                      <td className="py-2 pr-3">{o.planId}</td>
-                      <td className="py-2 pr-3">{formatClp(o.amountClp)}</td>
-                      <td className="py-2">{o.buyerEmail}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+      {/* Mini-CRM Comercial (ancho completo, responsive) */}
+      <section
+        id="mini-crm"
+        className="mt-8 border border-[#111315] bg-white p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DCD8CE] pb-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+              Mini-CRM comercial · Listo para WhatsApp Cloud API
+            </p>
+            <h2 className="mt-1 font-bricolage text-2xl font-bold">
+              Prospectos y seguimiento
+            </h2>
+            <p className="mt-0.5 text-xs text-[#111315]/65">
+              Captura automática desde formularios web, puente /wa y futuro canal WhatsApp Cloud API.
+            </p>
           </div>
-        </section>
+          <button
+            type="button"
+            onClick={() => {
+              if (
+                window.confirm(
+                  "¿Confirmas eliminar todos los leads de prueba del Mini-CRM? Esta acción no afecta órdenes confirmadas."
+                )
+              ) {
+                runAction(
+                  { action: "reset_leads", confirm: "RESET_LEADS" },
+                  "Leads de prueba eliminados."
+                );
+              }
+            }}
+            className="inline-flex min-h-[42px] items-center justify-center border border-[#D94E1F] px-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#B43B14] transition-colors hover:bg-[#D94E1F] hover:text-white"
+          >
+            Limpiar leads de prueba
+          </button>
+        </div>
 
-        <section className="border border-[#CFC9BC] bg-white p-6">
-          <h2 className="font-bricolage text-xl font-bold">Leads y cotizaciones</h2>
-          <div className="mt-4 overflow-x-auto">
-            {(data.leads ?? []).length === 0 ? (
-              <p className="text-xs text-[#111315]/60">Sin solicitudes aún.</p>
-            ) : (
+        {/* Filtros por estado */}
+        <div
+          className="mt-4 flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Filtrar prospectos por estado"
+        >
+          {(["Todos", ...LEAD_STATUSES] as const).map((st) => {
+            const count = st === "Todos" ? allLeads.length : leadCounts[st];
+            const active = statusFilter === st;
+            return (
+              <button
+                key={st}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-crm-filter={st}
+                onClick={() => setStatusFilter(st)}
+                className={`inline-flex min-h-[38px] items-center gap-2 border px-3 font-mono text-xs transition-colors ${
+                  active
+                    ? "border-[#111315] bg-[#111315] text-[#F4F2ED]"
+                    : "border-[#CFC9BC] bg-[#F4F2ED] text-[#111315] hover:border-[#111315]"
+                }`}
+              >
+                <span>{st}</span>
+                <span
+                  className={`px-1.5 py-0.5 text-[10px] font-semibold ${
+                    active ? "bg-[#D94E1F] text-white" : "bg-black/10 text-[#111315]"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {filteredLeads.length === 0 ? (
+          <p className="mt-5 border border-dashed border-[#CFC9BC] bg-[#F4F2ED]/60 px-4 py-6 text-center text-xs text-[#111315]/65">
+            Sin prospectos en esta vista.
+          </p>
+        ) : (
+          <>
+            {/* Tabla escritorio */}
+            <div className="mt-5 hidden overflow-x-auto md:block">
               <table className="w-full text-left font-mono text-xs">
                 <thead className="border-b border-[#DCD8CE] text-[10px] uppercase text-[#111315]/60">
                   <tr>
-                    <th className="py-2 pr-3">Plan</th>
-                    <th className="py-2 pr-3">Nombre</th>
-                    <th className="py-2">Email</th>
+                    <th className="py-2 pr-3">Fecha</th>
+                    <th className="py-2 pr-3">Prospecto</th>
+                    <th className="py-2 pr-3">Plan / Nota</th>
+                    <th className="py-2 pr-3">Canal / UTM</th>
+                    <th className="py-2 pr-3">Estado</th>
+                    <th className="py-2 text-right">Acción</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EAE6DC]">
-                  {(data.leads ?? []).map((l) => (
-                    <tr key={l.id}>
-                      <td className="py-2 pr-3">{l.planId}</td>
-                      <td className="py-2 pr-3">{l.name}</td>
-                      <td className="py-2">{l.email}</td>
-                    </tr>
-                  ))}
+                  {filteredLeads.map((lead) => {
+                    const badge = CHANNEL_BADGE_MAP[lead.origenCanal];
+                    const utmLabel = [lead.utmSource, lead.utmCampaign]
+                      .filter(Boolean)
+                      .join(" / ");
+                    return (
+                      <tr key={lead.id} data-crm-lead={lead.id} className="align-top">
+                        <td className="whitespace-nowrap py-3 pr-3 text-[11px] text-[#111315]/65">
+                          {formatShortDate(lead.createdAt)}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <p className="font-bricolage text-sm font-bold text-[#111315]">
+                            {lead.nombre}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-[#111315]/75">
+                            {lead.contacto}
+                          </p>
+                        </td>
+                        <td className="max-w-[260px] py-3 pr-3">
+                          <p className="font-semibold text-[#111315]">{lead.planInteres}</p>
+                          {lead.rubroONota ? (
+                            <p className="mt-0.5 line-clamp-2 text-[11px] text-[#111315]/65">
+                              {lead.rubroONota}
+                            </p>
+                          ) : null}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <span
+                            className={`inline-block whitespace-nowrap px-2 py-0.5 text-[10px] font-semibold uppercase ${badge.cls}`}
+                          >
+                            {badge.label}
+                          </span>
+                          {utmLabel ? (
+                            <p className="mt-1 text-[10px] text-[#111315]/60">
+                              UTM: {utmLabel}
+                            </p>
+                          ) : null}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <select
+                            aria-label={`Estado de ${lead.nombre}`}
+                            value={lead.estado}
+                            disabled={updatingLeadId === lead.id}
+                            onChange={(e) =>
+                              handleLeadStatusChange(lead.id, e.target.value as LeadStatus)
+                            }
+                            className="h-9 border border-[#CFC9BC] bg-[#F4F2ED] px-2 font-mono text-xs focus:border-[#111315] focus:outline-none disabled:opacity-50"
+                          >
+                            {LEAD_STATUSES.map((st) => (
+                              <option key={st} value={st}>
+                                {st}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="whitespace-nowrap py-3 text-right">
+                          <a
+                            href={buildWhatsAppReplyUrl(lead)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[36px] items-center bg-[#111315] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
+                          >
+                            Responder por WhatsApp
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
-            )}
-          </div>
-        </section>
-      </div>
+            </div>
+
+            {/* Tarjetas móvil (0 overflow en 375px) */}
+            <div className="mt-5 space-y-3 md:hidden">
+              {filteredLeads.map((lead) => {
+                const badge = CHANNEL_BADGE_MAP[lead.origenCanal];
+                const utmLabel = [lead.utmSource, lead.utmCampaign]
+                  .filter(Boolean)
+                  .join(" / ");
+                return (
+                  <article
+                    key={lead.id}
+                    data-crm-lead-mobile={lead.id}
+                    className="space-y-2.5 border border-[#CFC9BC] bg-[#F4F2ED]/50 p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bricolage text-base font-bold text-[#111315]">
+                          {lead.nombre}
+                        </p>
+                        <p className="break-all font-mono text-[11px] text-[#111315]/75">
+                          {lead.contacto}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${badge.cls}`}
+                      >
+                        {badge.label}
+                      </span>
+                    </div>
+
+                    <div className="border-t border-[#DCD8CE] pt-2 text-xs">
+                      <p className="font-semibold text-[#111315]">{lead.planInteres}</p>
+                      {lead.rubroONota ? (
+                        <p className="mt-0.5 text-[#111315]/70">{lead.rubroONota}</p>
+                      ) : null}
+                      <p className="mt-1 font-mono text-[10px] text-[#111315]/55">
+                        {formatShortDate(lead.createdAt)}
+                        {utmLabel ? ` · UTM: ${utmLabel}` : ""}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-2 pt-1">
+                      <select
+                        aria-label={`Estado móvil de ${lead.nombre}`}
+                        value={lead.estado}
+                        disabled={updatingLeadId === lead.id}
+                        onChange={(e) =>
+                          handleLeadStatusChange(lead.id, e.target.value as LeadStatus)
+                        }
+                        className="h-10 w-full border border-[#CFC9BC] bg-white px-2.5 font-mono text-xs"
+                      >
+                        {LEAD_STATUSES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                      <a
+                        href={buildWhatsAppReplyUrl(lead)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[42px] w-full items-center justify-center bg-[#111315] px-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
+                      >
+                        Responder por WhatsApp
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </section>
+
+      {/* Órdenes confirmadas */}
+      <section className="mt-8 border border-[#CFC9BC] bg-white p-6">
+        <h2 className="font-bricolage text-xl font-bold">Órdenes confirmadas</h2>
+        <div className="mt-4 overflow-x-auto">
+          {(data.orders ?? []).length === 0 ? (
+            <p className="text-xs text-[#111315]/60">Sin órdenes confirmadas aún.</p>
+          ) : (
+            <table className="w-full text-left font-mono text-xs">
+              <thead className="border-b border-[#DCD8CE] text-[10px] uppercase text-[#111315]/60">
+                <tr>
+                  <th className="py-2 pr-3">Orden</th>
+                  <th className="py-2 pr-3">Plan</th>
+                  <th className="py-2 pr-3">Monto</th>
+                  <th className="py-2">Cliente</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EAE6DC]">
+                {(data.orders ?? []).map((o) => (
+                  <tr key={o.orderId}>
+                    <td className="py-2 pr-3">{o.orderId}</td>
+                    <td className="py-2 pr-3">{o.planId}</td>
+                    <td className="py-2 pr-3">{formatClp(o.amountClp)}</td>
+                    <td className="py-2">{o.buyerEmail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </section>
       {/* Ficha técnica de medios (info oculta del sitio público) */}
       <section className="mt-8 border border-[#CFC9BC] bg-white p-6">
         <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#DCD8CE] pb-3">

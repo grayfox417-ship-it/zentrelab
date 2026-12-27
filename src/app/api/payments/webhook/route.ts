@@ -60,6 +60,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, status });
     }
 
+    const orderObj =
+      entity.order && typeof entity.order === "object"
+        ? (entity.order as Record<string, unknown>)
+        : undefined;
+    const canonicalOrderId = String(orderObj?.id ?? dataId).trim() || dataId;
+
     const extRef = String(entity.external_reference ?? "");
     const rawPlan = extRef.includes("PRO") ? "pro" : extRef.includes("MASIVO") ? "masivo" : "base";
     const planId = isValidPlanId(rawPlan) ? rawPlan : "base";
@@ -67,27 +73,44 @@ export async function POST(req: NextRequest) {
     const amountClp = Number(entity.total_amount ?? entity.transaction_amount ?? plan.depositClp ?? 0);
     const payer = (entity.payer as Record<string, unknown> | undefined) ?? {};
     const buyerEmail = String(payer.email ?? "").trim();
+    const buyerName = String(payer.first_name ?? "Cliente Webhook");
+    const effectiveAmount =
+      Number.isFinite(amountClp) && amountClp > 0 ? amountClp : plan.founderPriceClp;
 
     const { alreadyCommitted, snapshot } = await commitConfirmedSale({
-      orderId: dataId,
+      orderId: canonicalOrderId,
       planId,
-      amountClp: Number.isFinite(amountClp) && amountClp > 0 ? amountClp : plan.founderPriceClp,
+      amountClp: effectiveAmount,
       buyerEmail,
-      buyerName: String(payer.first_name ?? "Cliente Webhook"),
+      buyerName,
       status,
       source: "webhook",
     });
 
     if (!alreadyCommitted) {
+      const tasks: Promise<unknown>[] = [];
       const adminEmail = process.env.CONTACT_EMAIL?.trim();
       if (adminEmail) {
-        await sendTransactionalEmail({
-          to: adminEmail,
-          subject: `[WEBHOOK] Orden confirmada ${dataId} · ${plan.name}`,
-          idempotencyKey: `zm-wh-${dataId}`,
-          html: `<p>Webhook confirmó orden <code>${dataId}</code> por <strong>${formatClp(amountClp)}</strong>. Cupos disponibles: ${snapshot.available}/${snapshot.stockCap}.</p>`,
-        });
+        tasks.push(
+          sendTransactionalEmail({
+            to: adminEmail,
+            subject: `[WEBHOOK] Orden confirmada ${canonicalOrderId} · ${plan.name}`,
+            idempotencyKey: `zm-wh-${canonicalOrderId}`,
+            html: `<p>Webhook confirmó orden <code>${canonicalOrderId}</code> por <strong>${formatClp(effectiveAmount)}</strong>. Cupos disponibles: ${snapshot.available}/${snapshot.stockCap}.</p>`,
+          })
+        );
       }
+      if (buyerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) {
+        tasks.push(
+          sendTransactionalEmail({
+            to: buyerEmail,
+            subject: `Reserva confirmada · ${plan.name} — Zentrelab`,
+            idempotencyKey: `zm-buyer-${canonicalOrderId}`,
+            html: `<p>Hola ${buyerName.replace(/</g, "&lt;")},</p><p>Confirmamos tu reserva de Cupo Fundador para <strong>${plan.name}</strong> por <strong>${formatClp(effectiveAmount)}</strong> (orden <code>${canonicalOrderId}</code>).</p><p>En menos de 24 horas hábiles te contactaremos para iniciar el levantamiento de material.</p>`,
+          })
+        );
+      }
+      await Promise.allSettled(tasks);
     }
 
     return NextResponse.json({ ok: true, committed: !alreadyCommitted });

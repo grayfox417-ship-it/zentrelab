@@ -33,7 +33,7 @@ const SLUG_LAYOUT: Record<
     textCol: "lg:col-span-7",
     mediaCol: "lg:col-span-5",
     mediaWrapClass: "mx-auto w-full max-w-[360px]",
-    videoBadge: "Flujo directo · $0/mes",
+    videoBadge: "Flujo directo · Pago único",
     detailHref: "/marcas-dtc",
     detailLabel: "Ver detalle para tiendas →",
     summaryTag: "Sección Tiendas Online (v2)",

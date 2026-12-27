@@ -64,12 +64,19 @@ export function translateMpStatus(status: string, detail = ""): string {
   return "No pudimos confirmar el pago en este momento.";
 }
 
+export type MpPaymentType = "credit_card" | "debit_card" | "prepaid_card";
+
+export function isValidMpPaymentType(value: unknown): value is MpPaymentType {
+  return value === "credit_card" || value === "debit_card" || value === "prepaid_card";
+}
+
 export async function createMpOrder(params: {
   amountClp: number;
   externalReference: string;
   description: string;
   token: string;
   paymentMethodId: string;
+  paymentTypeId?: MpPaymentType;
   installments: number;
   payerEmail: string;
   payerRut: string;
@@ -112,7 +119,9 @@ export async function createMpOrder(params: {
           amount: amountStr,
           payment_method: {
             id: params.paymentMethodId || "visa",
-            type: "credit_card",
+            type: isValidMpPaymentType(params.paymentTypeId)
+              ? params.paymentTypeId
+              : "credit_card",
             token: params.token,
             installments: Math.max(1, Math.min(24, Math.round(params.installments || 1))),
           },
@@ -190,7 +199,15 @@ export function verifyMpWebhookSignature(params: {
   const v1 = parts.v1;
   if (!ts || !v1) return false;
 
-  const manifest = `id:${params.dataId};request-id:${params.xRequestId ?? ""};ts:${ts};`;
+  let manifest = "";
+  if (params.dataId) {
+    manifest += `id:${params.dataId.toLowerCase()};`;
+  }
+  if (params.xRequestId) {
+    manifest += `request-id:${params.xRequestId};`;
+  }
+  manifest += `ts:${ts};`;
+
   const computed = crypto
     .createHmac("sha256", params.secret)
     .update(manifest)

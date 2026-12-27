@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   QUALIFIER_STEPS,
   formatClp,
   getPlanById,
   type PlanId,
 } from "@/config/oferta";
+import { captureAndGetUtms } from "@/lib/utm";
 import type { ProposalTheme } from "./ShopifySavingsCalc";
 
 interface QualifierFlowProps {
@@ -71,6 +73,11 @@ export function QualifierFlow({ theme, onSelectPlan }: QualifierFlowProps) {
   const [stepIdx, setStepIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [animating, setAnimating] = useState(false);
+  const [utms, setUtms] = useState({ utmSource: "", utmCampaign: "" });
+
+  useEffect(() => {
+    setUtms(captureAndGetUtms());
+  }, []);
 
   const styles = THEME_STYLES[theme];
   const isComplete = stepIdx >= QUALIFIER_STEPS.length;
@@ -106,6 +113,17 @@ export function QualifierFlow({ theme, onSelectPlan }: QualifierFlowProps) {
   const summaryText = `Catálogo: ${answers.skus ?? "-"} | Plazo: ${
     answers.urgencia ?? "-"
   } | Tipo: ${answers.negocio ?? "-"}`;
+  const waPrefilterHref = (() => {
+    const params = new URLSearchParams({
+      src: "prefiltro",
+      plan: recommended.name,
+      nota: summaryText,
+      msg: `Hola Zentrelab, completé el recomendador y me sugirió ${recommended.name}. ${summaryText}`,
+    });
+    if (utms.utmSource) params.set("utm_source", utms.utmSource);
+    if (utms.utmCampaign) params.set("utm_campaign", utms.utmCampaign);
+    return `/wa?${params.toString()}`;
+  })();
 
   return (
     <div className={`rounded-2xl p-5 sm:p-7 ${styles.wrapper}`}>
@@ -194,6 +212,13 @@ export function QualifierFlow({ theme, onSelectPlan }: QualifierFlowProps) {
               >
                 {recommended.ctaLabel} →
               </button>
+              <Link
+                href={waPrefilterHref}
+                prefetch={false}
+                className={`inline-flex min-h-[44px] items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${styles.secondary}`}
+              >
+                Enviar resumen por WhatsApp ↗
+              </Link>
               <button
                 type="button"
                 onClick={reset}
