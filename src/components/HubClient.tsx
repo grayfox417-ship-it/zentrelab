@@ -42,10 +42,10 @@ export function HubClient() {
       <main>
         {/* Hero tipográfico limpio */}
         <section className="border-b border-[#DCD8CE]">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-12 lg:gap-10 lg:py-14">
+          <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-12 lg:gap-10 lg:py-14">
             <div className="lg:col-span-5">
               <RevealOnScroll>
-                <h1 className="font-bricolage text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-[56px]">
+                <h1 className="font-bricolage text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl lg:text-[54px]">
                   Tu web lista para vender. Sin mensualidades.
                 </h1>
                 <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#111315]/75 sm:text-xl">
