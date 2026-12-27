@@ -273,7 +273,7 @@ export function HubClient() {
               <strong className="text-[#111315]">
                 {formatClp(SITE_CONFIG.maintenanceMonthlyClp)} / mes
               </strong>{" "}
-              (sin amarras). En Pack Catálogo Masivo, las mensualidades externas las paga el cliente.
+              (sin amarras). En Pack Gran Escala, las mensualidades externas las paga el cliente.
             </p>
           </div>
         </section>

@@ -27,7 +27,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     headline: "Deja de pagar mensualidades para vender pocos productos.",
     subheadline:
       "Si vendes entre 1 y 15 productos, una web rápida con la pasarela de pagos que elijas te ahorra costos fijos cada mes.",
-    recommendedPlanId: "base",
+    recommendedPlanId: "pro",
     mediaSlotId: "spoke-dtc-hero",
     demoLabel: "En vivo",
     demoTitle: "fwp-24b",
@@ -53,17 +53,17 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     deliverables: [
       "Diseño pensado primero para celular",
       "Integración con la pasarela de pagos que prefieras",
-      "Correos automáticos de confirmación",
-      "Panel privado de visitas y stock",
+      "2 páginas dedicadas por servicio o anuncio (Instagram, Facebook, TikTok o Google)",
+      "Filtro pre-WhatsApp, correos automáticos y panel privado",
     ],
-    ctaPrimary: "Reservar Base ($350.000)",
+    ctaPrimary: "Reservar Pro ($550.000)",
     ctaSecondary: "Ver fwp-24b en vivo",
     waMessage:
       "Hola Zentrelab, tengo una tienda con 1–15 productos y quiero evaluar una web sin mensualidades.",
     metricsStrip: [
       { label: "Inicio", value: "$0 / mes" },
       { label: "Ideal", value: "1–15 prod." },
-      { label: "Entrega", value: "10–14 días" },
+      { label: "Entrega", value: "14–21 días" },
     ],
   },
   "servicios-industriales": {
@@ -72,7 +72,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     headline: "Una web seria que da confianza antes de cotizar.",
     subheadline:
       "Pensada para empresas y servicios en todo Chile que cierran negocios por presupuesto o WhatsApp.",
-    recommendedPlanId: "pro",
+    recommendedPlanId: "masivo",
     mediaSlotId: "spoke-industrial-hero",
     demoLabel: "Próximamente",
     demoTitle: "FORJAX",
@@ -96,19 +96,19 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
       },
     ],
     deliverables: [
-      "Diseño sobrio y fácil de leer",
-      "Fichas claras de cada servicio",
-      "Copia rápida de correo y contacto",
-      "Filtro de 3 preguntas antes de WhatsApp",
+      "Sitio corporativo multi-área sobrio y rápido en terreno",
+      "Fichas claras de servicios y copia rápida de correo/contacto",
+      "1 página rápida para campañas en Instagram, Facebook, TikTok o Google",
+      "Filtro de 3 preguntas antes de WhatsApp + automatización de respuestas",
     ],
-    ctaPrimary: "Reservar Pro ($550.000)",
+    ctaPrimary: "Evaluar Gran Escala",
     ctaSecondary: "Ver qué plan me sirve",
     waMessage:
       "Hola Zentrelab, somos una empresa de servicios y queremos una web clara para recibir cotizaciones.",
     metricsStrip: [
       { label: "Cobertura", value: "Todo Chile" },
-      { label: "Contacto", value: "Filtro → WA" },
-      { label: "Entrega", value: "14–21 días" },
+      { label: "Cotizaciones", value: "WhatsApp filtrado" },
+      { label: "Entrega", value: "21–30 días" },
     ],
   },
 };

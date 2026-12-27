@@ -235,12 +235,12 @@ export const LAB_IDENTITY = {
     {
       code: "01",
       title: "Rápida en celular",
-      detail: "Pensada para abrir al instante desde Instagram o Google.",
+      detail: "Pensada para abrir al instante desde Instagram, Facebook, TikTok o Google.",
     },
     {
       code: "02",
       title: "Recomendación honesta",
-      detail: "Web propia para 1–15 productos; Shopify o Jumpseller si vendes más.",
+      detail: "Web propia para 1–15 productos; Pack Gran Escala si tienes un catálogo amplio o una gran empresa.",
     },
     {
       code: "03",
@@ -289,31 +289,31 @@ export const PLANS: PlanDefinition[] = [
     deliveryEstimate: "14–21 días",
     features: [
       "Todo lo del Pack Base",
-      "2 páginas extra para tus campañas",
-      "Filtro pre-WhatsApp y respuestas automáticas en Instagram",
+      "2 páginas dedicadas por servicio o anuncio para mayor conversión",
+      "Filtro pre-WhatsApp y respuestas rápidas para campañas en Instagram, Facebook, TikTok o Google",
     ],
     ctaLabel: "Reservar Pro",
   },
   {
     id: "masivo",
     code: "03",
-    name: "Pack Catálogo Masivo",
-    subtitle: "Para tiendas con muchas tallas o variantes",
-    skuScope: "Hasta 300 productos",
+    name: "Pack Gran Escala",
+    subtitle: "Para catálogos amplios y empresas con varias líneas",
+    skuScope: "Catálogos amplios o empresas",
     listPriceClp: 1650000,
     listPlus: true,
     founderPriceClp: 1250000,
     depositClp: null,
     depositLabel: "Evaluación directa",
-    badge: "Catálogo amplio",
+    badge: "Gran escala",
     anchorRole: true,
     deliveryEstimate: "21–30 días",
     features: [
-      "Tienda en Shopify o Jumpseller (hasta 300 productos)",
-      "1 página rápida para tu producto estrella",
-      "Mensualidades externas a cargo del cliente",
+      "Tienda de gran catálogo (hasta 300 prod.) o sitio corporativo multi-área",
+      "1 página rápida para campañas + automatización de respuestas",
+      "Evaluación directa · plataformas externas a cargo del cliente",
     ],
-    ctaLabel: "Evaluar Catálogo Masivo",
+    ctaLabel: "Evaluar Gran Escala",
   },
 ];
 
@@ -321,13 +321,13 @@ export const SCOPE_AGREEMENT_POINTS = [
   "Incluye 2 rondas cerradas de ajustes.",
   "Los plazos parten cuando recibimos tu material completo.",
   "Dominio, pagos y cuentas quedan 100% a tu nombre.",
-  "Valores netos. En Pack Catálogo Masivo, plataformas externas las paga el cliente.",
+  "Valores netos. En Pack Gran Escala, plataformas externas las paga el cliente.",
 ] as const;
 
 export const LEGAL_DISCLOSURES = {
   netPrices: "Precios netos en pesos chilenos (CLP).",
   thirdPartySubscriptions:
-    "En Pack Catálogo Masivo, las suscripciones externas (Shopify, Jumpseller, complementos y dominio) son a cargo del cliente.",
+    "En Pack Gran Escala, las suscripciones externas (Shopify, Jumpseller, complementos y dominio) son a cargo del cliente.",
   cookiesPolicy:
     "Mientras no activemos anuncios con rastreadores externos, usamos solo cookies técnicas necesarias y medición propia sin datos personales (Ley N° 21.719 Chile).",
   noGuaranteedReturns:
@@ -582,7 +582,7 @@ export const QUALIFIER_STEPS: QualifierStep[] = [
     options: [
       { value: "1-5", label: "1 a 5", hint: "Venta directa simple", weight: "base" },
       { value: "6-15", label: "6 a 15", hint: "Web + campañas", weight: "pro" },
-      { value: "16-300", label: "16 a 300", hint: "Shopify o Jumpseller", weight: "masivo" },
+      { value: "16-300", label: "16 a 300 o gran empresa", hint: "Catálogo amplio o multi-área", weight: "masivo" },
     ],
   },
   {
@@ -603,7 +603,7 @@ export const QUALIFIER_STEPS: QualifierStep[] = [
     helper: "Adaptamos el camino al pago.",
     options: [
       { value: "dtc", label: "Pago online", hint: "Con la pasarela que elijas", weight: "base" },
-      { value: "embudo", label: "Instagram + WhatsApp", hint: "Con respuestas rápidas", weight: "pro" },
+      { value: "embudo", label: "Redes / anuncios + WhatsApp", hint: "Instagram, Facebook, TikTok o Google", weight: "pro" },
       { value: "b2b", label: "Cotizaciones", hint: "Para empresas o servicios", weight: "pro" },
     ],
   },
@@ -694,9 +694,9 @@ export const FAQS: FaqItem[] = [
       "Sí. Nuestra arquitectura ligera elimina servidores costosos y licencias mensuales de arriendo para negocios de 1 a 15 productos. Solo pagas tu dominio anual y la comisión normal de la pasarela de pagos que elijas por venta.",
   },
   {
-    question: "¿Y si vendo más de 15 productos?",
+    question: "¿Y si vendo más de 15 productos o soy una empresa grande?",
     answer:
-      "Te recomendamos el Pack Catálogo Masivo (Shopify o Jumpseller hasta 300 productos) más una página rápida para destacar tus productos principales.",
+      "Te recomendamos el Pack Gran Escala: armamos una tienda de gran catálogo (hasta 300 productos en Shopify o Jumpseller) o un sitio corporativo multi-área, más una página rápida para campañas en Instagram, Facebook, TikTok o Google.",
   },
   {
     question: "¿Cómo reservo un Cupo Fundador?",

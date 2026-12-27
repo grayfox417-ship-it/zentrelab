@@ -438,7 +438,7 @@ export function EmbeddedCheckoutDrawer({
               : isDirectPayPlan && activePlan.depositClp
               ? `Pagar seña ${formatClp(activePlan.depositClp)}`
               : activePlan.id === "masivo"
-              ? "Solicitar evaluación Catálogo Masivo"
+              ? "Solicitar evaluación Gran Escala"
               : "Enviar reserva de Cupo Fundador"}
           </button>
 
