@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   LAB_COMPARISON_ROWS,
   LAB_IDENTITY,
@@ -60,10 +60,24 @@ export function AboutLabSection() {
             <div className="border border-[#111315] bg-[#F4F2ED]">
               <div className="grid grid-cols-2 border-b border-[#DCD8CE] px-5 py-3 font-mono text-[11px] uppercase tracking-wider sm:px-7">
                 <span className="text-[#111315]/50">Lo habitual</span>
-                <span className="text-[#D94E1F]">Con Zentrelab</span>
+                <span className="inline-flex items-center gap-2 font-bold text-[#D94E1F]">
+                  <span className="relative flex h-2 w-2 shrink-0 items-center justify-center" aria-hidden="true">
+                    <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
+                    <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
+                  </span>
+                  <span className="relative inline-block">
+                    <span>Con Zentrelab</span>
+                    <span
+                      aria-hidden="true"
+                      className="zentrelab-gleam-fast pointer-events-none absolute inset-0 select-none text-[#FF9D6E]"
+                    >
+                      Con Zentrelab
+                    </span>
+                  </span>
+                </span>
               </div>
               <div className="divide-y divide-[#DCD8CE]">
-                {LAB_COMPARISON_ROWS.map((row) => (
+                {LAB_COMPARISON_ROWS.map((row, idx) => (
                   <div
                     key={row.before}
                     className="grid grid-cols-1 gap-1 px-5 py-5 sm:grid-cols-2 sm:items-center sm:gap-6 sm:px-7"
@@ -71,8 +85,17 @@ export function AboutLabSection() {
                     <p className="text-sm text-[#111315]/55 line-through decoration-[#111315]/30 sm:text-base">
                       {row.before}
                     </p>
-                    <p className="font-bricolage text-lg font-bold leading-snug text-[#111315] sm:text-xl">
-                      {row.after}
+                    <p className="font-bricolage text-lg font-bold leading-snug text-[#D94E1F] sm:text-xl">
+                      <span className="relative inline-block">
+                        <span>{row.after}</span>
+                        <span
+                          aria-hidden="true"
+                          style={{ "--gleam-delay": `${idx * 320}ms` } as CSSProperties}
+                          className="zentrelab-gleam-fast pointer-events-none absolute inset-0 select-none text-[#FFA574]"
+                        >
+                          {row.after}
+                        </span>
+                      </span>
                     </p>
                   </div>
                 ))}

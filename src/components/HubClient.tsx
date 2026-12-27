@@ -68,23 +68,25 @@ export function HubClient() {
             </div>
 
             <div className="lg:col-span-5">
-              <RevealOnScroll variant="clip" delayMs={100}>
-                <MediaSlot id="hero-showcase" />
-                <div className="grid grid-cols-3 divide-x divide-white/15 border border-t-0 border-[#111315] bg-[#111315] text-center text-[#F4F2ED]">
-                  <div className="px-2 py-3 sm:px-4">
-                    <p className="font-mono text-sm font-semibold">$0/mes</p>
-                    <p className="mt-0.5 font-mono text-[10px] uppercase text-white/55">Inicio</p>
+              <div className="mx-auto w-full max-w-[360px]">
+                <RevealOnScroll variant="clip" delayMs={100}>
+                  <MediaSlot id="hero-showcase" />
+                  <div className="grid grid-cols-3 divide-x divide-white/15 border border-t-0 border-[#111315] bg-[#111315] text-center text-[#F4F2ED]">
+                    <div className="px-2 py-3 sm:px-4">
+                      <p className="font-mono text-sm font-semibold">$0/mes</p>
+                      <p className="mt-0.5 font-mono text-[10px] uppercase text-white/55">Inicio</p>
+                    </div>
+                    <div className="px-2 py-3 sm:px-4">
+                      <p className="font-mono text-sm font-semibold text-[#D94E1F]">Rápida</p>
+                      <p className="mt-0.5 font-mono text-[10px] uppercase text-white/55">Celular</p>
+                    </div>
+                    <div className="px-2 py-3 sm:px-4">
+                      <p className="font-mono text-sm font-semibold">1–15</p>
+                      <p className="mt-0.5 font-mono text-[10px] uppercase text-white/55">Productos</p>
+                    </div>
                   </div>
-                  <div className="px-2 py-3 sm:px-4">
-                    <p className="font-mono text-sm font-semibold text-[#D94E1F]">Rápida</p>
-                    <p className="mt-0.5 font-mono text-[10px] uppercase text-white/55">Celular</p>
-                  </div>
-                  <div className="px-2 py-3 sm:px-4">
-                    <p className="font-mono text-sm font-semibold">1–15</p>
-                    <p className="mt-0.5 font-mono text-[10px] uppercase text-white/55">Productos</p>
-                  </div>
-                </div>
-              </RevealOnScroll>
+                </RevealOnScroll>
+              </div>
             </div>
           </div>
         </section>
