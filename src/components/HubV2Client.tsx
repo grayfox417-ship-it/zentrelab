@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FAQS, PLANS, SITE_CONFIG, VAULT_STYLES, type PlanId } from "@/config/oferta";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MediaSlot } from "@/components/MediaSlot";
+import { ShowcaseDtcV2 } from "@/components/ShowcaseDtcV2";
 import { AboutLabSection } from "@/components/AboutLabSection";
 import { AdaptiveHeroBlend } from "@/components/transitions/AdaptiveHeroBlend";
 import { CategoryHoverListing } from "@/components/transitions/CategoryHoverListing";
@@ -195,6 +196,9 @@ export function HubV2Client() {
             </div>
           </div>
         </section>
+
+        {/* Tiendas online modernizado v2 (split + bucle vertical + diagnóstico interactivo) */}
+        <ShowcaseDtcV2 onSelectPlan={(planId, summary) => openPlan(planId, summary)} />
 
         {/* Nosotros · Transición sticky scroll Zen + Central + Lab */}
         <AboutLabSection />

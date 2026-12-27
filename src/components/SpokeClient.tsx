@@ -23,6 +23,7 @@ export function SpokeClient({ slug }: SpokeClientProps) {
   const recommended = getPlanById(spoke.recommendedPlanId);
   const [drawerPlanId, setDrawerPlanId] = useState<PlanId | null>(null);
   const [qualifierSummary, setQualifierSummary] = useState("");
+  const [activeCardIdx, setActiveCardIdx] = useState<number | null>(null);
 
   const openPlan = (planId: PlanId, summary = "") => {
     setDrawerPlanId(planId);
@@ -53,7 +54,7 @@ export function SpokeClient({ slug }: SpokeClientProps) {
                   <button
                     type="button"
                     onClick={() => openPlan(spoke.recommendedPlanId, `Spoke: ${spoke.slug}`)}
-                    className="inline-flex min-h-[48px] items-center justify-center bg-[#D94E1F] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#D94E1F] px-7 py-3 text-[14px] font-semibold text-[#F4F2ED] transition-[transform,background-color] duration-200 hover:-translate-y-px hover:bg-[#B83E16] motion-reduce:transform-none motion-reduce:transition-none"
                   >
                     {spoke.ctaPrimary} →
                   </button>
@@ -62,14 +63,14 @@ export function SpokeClient({ slug }: SpokeClientProps) {
                       href={spoke.demoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[48px] items-center justify-center border border-[#111315] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"
+                      className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#111315] px-7 py-3 text-[14px] font-semibold text-[#111315] transition-[transform,background-color,color] duration-200 hover:-translate-y-px hover:bg-[#111315] hover:text-[#F4F2ED] motion-reduce:transform-none motion-reduce:transition-none"
                     >
                       {spoke.ctaSecondary} ↗
                     </a>
                   ) : (
                     <a
                       href="#calificador"
-                      className="inline-flex min-h-[48px] items-center justify-center border border-[#111315] px-6 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"
+                      className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#111315] px-7 py-3 text-[14px] font-semibold text-[#111315] transition-[transform,background-color,color] duration-200 hover:-translate-y-px hover:bg-[#111315] hover:text-[#F4F2ED] motion-reduce:transform-none motion-reduce:transition-none"
                     >
                       {spoke.ctaSecondary}
                     </a>
@@ -110,49 +111,119 @@ export function SpokeClient({ slug }: SpokeClientProps) {
                 Lo que frena tus ventas. Cómo lo resolvemos.
               </h2>
             </RevealOnScroll>
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {spoke.painPoints.map((item, idx) => (
-                <RevealOnScroll key={item.code} delayMs={idx * 80} className="flex">
-                  <article className="flex h-full w-full flex-col justify-between gap-5 border border-[#CFC9BC] bg-white/75 p-6">
-                    <div>
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#111315]/50">
-                        ✕ Error habitual · {item.code}
-                      </p>
-                      <h3 className="mt-2 font-bricolage text-base font-semibold text-[#111315]/60 line-through decoration-[#111315]/35">
-                        {item.problemTitle}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-[#111315]/60">
-                        {item.problemDetail}
-                      </p>
-                    </div>
+            <div className="group/pain mt-8 grid gap-5 md:grid-cols-3">
+              {spoke.painPoints.map((item, idx) => {
+                const isActive = activeCardIdx === idx;
+                return (
+                  <RevealOnScroll key={item.code} delayMs={idx * 80} className="flex">
+                    <article
+                      data-dtc-card={item.code}
+                      data-active={isActive ? "true" : "false"}
+                      tabIndex={0}
+                      onClick={() => setActiveCardIdx((prev) => (prev === idx ? null : idx))}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setActiveCardIdx((prev) => (prev === idx ? null : idx));
+                        }
+                      }}
+                      className={`group/card relative isolate flex h-full w-full cursor-pointer flex-col justify-between gap-5 overflow-hidden border border-[#CFC9BC] bg-white/80 p-6 transition-[transform,opacity,border-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D94E1F] md:hover:-translate-y-1 md:hover:border-[#111315] md:focus-within:-translate-y-1 md:group-hover/pain:opacity-45 md:hover:!opacity-100 md:focus-within:!opacity-100 motion-reduce:transform-none motion-reduce:transition-none ${
+                        isActive ? "-translate-y-1 border-[#111315] md:!opacity-100" : ""
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-0 -z-10 bg-[#111315] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                          isActive
+                            ? "scale-y-100 opacity-100"
+                            : "scale-y-95 opacity-0 group-hover/card:scale-y-100 group-hover/card:opacity-100 group-focus-within/card:scale-y-100 group-focus-within/card:opacity-100"
+                        }`}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left bg-[#D94E1F] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
+                          isActive
+                            ? "scale-x-100"
+                            : "scale-x-0 group-hover/card:scale-x-100 group-focus-within/card:scale-x-100"
+                        }`}
+                      />
 
-                    <div className="border-t border-[#DCD8CE] pt-4">
-                      <p className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#D94E1F]">
-                        <span
-                          className="relative flex h-2 w-2 shrink-0 items-center justify-center"
-                          aria-hidden="true"
+                      <div>
+                        <p
+                          className={`font-mono text-[11px] uppercase tracking-wider transition-colors duration-200 ${
+                            isActive
+                              ? "text-white/55"
+                              : "text-[#111315]/50 group-hover/card:text-white/55 group-focus-within/card:text-white/55"
+                          }`}
                         >
-                          <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
-                          <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
-                        </span>
-                        <span>✓ Con Zentrelab</span>
-                      </p>
-                      <p className="mt-2 font-bricolage text-[19px] font-bold leading-snug text-[#D94E1F] sm:text-[21px]">
-                        <span className="relative inline-block">
-                          <span>{item.solution}</span>
+                          ✕ Error habitual · {item.code}
+                        </p>
+                        <h3
+                          className={`mt-2 font-bricolage text-base font-semibold line-through transition-colors duration-200 ${
+                            isActive
+                              ? "text-white/60 decoration-white/35"
+                              : "text-[#111315]/60 decoration-[#111315]/35 group-hover/card:text-white/60 group-hover/card:decoration-white/35 group-focus-within/card:text-white/60"
+                          }`}
+                        >
+                          {item.problemTitle}
+                        </h3>
+                        <p
+                          className={`mt-1.5 text-sm leading-relaxed transition-colors duration-200 ${
+                            isActive
+                              ? "text-white/55"
+                              : "text-[#111315]/60 group-hover/card:text-white/55 group-focus-within/card:text-white/55"
+                          }`}
+                        >
+                          {item.problemDetail}
+                        </p>
+                      </div>
+
+                      <div
+                        className={`border-t pt-4 transition-colors duration-200 ${
+                          isActive
+                            ? "border-white/15"
+                            : "border-[#DCD8CE] group-hover/card:border-white/15 group-focus-within/card:border-white/15"
+                        }`}
+                      >
+                        <p
+                          className={`inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider transition-colors duration-200 ${
+                            isActive
+                              ? "text-[#FF6F3C]"
+                              : "text-[#D94E1F] group-hover/card:text-[#FF6F3C] group-focus-within/card:text-[#FF6F3C]"
+                          }`}
+                        >
                           <span
+                            className="relative flex h-2 w-2 shrink-0 items-center justify-center"
                             aria-hidden="true"
-                            style={{ "--gleam-delay": `${idx * 280}ms` } as CSSProperties}
-                            className="zentrelab-gleam-fast pointer-events-none absolute inset-0 select-none text-[#FFA574]"
                           >
-                            {item.solution}
+                            <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
+                            <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
                           </span>
-                        </span>
-                      </p>
-                    </div>
-                  </article>
-                </RevealOnScroll>
-              ))}
+                          <span>✓ Con Zentrelab</span>
+                        </p>
+                        <p
+                          className={`mt-2 font-bricolage text-[19px] font-bold leading-snug transition-colors duration-200 sm:text-[21px] ${
+                            isActive
+                              ? "text-[#FF6F3C]"
+                              : "text-[#D94E1F] group-hover/card:text-[#FF6F3C] group-focus-within/card:text-[#FF6F3C]"
+                          }`}
+                        >
+                          <span className="relative inline-block">
+                            <span>{item.solution}</span>
+                            <span
+                              aria-hidden="true"
+                              style={{ "--gleam-delay": `${idx * 280}ms` } as CSSProperties}
+                              className="zentrelab-gleam-fast pointer-events-none absolute inset-0 select-none text-[#FFA574]"
+                            >
+                              {item.solution}
+                            </span>
+                          </span>
+                        </p>
+                      </div>
+                    </article>
+                  </RevealOnScroll>
+                );
+              })}
             </div>
           </div>
         </section>
