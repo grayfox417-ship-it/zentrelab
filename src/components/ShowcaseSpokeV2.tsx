@@ -2,28 +2,68 @@
 
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { SPOKES } from "@/config/angulos";
+import { SPOKES, type SpokeConfig } from "@/config/angulos";
 import type { PlanId } from "@/config/oferta";
 import { MediaSlot } from "@/components/MediaSlot";
 import { ScrollUnfold } from "@/components/transitions/ScrollUnfold";
 
-interface ShowcaseDtcV2Props {
+interface ShowcaseSpokeV2Props {
+  slug: SpokeConfig["slug"];
   onSelectPlan: (planId: PlanId, summary?: string) => void;
 }
 
-export function ShowcaseDtcV2({ onSelectPlan }: ShowcaseDtcV2Props) {
-  const spoke = SPOKES["marcas-dtc"];
+const SLUG_LAYOUT: Record<
+  SpokeConfig["slug"],
+  {
+    sectionId: string;
+    sectionBg: string;
+    textCol: string;
+    mediaCol: string;
+    mediaWrapClass: string;
+    videoBadge: string;
+    detailHref: string;
+    detailLabel: string;
+    summaryTag: string;
+  }
+> = {
+  "marcas-dtc": {
+    sectionId: "tiendas",
+    sectionBg: "bg-[#F4F2ED]",
+    textCol: "lg:col-span-7",
+    mediaCol: "lg:col-span-5",
+    mediaWrapClass: "mx-auto w-full max-w-[360px]",
+    videoBadge: "Flujo directo · $0/mes",
+    detailHref: "/marcas-dtc",
+    detailLabel: "Ver detalle para tiendas →",
+    summaryTag: "Sección Tiendas Online (v2)",
+  },
+  "servicios-industriales": {
+    sectionId: "empresas",
+    sectionBg: "bg-[#EAE6DC]/45",
+    textCol: "lg:col-span-6",
+    mediaCol: "lg:col-span-6",
+    mediaWrapClass: "w-full",
+    videoBadge: "B2B · WhatsApp filtrado",
+    detailHref: "/servicios-industriales",
+    detailLabel: "Ver detalle para empresas →",
+    summaryTag: "Sección Empresas y Servicios (v2)",
+  },
+};
+
+export function ShowcaseSpokeV2({ slug, onSelectPlan }: ShowcaseSpokeV2Props) {
+  const spoke = SPOKES[slug];
+  const layout = SLUG_LAYOUT[slug];
   const [activeCardIdx, setActiveCardIdx] = useState<number | null>(null);
 
   return (
     <section
-      id="tiendas"
-      className="scroll-mt-[72px] border-t border-[#DCD8CE] bg-[#F4F2ED]"
+      id={layout.sectionId}
+      className={`scroll-mt-[72px] border-t border-[#DCD8CE] ${layout.sectionBg}`}
     >
       <div className="mx-auto max-w-[1380px] px-[clamp(20px,3.5vw,56px)] py-[clamp(64px,9vw,112px)]">
-        {/* Parte A: Split editorial modernizado v2 + bucle vertical animado */}
+        {/* Parte A: Split editorial modernizado v2 + bucle animado */}
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
+          <div className={layout.textCol}>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#111315]/15 bg-[#EAE6DC] px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.09em] text-[#D94E1F]">
               <span
                 className="relative flex h-2 w-2 shrink-0 items-center justify-center"
@@ -35,7 +75,7 @@ export function ShowcaseDtcV2({ onSelectPlan }: ShowcaseDtcV2Props) {
               {spoke.eyebrow}
             </span>
 
-            <h2 className="mt-5 font-bricolage text-[clamp(2.1rem,4.8vw,3.9rem)] font-semibold leading-[1.01] tracking-[-0.03em] text-[#111315]">
+            <h2 className="mt-5 font-bricolage text-[clamp(2.1rem,4.6vw,3.8rem)] font-semibold leading-[1.01] tracking-[-0.03em] text-[#111315]">
               {spoke.headline}
             </h2>
 
@@ -46,21 +86,28 @@ export function ShowcaseDtcV2({ onSelectPlan }: ShowcaseDtcV2Props) {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
-                onClick={() =>
-                  onSelectPlan(spoke.recommendedPlanId, "Sección Tiendas Online (v2)")
-                }
+                onClick={() => onSelectPlan(spoke.recommendedPlanId, layout.summaryTag)}
                 className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#D94E1F] px-7 py-3 text-[14px] font-semibold text-[#F4F2ED] transition-[transform,background-color] duration-200 hover:-translate-y-px hover:bg-[#B83E16] motion-reduce:transform-none motion-reduce:transition-none"
               >
                 {spoke.ctaPrimary} →
               </button>
-              <a
-                href={spoke.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#111315] px-7 py-3 text-[14px] font-semibold text-[#111315] transition-[transform,background-color,color] duration-200 hover:-translate-y-px hover:bg-[#111315] hover:text-[#F4F2ED] motion-reduce:transform-none motion-reduce:transition-none"
-              >
-                {spoke.ctaSecondary} ↗
-              </a>
+              {spoke.demoExternal ? (
+                <a
+                  href={spoke.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#111315] px-7 py-3 text-[14px] font-semibold text-[#111315] transition-[transform,background-color,color] duration-200 hover:-translate-y-px hover:bg-[#111315] hover:text-[#F4F2ED] motion-reduce:transform-none motion-reduce:transition-none"
+                >
+                  {spoke.ctaSecondary} ↗
+                </a>
+              ) : (
+                <a
+                  href="#calificador"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-full border-[1.5px] border-[#111315] px-7 py-3 text-[14px] font-semibold text-[#111315] transition-[transform,background-color,color] duration-200 hover:-translate-y-px hover:bg-[#111315] hover:text-[#F4F2ED] motion-reduce:transform-none motion-reduce:transition-none"
+                >
+                  {spoke.ctaSecondary}
+                </a>
+              )}
             </div>
 
             <div className="mt-8 grid grid-cols-3 divide-x divide-[#DCD8CE] border border-[#DCD8CE] bg-[#EAE6DC]/65">
@@ -77,15 +124,15 @@ export function ShowcaseDtcV2({ onSelectPlan }: ShowcaseDtcV2Props) {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="mx-auto w-full max-w-[360px]">
+          <div className={layout.mediaCol}>
+            <div className={layout.mediaWrapClass}>
               <ScrollUnfold>
                 <div className="relative overflow-hidden rounded-2xl border border-[#111315] bg-[#111315] shadow-[0_24px_60px_rgba(17,19,21,0.18)]">
                   <span className="pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111315]/80 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm">
                     <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
-                    Flujo directo · $0/mes
+                    {layout.videoBadge}
                   </span>
-                  <MediaSlot id="spoke-dtc-hero" className="border-0" />
+                  <MediaSlot id={spoke.mediaSlotId} className="border-0" />
                 </div>
               </ScrollUnfold>
             </div>
@@ -104,10 +151,10 @@ export function ShowcaseDtcV2({ onSelectPlan }: ShowcaseDtcV2Props) {
               </h3>
             </div>
             <Link
-              href="/marcas-dtc"
+              href={layout.detailHref}
               className="inline-flex min-h-[40px] items-center rounded-full border border-[#111315]/30 px-4 font-mono text-[11px] uppercase tracking-wider text-[#111315] transition-colors hover:border-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"
             >
-              Ver detalle para tiendas →
+              {layout.detailLabel}
             </Link>
           </div>
 
@@ -117,6 +164,7 @@ export function ShowcaseDtcV2({ onSelectPlan }: ShowcaseDtcV2Props) {
               return (
                 <article
                   key={item.code}
+                  data-spoke-card={`${slug}-${item.code}`}
                   data-dtc-card={item.code}
                   data-active={isActive ? "true" : "false"}
                   tabIndex={0}
@@ -131,7 +179,6 @@ export function ShowcaseDtcV2({ onSelectPlan }: ShowcaseDtcV2Props) {
                     isActive ? "-translate-y-1 border-[#111315] md:!opacity-100" : ""
                   }`}
                 >
-                  {/* Capa de inversión GPU a #111315 */}
                   <span
                     aria-hidden="true"
                     data-card-invert
@@ -142,7 +189,6 @@ export function ShowcaseDtcV2({ onSelectPlan }: ShowcaseDtcV2Props) {
                     }`}
                   />
 
-                  {/* Barra superior naranja de foco */}
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left bg-[#D94E1F] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
