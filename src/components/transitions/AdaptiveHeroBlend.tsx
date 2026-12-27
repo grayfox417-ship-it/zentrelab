@@ -42,6 +42,8 @@ export function AdaptiveHeroBlend({
   const heroRef = useRef<HTMLElement>(null);
   const v0Ref = useRef<HTMLVideoElement>(null);
   const v1Ref = useRef<HTMLVideoElement>(null);
+  const h1Ref = useRef<HTMLHeadingElement>(null);
+  const subRef = useRef<HTMLParagraphElement>(null);
   const activeIdxRef = useRef<0 | 1>(0);
   const pastHeroRef = useRef(false);
   const reducedMotionRef = useRef(false);
@@ -232,14 +234,30 @@ export function AdaptiveHeroBlend({
   }, [videoFailed, secondaryFailed, videoMp4, secondaryVideoMp4]);
 
   useEffect(() => {
-    if (videoFailed) return;
+    const hero = heroRef.current;
+    if (!hero || videoFailed) return;
     const canvas = document.createElement("canvas");
     canvas.width = 16;
     canvas.height = 9;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
 
+    const avgLuma = (data: Uint8ClampedArray, x0: number, x1: number, y0: number, y1: number) => {
+      let sum = 0;
+      let count = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = (y * 16 + x) * 4;
+          sum += (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+          count += 1;
+        }
+      }
+      return count > 0 ? sum / count : 0.25;
+    };
+
     let smooth = 0.25;
+    let smoothHead = 0.25;
+    let smoothSub = 0.25;
     let lastFg: "#F4F2ED" | "#111315" = "#F4F2ED";
     let lastScrim = 0.48;
 
@@ -250,12 +268,30 @@ export function AdaptiveHeroBlend({
       }
       try {
         ctx.drawImage(video, 0, 0, 16, 9);
-        const data = ctx.getImageData(0, 4, 16, 5).data;
-        let sum = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          sum += (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
-        }
-        smooth = smooth * 0.65 + (sum / (data.length / 4)) * 0.35;
+        const data = ctx.getImageData(0, 0, 16, 9).data;
+        smooth = smooth * 0.65 + avgLuma(data, 0, 16, 4, 9) * 0.35;
+        smoothHead = smoothHead * 0.65 + avgLuma(data, 0, 11, 3, 6) * 0.35;
+        smoothSub = smoothSub * 0.65 + avgLuma(data, 0, 9, 6, 9) * 0.35;
+
+        const hot = Math.max(0, Math.min(1, (Math.max(smoothHead, smoothSub) - 0.14) / 0.48));
+        const h1Wght = Math.round(610 + hot * 80);
+        const subWght = Math.round(460 + hot * 80);
+        const shadowAlpha = (0.48 + hot * 0.38).toFixed(2);
+        const halo = (0.48 + hot * 0.34).toFixed(2);
+
+        hero.style.setProperty("--hero-text-fg", smoothHead > 0.24 ? "#FFFFFF" : "#F4F2ED");
+        hero.style.setProperty(
+          "--hero-sub-fg",
+          smoothSub > 0.22 ? "rgba(255, 255, 255, 0.96)" : "rgba(244, 242, 237, 0.92)"
+        );
+        hero.style.setProperty("--hero-accent", hot > 0.35 ? "#FF6F3C" : "#E65826");
+        hero.style.setProperty("--hero-h1-wght", String(h1Wght));
+        hero.style.setProperty("--hero-sub-wght", String(subWght));
+        hero.style.setProperty("--hero-shadow-alpha", shadowAlpha);
+        hero.style.setProperty("--text-halo", halo);
+        if (h1Ref.current) h1Ref.current.style.fontWeight = String(h1Wght);
+        if (subRef.current) subRef.current.style.fontWeight = String(subWght);
+
         const isLight = smooth > 0.62;
         const nextFg: "#F4F2ED" | "#111315" = isLight ? "#111315" : "#F4F2ED";
         const nextScrim = isLight ? 0.06 : smooth > 0.32 ? 0.72 : 0.42;
@@ -289,10 +325,21 @@ export function AdaptiveHeroBlend({
         <div className="flex min-w-0 shrink-0 items-center gap-3">
           <a
             href="#top"
-            className="inline-flex items-center gap-2 font-bricolage text-[20px] font-bold tracking-[-0.03em] text-inherit"
+            className="group relative inline-flex shrink-0 items-center gap-2 font-bricolage text-[20px] font-bold tracking-[-0.03em] text-inherit"
           >
-            <span aria-hidden="true" className="h-[9px] w-[9px] shrink-0 rounded-full bg-[#D94E1F]" />
-            <span>Zentrelab</span>
+            <span className="relative flex h-2 w-2 shrink-0 items-center justify-center" aria-hidden="true">
+              <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
+              <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
+            </span>
+            <span className="relative inline-block whitespace-nowrap">
+              <span>Zentrelab</span>
+              <span
+                aria-hidden="true"
+                className="brand-gleam-layer pointer-events-none absolute inset-0 select-none text-[#D94E1F]"
+              >
+                Zentrelab
+              </span>
+            </span>
           </a>
           <span className="hidden whitespace-nowrap border-l border-current/25 pl-3 font-mono text-[11px] uppercase tracking-wider opacity-70 sm:inline">
             Chile
@@ -332,6 +379,13 @@ export function AdaptiveHeroBlend({
         ref={heroRef}
         style={{
           ["--mapped-progress" as string]: 0,
+          ["--hero-text-fg" as string]: "#F4F2ED",
+          ["--hero-sub-fg" as string]: "rgba(244, 242, 237, 0.92)",
+          ["--hero-accent" as string]: "#EF602E",
+          ["--hero-h1-wght" as string]: 620,
+          ["--hero-sub-wght" as string]: 480,
+          ["--hero-shadow-alpha" as string]: 0.55,
+          ["--text-halo" as string]: 0.58,
           clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
         }}
         className="relative flex h-[100svh] max-h-[980px] min-h-[580px] w-full flex-col justify-end overflow-hidden px-[clamp(20px,3.5vw,56px)] pb-[clamp(82px,9vw,112px)] pt-[96px]"
@@ -393,22 +447,62 @@ export function AdaptiveHeroBlend({
             className="absolute inset-0 z-[4] bg-[#111315]"
             style={{ opacity: "calc(var(--mapped-progress, 0) * 0.68)" }}
           />
+
+          <div
+            data-hero-halo
+            className="pointer-events-none absolute inset-0 z-[5]"
+            style={{
+              background:
+                "radial-gradient(ellipse 78% 72% at 24% 68%, rgba(17, 19, 21, var(--text-halo, 0.58)) 0%, rgba(17, 19, 21, calc(var(--text-halo, 0.58) * 0.42)) 54%, transparent 82%)",
+            }}
+          />
         </div>
 
         <div
           data-hero-content
-          style={{ color: heroFg }}
-          className="relative z-10 max-w-[1120px] transition-colors duration-200"
+          style={{ color: "var(--hero-text-fg, #F4F2ED)" }}
+          className="relative z-10 max-w-[1120px] transition-[color] duration-200"
         >
-          <p className="mb-4 inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] opacity-90">
+          <p
+            style={{
+              color: "var(--hero-text-fg, #F4F2ED)",
+              textShadow: "0 1px 12px rgba(17, 19, 21, var(--hero-shadow-alpha, 0.55))",
+            }}
+            className="mb-4 inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] opacity-95 transition-[color] duration-200"
+          >
             <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#D94E1F]" />
             {eyebrow}
           </p>
-          <h1 className="max-w-[14ch] font-bricolage text-[clamp(2.5rem,7.2vw,6.4rem)] font-semibold leading-[0.96] tracking-[-0.035em]">
+          <h1
+            ref={h1Ref}
+            style={{
+              color: "var(--hero-text-fg, #F4F2ED)",
+              fontWeight: 620,
+              textShadow:
+                "0 4px 26px rgba(17, 19, 21, var(--hero-shadow-alpha, 0.55)), 0 1px 4px rgba(17, 19, 21, 0.65)",
+            }}
+            className="max-w-[14ch] font-bricolage text-[clamp(2.5rem,7.2vw,6.4rem)] leading-[0.96] tracking-[-0.035em] transition-[color] duration-200"
+          >
             {titlePrefix}
-            <span className="text-[#D94E1F]">{titleAccent}</span>
+            <span
+              style={{
+                color: "var(--hero-accent, #EF602E)",
+                textShadow: "0 3px 22px rgba(17, 19, 21, 0.85)",
+              }}
+              className="transition-[color] duration-200"
+            >
+              {titleAccent}
+            </span>
           </h1>
-          <p className="mt-5 max-w-[50ch] text-[clamp(15px,1.35vw,18px)] leading-relaxed opacity-90">
+          <p
+            ref={subRef}
+            style={{
+              color: "var(--hero-sub-fg, rgba(244, 242, 237, 0.92))",
+              fontWeight: 480,
+              textShadow: "0 2px 16px rgba(17, 19, 21, var(--hero-shadow-alpha, 0.55))",
+            }}
+            className="mt-5 max-w-[50ch] text-[clamp(15px,1.35vw,18px)] leading-relaxed transition-[color] duration-200"
+          >
             {subtitle}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
