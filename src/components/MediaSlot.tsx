@@ -8,6 +8,7 @@ interface MediaSlotProps {
   id: MediaSlotId;
   className?: string;
   preferSoundOn?: boolean;
+  onReelStepChange?: (step: 0 | 1 | 2 | 3) => void;
 }
 
 function smoothstep(t: number): number {
@@ -67,10 +68,12 @@ function DualVideoReel({
   slot,
   className = "",
   preferSoundOn = false,
+  onReelStepChange,
 }: {
   slot: MediaSlotConfig;
   className?: string;
   preferSoundOn?: boolean;
+  onReelStepChange?: (step: 0 | 1 | 2 | 3) => void;
 }) {
   const reel = slot.videoReel!;
   const crossfadeSec = slot.crossfadeSec ?? 1.1;
@@ -92,6 +95,12 @@ function DualVideoReel({
   const reducedMotionRef = useRef(false);
   const hasStartedFirstRef = useRef(false);
   const sourcesRef = useRef<[string | null, string | null]>([null, null]);
+  const onReelStepChangeRef = useRef(onReelStepChange);
+  const lastStepRef = useRef<0 | 1 | 2 | 3>(0);
+
+  useEffect(() => {
+    onReelStepChangeRef.current = onReelStepChange;
+  }, [onReelStepChange]);
 
   const [shouldLoad, setShouldLoad] = useState(Boolean(slot.priority));
   const [src0, setSrc0] = useState<string | null>(null);
@@ -498,6 +507,11 @@ function DualVideoReel({
           activeIdxRef.current = fade.to;
           fadeRef.current = null;
           setActiveIdx(fade.to);
+          const nextStep = (fade.to * 2) as 0 | 1 | 2 | 3;
+          if (nextStep !== lastStepRef.current) {
+            lastStepRef.current = nextStep;
+            onReelStepChangeRef.current?.(nextStep);
+          }
         }
       } else if (isInViewRef.current && !reducedMotionRef.current) {
         const curIdx = activeIdxRef.current;
@@ -505,6 +519,12 @@ function DualVideoReel({
         const curEl = getVideo(curIdx);
 
         if (curEl) {
+          const half = switchAtSec * 0.5;
+          const computedStep = (curIdx * 2 + (curEl.currentTime >= half ? 1 : 0)) as 0 | 1 | 2 | 3;
+          if (computedStep !== lastStepRef.current) {
+            lastStepRef.current = computedStep;
+            onReelStepChangeRef.current?.(computedStep);
+          }
           if (
             preferSoundOn &&
             !userMutedRef.current &&
@@ -591,6 +611,11 @@ function DualVideoReel({
       }
       activeIdxRef.current = nextIdx;
       setActiveIdx(nextIdx);
+      const nextStep = (nextIdx * 2) as 0 | 1 | 2 | 3;
+      if (nextStep !== lastStepRef.current) {
+        lastStepRef.current = nextStep;
+        onReelStepChangeRef.current?.(nextStep);
+      }
       return;
     }
     startFade(nextIdx, 800);
@@ -648,47 +673,52 @@ function DualVideoReel({
             style={{ opacity: 0, zIndex: 0, willChange: "opacity" }}
           />
         ) : null}
-      </div>
 
-      <div className="relative z-10 flex items-center justify-between gap-2 border-t border-white/15 bg-[#111315] p-2 sm:pointer-events-none sm:absolute sm:inset-x-3 sm:bottom-3 sm:border-0 sm:bg-transparent sm:p-0">
-        <button
-          type="button"
-          onClick={handleSwitchScene}
-          disabled={!src1}
-          aria-label="Cambiar plano del video"
-          className="inline-flex min-h-[44px] items-center gap-1.5 border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] disabled:opacity-70 sm:pointer-events-auto sm:gap-2 sm:px-3 sm:text-[11px]"
-        >
-          <span
-            aria-hidden="true"
-            className={`h-1.5 w-1.5 rounded-full ${activeIdx === 0 ? "bg-[#D94E1F]" : "bg-[#F6B094]"}`}
-          />
-          <span className="whitespace-nowrap">{reel[activeIdx]?.label}</span>
-        </button>
-
-        {slot.allowAudio ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-2 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-2.5 sm:gap-3 sm:p-4 md:p-5">
           <button
-            ref={audioBtnRef}
             type="button"
-            onClick={handleToggleAudio}
-            aria-pressed={!isMuted}
-            aria-label={isMuted ? "Activar sonido del video" : "Apagar sonido del video"}
-            className="inline-flex min-h-[44px] items-center gap-1.5 border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] sm:pointer-events-auto sm:gap-2 sm:px-3 sm:text-[11px]"
+            onClick={handleSwitchScene}
+            disabled={!src1}
+            aria-label="Cambiar plano del video"
+            className="pointer-events-auto inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] disabled:opacity-70 sm:gap-2 sm:px-3.5 sm:text-[11px]"
           >
-            <AudioIcon muted={isMuted} />
-            <span className="whitespace-nowrap">
-              {isMuted ? "Activar sonido" : "Apagar sonido"}
-            </span>
-            {!isMuted ? (
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
-            ) : null}
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full ${activeIdx === 0 ? "bg-[#D94E1F]" : "bg-[#F6B094]"}`}
+            />
+            <span className="whitespace-nowrap">{reel[activeIdx]?.label}</span>
           </button>
-        ) : null}
+
+          {slot.allowAudio ? (
+            <button
+              ref={audioBtnRef}
+              type="button"
+              onClick={handleToggleAudio}
+              aria-pressed={!isMuted}
+              aria-label={isMuted ? "Activar sonido del video" : "Apagar sonido del video"}
+              className="pointer-events-auto inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap border border-white/25 bg-[#111315]/85 px-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[#F4F2ED] backdrop-blur-sm transition-colors hover:border-[#D94E1F] hover:bg-[#111315] sm:gap-2 sm:px-3.5 sm:text-[11px]"
+            >
+              <AudioIcon muted={isMuted} />
+              <span className="whitespace-nowrap">
+                {isMuted ? "Activar sonido" : "Apagar sonido"}
+              </span>
+              {!isMuted ? (
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
+              ) : null}
+            </button>
+          ) : null}
+        </div>
       </div>
     </div>
   );
 }
 
-export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSlotProps) {
+export function MediaSlot({
+  id,
+  className = "",
+  preferSoundOn = false,
+  onReelStepChange,
+}: MediaSlotProps) {
   const slot = MEDIA_SLOTS[id];
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -1010,6 +1040,7 @@ export function MediaSlot({ id, className = "", preferSoundOn = false }: MediaSl
         slot={slot}
         className={className}
         preferSoundOn={Boolean(preferSoundOn)}
+        onReelStepChange={onReelStepChange}
       />
     );
   }
