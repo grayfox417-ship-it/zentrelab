@@ -4,9 +4,13 @@ import { useEffect, useRef } from "react";
 
 interface ScrollProgressProps {
   className?: string;
+  wrapperClassName?: string;
 }
 
-export function ScrollProgress({ className = "bg-[#D94E1F]" }: ScrollProgressProps) {
+export function ScrollProgress({
+  className = "bg-[#D94E1F]",
+  wrapperClassName = "z-50",
+}: ScrollProgressProps) {
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,7 +48,7 @@ export function ScrollProgress({ className = "bg-[#D94E1F]" }: ScrollProgressPro
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-transparent"
+      className={`pointer-events-none fixed inset-x-0 top-0 h-[3px] bg-transparent ${wrapperClassName}`}
     >
       <div
         ref={barRef}

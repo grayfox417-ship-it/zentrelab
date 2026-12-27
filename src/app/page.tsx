@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HubClient } from "@/components/HubClient";
+import { HubV2Client } from "@/components/HubV2Client";
 import { buildHubJsonLd, safeJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(buildHubJsonLd()) }}
       />
-      <HubClient />
+      <HubV2Client />
     </>
   );
 }
