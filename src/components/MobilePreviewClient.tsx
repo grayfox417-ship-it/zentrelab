@@ -1,0 +1,1050 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { SPOKES } from "@/config/angulos";
+import {
+  FAQS,
+  LAB_IDENTITY,
+  PLANS,
+  SAVINGS_COMPETITORS,
+  SCOPE_AGREEMENT_POINTS,
+  SITE_CONFIG,
+  VAULT_STYLES,
+  ZENTRELAB_COMPARE_PLANS,
+  formatClp,
+  type LabPillarId,
+  type PlanId,
+} from "@/config/oferta";
+import { MediaSlot } from "@/components/MediaSlot";
+import { NativeDrawer } from "@/components/transitions/NativeDrawer";
+import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
+import { QualifierFlow } from "@/components/conversion/QualifierFlow";
+import {
+  CalBookingModal,
+  getConfiguredCalUrl,
+} from "@/components/conversion/CalBookingModal";
+import { EmbeddedCheckoutDrawer } from "@/components/checkout/EmbeddedCheckoutDrawer";
+
+const SYSTEM_CARDS = [
+  { code: "01", title: "Atrae", text: "Google, Instagram, TikTok y campañas." },
+  { code: "02", title: "Convence", text: "Diseño serio que da confianza al instante." },
+  { code: "03", title: "Convierte", text: "Pagos online, agenda y filtro WhatsApp." },
+  { code: "04", title: "Controla", text: "Pedidos, avisos y leads en tu panel." },
+] as const;
+
+const CASE_CARDS = [
+  {
+    id: "fwp-24b",
+    badge: "E-commerce · Venta directa",
+    title: "FWP-24B",
+    summary: "Tienda enfocada en cobro directo y carga ágil en celular.",
+    image: "/media/demo-fwp24b-poster.webp",
+    alt: "Tienda FWP-24B construida por Zentrelab",
+    cta: "Explorar tienda ↗",
+    href: SITE_CONFIG.demoUrls.fwp24b,
+    external: true,
+  },
+  {
+    id: "forjax",
+    badge: "Corporativo · Industrial",
+    title: "FORJAX",
+    summary: "Sitio sobrio B2B con servicios ordenados y filtro a WhatsApp.",
+    image: "/media/demo-forjax.webp",
+    alt: "Sitio industrial FORJAX en Antofagasta",
+    cta: "Explorar proyecto →",
+    href: "/servicios-industriales",
+    external: false,
+  },
+] as const;
+
+const DIFF_PILLARS = [
+  { label: "Sin arriendo", detail: "Pago único por desarrollo" },
+  { label: "Todo a tu nombre", detail: "Dominio y cuentas tuyas" },
+  { label: "Rápida en móvil", detail: "Pensada para celular" },
+  { label: "MP o Webpay", detail: "Según tu afiliación" },
+] as const;
+
+const PLAN_SHORT_LABELS: Record<PlanId, string> = {
+  base: "Pack Base",
+  pro: "Embudo Pro ★",
+  masivo: "Gran Escala",
+};
+
+function isDarkHex(hex: string): boolean {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 120;
+}
+
+function PillarIcon({ id }: { id: LabPillarId }) {
+  return (
+    <span
+      className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#111315] bg-[#111315]"
+      aria-hidden="true"
+    >
+      {id === "eficiencia" && (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="1.75" strokeLinecap="square" strokeLinejoin="miter">
+          <path d="M4 5v14h16" stroke="#F4F2ED" />
+          <path d="M7 9l4 4 3-2 4 3" stroke="#D94E1F" />
+          <path d="M18 14h2v2" stroke="#D94E1F" />
+          <rect x="6" y="15" width="2.5" height="2.5" fill="#F4F2ED" stroke="none" />
+          <rect x="11" y="16" width="8" height="1.5" fill="#D94E1F" stroke="none" />
+        </svg>
+      )}
+      {id === "velocidad" && (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="1.75" strokeLinecap="square" strokeLinejoin="miter">
+          <rect x="5" y="3" width="14" height="18" stroke="#F4F2ED" />
+          <path d="M10 18h4" stroke="#F4F2ED" />
+          <path d="M13 6l-4 6h3.5L11 16l4-6h-3.5L13 6z" fill="#D94E1F" stroke="#D94E1F" strokeWidth="0.75" />
+        </svg>
+      )}
+      {id === "automatizacion" && (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="1.75" strokeLinecap="square" strokeLinejoin="miter">
+          <path d="M6 12h4M14 12h4M12 6v4M12 14v4" stroke="#F4F2ED" />
+          <rect x="3" y="10" width="4" height="4" stroke="#F4F2ED" />
+          <rect x="17" y="10" width="4" height="4" stroke="#F4F2ED" />
+          <rect x="10" y="3" width="4" height="4" stroke="#F4F2ED" />
+          <rect x="10" y="17" width="4" height="4" stroke="#F4F2ED" />
+          <rect x="9.5" y="9.5" width="5" height="5" fill="#D94E1F" stroke="#D94E1F" strokeWidth="0.5" />
+        </svg>
+      )}
+      {id === "autonomia" && (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="1.75" strokeLinecap="square" strokeLinejoin="miter">
+          <path d="M12 3L5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z" stroke="#F4F2ED" />
+          <circle cx="12" cy="10.5" r="2" stroke="#D94E1F" />
+          <path d="M12 12.5V16M12 14.5h2" stroke="#D94E1F" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+export function MobilePreviewClient() {
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [heroVideoFailed, setHeroVideoFailed] = useState(false);
+  const [activeReelStep, setActiveReelStep] = useState<0 | 1 | 2 | 3>(0);
+  const [selectedPlanId, setSelectedPlanId] = useState<PlanId>("pro");
+  const [selectedStyleId, setSelectedStyleId] = useState<string>(VAULT_STYLES[0].id);
+  const [activeVertical, setActiveVertical] = useState<"marcas-dtc" | "servicios-industriales">(
+    "marcas-dtc"
+  );
+  const [comparePlanId, setComparePlanId] = useState<"base" | "pro">("pro");
+  const [drawerPlanId, setDrawerPlanId] = useState<PlanId | null>(null);
+  const [qualifierSummary, setQualifierSummary] = useState("");
+  const [manifestoOpen, setManifestoOpen] = useState(false);
+  const [calModalOpen, setCalModalOpen] = useState(false);
+  const [showDock, setShowDock] = useState(false);
+
+  const calUrl = getConfiguredCalUrl();
+  const activePlan = PLANS.find((p) => p.id === selectedPlanId) ?? PLANS[1];
+  const activeStyle = VAULT_STYLES.find((s) => s.id === selectedStyleId) ?? VAULT_STYLES[0];
+  const [bgHex, surfaceHex, accentHex, inkHex] = activeStyle.swatches;
+  const darkPreview = isDarkHex(bgHex);
+  const previewText = darkPreview ? "#F4F2ED" : "#111315";
+  const previewMuted = darkPreview ? "rgba(244,242,237,0.72)" : "rgba(17,19,21,0.65)";
+  const previewBorder = darkPreview ? "rgba(244,242,237,0.18)" : "rgba(17,19,21,0.14)";
+  const accentText = isDarkHex(accentHex) ? "#F4F2ED" : "#111315";
+
+  const activeSpoke = SPOKES[activeVertical];
+  const comparePlan =
+    ZENTRELAB_COMPARE_PLANS.find((p) => p.id === comparePlanId) ?? ZENTRELAB_COMPARE_PLANS[1];
+  const shopify2y =
+    SAVINGS_COMPETITORS[0].year1Clp + SAVINGS_COMPETITORS[0].year2ExtraClp;
+  const agency2y =
+    SAVINGS_COMPETITORS[1].year1Clp + SAVINGS_COMPETITORS[1].year2ExtraClp;
+  const maxBarCost = Math.max(comparePlan.oneTimeClp, shopify2y, agency2y, 1);
+  const maxSaving2y = Math.max(shopify2y, agency2y) - comparePlan.oneTimeClp;
+
+  const openPlan = (planId: PlanId, summary = "") => {
+    setDrawerPlanId(planId);
+    setQualifierSummary(summary);
+  };
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const video = heroVideoRef.current;
+    const syncMotion = () => {
+      if (!video) return;
+      if (mq.matches) {
+        video.pause();
+      } else {
+        video.play().catch(() => {});
+      }
+    };
+    syncMotion();
+    mq.addEventListener("change", syncMotion);
+    return () => mq.removeEventListener("change", syncMotion);
+  }, [heroVideoFailed]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 320;
+      setShowDock((prev) => (prev === next ? prev : next));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <div className="min-h-screen overflow-x-clip bg-[#EAE6DC] font-jakarta text-[#111315] sm:py-4">
+      {/* Aviso discreto solo en escritorio */}
+      <div className="mx-auto mb-3 hidden max-w-[430px] items-center justify-between gap-2 rounded-full border border-[#CFC9BC] bg-[#F4F2ED] px-4 py-2 text-[11px] text-[#111315]/75 sm:flex">
+        <span className="truncate font-mono">
+          Vista previa móvil · Abre DevTools (F12) o tu celular
+        </span>
+        <Link
+          href="/"
+          className="shrink-0 font-mono font-semibold uppercase tracking-wider text-[#D94E1F] hover:underline"
+        >
+          Ver /
+        </Link>
+      </div>
+
+      {/* Marco tipo app: edge-to-edge en <640px, max 430px centrado en desktop */}
+      <div className="relative mx-auto min-h-screen w-full max-w-[430px] overflow-x-clip bg-[#F4F2ED] pb-24 sm:rounded-[32px] sm:border sm:border-[#CFC9BC] sm:shadow-[0_24px_70px_rgba(17,19,21,0.16)]">
+        {/* Header compacto sticky */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#DCD8CE] bg-[#F4F2ED]/95 px-4 backdrop-blur-md">
+          <a
+            href="#m-top"
+            className="inline-flex min-w-0 shrink-0 items-center gap-2 font-bricolage text-lg font-bold tracking-[-0.03em] text-[#111315]"
+          >
+            <span
+              className="relative flex h-2 w-2 shrink-0 items-center justify-center"
+              aria-hidden="true"
+            >
+              <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
+              <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
+            </span>
+            <span className="relative inline-block whitespace-nowrap">
+              <span>Zentrelab</span>
+              <span
+                aria-hidden="true"
+                className="brand-gleam-layer pointer-events-none absolute inset-0 select-none text-[#D94E1F]"
+              >
+                Zentrelab
+              </span>
+            </span>
+            <span className="border-l border-[#CFC9BC] pl-2 font-mono text-[10px] font-medium uppercase tracking-wider text-[#111315]/60">
+              Chile
+            </span>
+          </a>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setManifestoOpen(true)}
+              className="inline-flex min-h-[36px] items-center rounded-full border border-[#CFC9BC] bg-white px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#111315] transition-colors active:bg-[#EAE6DC]"
+            >
+              Manifiesto
+            </button>
+            <a
+              href="#m-planes"
+              className="inline-flex min-h-[36px] items-center rounded-full bg-[#D94E1F] px-3.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white transition-colors active:bg-[#B83E16]"
+            >
+              Planes
+            </a>
+          </div>
+        </header>
+
+        <main className="space-y-8">
+          {/* HERO APP */}
+          <section
+            id="m-top"
+            className="relative flex min-h-[82svh] flex-col justify-end overflow-hidden bg-[#111315] px-5 pb-7 pt-16 text-[#F4F2ED]"
+          >
+            {heroVideoFailed ? (
+              <img
+                src="/media/hero-main-poster.webp"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <video
+                ref={heroVideoRef}
+                autoPlay
+                loop
+                muted
+                playsInline
+                disablePictureInPicture
+                preload="metadata"
+                poster="/media/hero-main-poster.webp"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover contrast-[1.06] saturate-[0.95]"
+              >
+                <source
+                  src="/media/hero-main.mp4"
+                  type="video/mp4"
+                  onError={() => setHeroVideoFailed(true)}
+                />
+              </video>
+            )}
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111315] via-[#111315]/75 to-[#111315]/25"
+            />
+
+            <div className="relative z-10 space-y-4">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#111315]/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.09em] text-white/90 backdrop-blur-sm">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
+                Estudio web · Chile · Remoto
+              </span>
+
+              <h1 className="font-bricolage text-[36px] font-bold leading-[0.98] tracking-[-0.03em] text-white">
+                Páginas web hechas para <span className="text-[#FF6F3C]">vender.</span>
+              </h1>
+
+              <p className="max-w-[34ch] text-[15px] leading-snug text-white/90">
+                Web rápida, pagos integrados, Mini-CRM y agenda. Pago único, 100% a tu nombre.
+              </p>
+
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {["Sin arriendo", "Pago único", "100% tuya"].map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white/90 backdrop-blur-sm"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-2">
+                <a
+                  href="#m-planes"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#D94E1F] px-5 text-sm font-semibold text-white transition-transform active:scale-[0.99] motion-reduce:transform-none"
+                >
+                  Ver planes Fundador →
+                </a>
+                <a
+                  href="#m-casos"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-white/35 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition-colors active:bg-white/20"
+                >
+                  Proyectos reales
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* 01 · ASÍ FUNCIONA (compacto + swipe) */}
+          <section id="m-sistema" className="scroll-mt-16 px-4">
+            <div className="mb-3 flex items-end justify-between gap-2">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D94E1F]">
+                  01 · Sistema
+                </p>
+                <h2 className="mt-0.5 font-bricolage text-2xl font-bold leading-tight tracking-tight">
+                  Tu web en movimiento.
+                </h2>
+              </div>
+              <span className="font-mono text-[10px] text-[#111315]/55">Desliza →</span>
+            </div>
+
+            <MediaSlot
+              id="about-lab-dynamic"
+              preferSoundOn
+              onReelStepChange={setActiveReelStep}
+              className="overflow-hidden rounded-2xl border-[#111315]"
+            />
+
+            <div className="mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1">
+              {SYSTEM_CARDS.map((card, idx) => {
+                const isActive = idx === activeReelStep;
+                return (
+                  <article
+                    key={card.code}
+                    aria-current={isActive ? "step" : undefined}
+                    className={`w-[76%] shrink-0 snap-start rounded-2xl border p-3.5 transition-colors ${
+                      isActive
+                        ? "border-[#D94E1F] bg-[#111315] text-[#F4F2ED]"
+                        : "border-[#CFC9BC] bg-white text-[#111315]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                          isActive ? "text-[#FF8A5C]" : "text-[#D94E1F]"
+                        }`}
+                      >
+                        {card.code} · {card.title}
+                      </span>
+                      {isActive ? (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" aria-hidden="true" />
+                      ) : null}
+                    </div>
+                    <p
+                      className={`mt-1.5 text-xs leading-snug ${
+                        isActive ? "text-white/80" : "text-[#111315]/70"
+                      }`}
+                    >
+                      {card.text}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 02 · CASOS REALES (swipe horizontal) */}
+          <section id="m-casos" className="scroll-mt-16 px-4">
+            <div className="mb-3 flex items-end justify-between gap-2">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D94E1F]">
+                  02 · En producción
+                </p>
+                <h2 className="mt-0.5 font-bricolage text-2xl font-bold leading-tight tracking-tight">
+                  Proyectos reales.
+                </h2>
+              </div>
+              <span className="font-mono text-[10px] text-[#111315]/55">Desliza →</span>
+            </div>
+
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+              {CASE_CARDS.map((item) => (
+                <article
+                  key={item.id}
+                  className="flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#CFC9BC] bg-white"
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAE6DC]">
+                    <img
+                      src={item.image}
+                      alt={item.alt}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-[#111315]/85 px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-wider text-white">
+                      {item.badge}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                    <div>
+                      <h3 className="font-bricolage text-xl font-bold text-[#111315]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-snug text-[#111315]/70">
+                        {item.summary}
+                      </p>
+                    </div>
+                    {item.external ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#111315] px-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F4F2ED]"
+                      >
+                        {item.cta}
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#111315] px-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#111315]"
+                      >
+                        {item.cta}
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* 03 · PLANES FUNDADOR (1 solo plan visible a la vez) */}
+          <section id="m-planes" className="scroll-mt-16 px-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D94E1F]">
+              03 · Planes Fundador
+            </p>
+            <h2 className="mt-0.5 font-bricolage text-2xl font-bold leading-tight tracking-tight">
+              Elige tu escala.
+            </h2>
+
+            {/* Control segmentado */}
+            <div
+              role="tablist"
+              aria-label="Seleccionar plan Fundador"
+              className="mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-[#CFC9BC] bg-[#EAE6DC] p-1"
+            >
+              {PLANS.map((plan) => {
+                const active = plan.id === activePlan.id;
+                return (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    data-m-plan-tab={plan.id}
+                    onClick={() => setSelectedPlanId(plan.id)}
+                    className={`min-h-[42px] rounded-xl px-1.5 font-mono text-[10px] font-semibold leading-tight transition-colors ${
+                      active
+                        ? "bg-[#111315] text-[#F4F2ED]"
+                        : "text-[#111315]/75 active:bg-white/60"
+                    }`}
+                  >
+                    {PLAN_SHORT_LABELS[plan.id]}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tarjeta única aireada */}
+            <article
+              data-m-plan-card={activePlan.id}
+              className={`mt-3 rounded-2xl border p-5 ${
+                activePlan.anchorRole
+                  ? "border-[#111315] bg-[#111315] text-[#F4F2ED]"
+                  : "border-[#CFC9BC] bg-white text-[#111315]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`font-mono text-[10px] uppercase tracking-wider ${
+                    activePlan.anchorRole ? "text-white/65" : "text-[#111315]/60"
+                  }`}
+                >
+                  {activePlan.deliveryEstimate}
+                </span>
+                {activePlan.badge ? (
+                  <span className="rounded-full bg-[#D94E1F] px-2.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-white">
+                    {activePlan.badge}
+                  </span>
+                ) : null}
+              </div>
+
+              <h3 className="mt-2.5 font-bricolage text-2xl font-bold leading-tight">
+                {activePlan.name}
+              </h3>
+              <p
+                className={`mt-1 text-xs leading-snug ${
+                  activePlan.anchorRole ? "text-white/80" : "text-[#111315]/70"
+                }`}
+              >
+                {activePlan.subtitle}
+              </p>
+
+              <div
+                className={`my-4 border-y py-3.5 ${
+                  activePlan.anchorRole ? "border-white/15" : "border-[#EAE6DC]"
+                }`}
+              >
+                <p
+                  className={`font-mono text-[11px] line-through ${
+                    activePlan.anchorRole ? "text-white/50" : "text-[#111315]/45"
+                  }`}
+                >
+                  {formatClp(activePlan.listPriceClp, activePlan.listPlus)}
+                </p>
+                <p className="mt-0.5 font-mono text-2xl font-bold tracking-tight">
+                  {activePlan.pricePrefix ?? ""}
+                  {formatClp(activePlan.founderPriceClp)}
+                </p>
+                <p
+                  className={`mt-1 font-mono text-[11px] font-medium ${
+                    activePlan.anchorRole ? "text-[#FF8A5C]" : "text-[#B43B14]"
+                  }`}
+                >
+                  {activePlan.depositLabel}
+                </p>
+              </div>
+
+              {activePlan.skuScope.endsWith(":") ? (
+                <p
+                  className={`mb-2 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                    activePlan.anchorRole ? "text-[#FF8A5C]" : "text-[#D94E1F]"
+                  }`}
+                >
+                  {activePlan.skuScope}
+                </p>
+              ) : null}
+
+              <ul className="space-y-2 text-[13px] leading-snug">
+                {activePlan.features.map((feat) => (
+                  <li key={feat} className="flex items-start gap-2">
+                    <span aria-hidden="true" className="font-mono font-bold text-[#D94E1F]">
+                      →
+                    </span>
+                    <span
+                      className={activePlan.anchorRole ? "text-white/85" : "text-[#111315]/85"}
+                    >
+                      {feat}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                type="button"
+                onClick={() => openPlan(activePlan.id, `Vista móvil (${activePlan.name})`)}
+                className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-transform active:scale-[0.99] motion-reduce:transform-none"
+              >
+                {activePlan.ctaLabel} →
+              </button>
+            </article>
+
+            <details className="mt-3 rounded-2xl border border-[#CFC9BC] bg-[#EAE6DC]/60 px-4 py-3">
+              <summary className="flex min-h-[32px] cursor-pointer list-none items-center justify-between gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#111315]/80">
+                <span>Condiciones y mantención opcional</span>
+                <span aria-hidden="true" className="text-[#D94E1F]">+</span>
+              </summary>
+              <div className="mt-2.5 space-y-1.5 border-t border-[#CFC9BC] pt-2.5 text-xs leading-relaxed text-[#111315]/75">
+                {SCOPE_AGREEMENT_POINTS.map((pt) => (
+                  <p key={pt}>✓ {pt}</p>
+                ))}
+                <p className="pt-1 font-medium text-[#111315]">
+                  Mantención opcional: $45.000 CLP netos/mes sin amarras.
+                </p>
+              </div>
+            </details>
+          </section>
+
+          {/* 04 · ESTILOS Y RUBROS */}
+          <section id="m-estilos" className="scroll-mt-16 px-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D94E1F]">
+              04 · Identidad
+            </p>
+            <h2 className="mt-0.5 font-bricolage text-2xl font-bold leading-tight tracking-tight">
+              Tu marca, sin plantillas.
+            </h2>
+
+            <div className="mt-3 flex snap-x gap-2 overflow-x-auto pb-1">
+              {VAULT_STYLES.map((style) => {
+                const selected = style.id === activeStyle.id;
+                return (
+                  <button
+                    key={style.id}
+                    type="button"
+                    aria-pressed={selected}
+                    data-m-style={style.id}
+                    onClick={() => setSelectedStyleId(style.id)}
+                    className={`inline-flex min-h-[40px] shrink-0 snap-start items-center gap-2 rounded-full border px-3 transition-colors ${
+                      selected
+                        ? "border-[#111315] bg-[#111315] text-[#F4F2ED]"
+                        : "border-[#CFC9BC] bg-white text-[#111315]"
+                    }`}
+                  >
+                    <span className="flex gap-0.5" aria-hidden="true">
+                      {style.swatches.slice(0, 3).map((hex) => (
+                        <span
+                          key={hex}
+                          className="h-3 w-3 rounded-full border border-black/15"
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </span>
+                    <span className="whitespace-nowrap text-[11px] font-semibold">
+                      {style.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              data-m-style-preview
+              style={{
+                backgroundColor: bgHex,
+                color: previewText,
+                borderColor: previewBorder,
+              }}
+              className="mt-2.5 rounded-2xl border p-4 transition-colors duration-300"
+            >
+              <p
+                className="font-mono text-[10px] uppercase tracking-wider"
+                style={{ color: previewMuted }}
+              >
+                {activeStyle.name} · {activeStyle.idealFor}
+              </p>
+              <p className="mt-1 font-bricolage text-lg font-bold leading-tight">
+                Identidad propia, lista para vender.
+              </p>
+              <div className="mt-3 flex items-center gap-2">
+                <span
+                  style={{
+                    backgroundColor: surfaceHex,
+                    color: previewText,
+                    borderColor: previewBorder,
+                  }}
+                  className="inline-flex min-h-[32px] items-center rounded-full border px-3 font-mono text-[10px] uppercase"
+                >
+                  Superficie
+                </span>
+                <span
+                  style={{ backgroundColor: accentHex, color: accentText }}
+                  className="inline-flex min-h-[32px] items-center rounded-full px-3.5 text-[11px] font-semibold"
+                >
+                  Acción →
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="ml-auto h-5 w-5 rounded-full border border-black/15"
+                  style={{ backgroundColor: inkHex }}
+                />
+              </div>
+            </div>
+
+            {/* Switch Tiendas / Empresas */}
+            <div className="mt-5 rounded-2xl border border-[#CFC9BC] bg-white p-4">
+              <div
+                role="tablist"
+                aria-label="Rubro"
+                className="grid grid-cols-2 gap-1 rounded-xl bg-[#EAE6DC] p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeVertical === "marcas-dtc"}
+                  onClick={() => setActiveVertical("marcas-dtc")}
+                  className={`min-h-[38px] rounded-lg font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                    activeVertical === "marcas-dtc"
+                      ? "bg-[#111315] text-[#F4F2ED]"
+                      : "text-[#111315]/70"
+                  }`}
+                >
+                  Tiendas
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeVertical === "servicios-industriales"}
+                  onClick={() => setActiveVertical("servicios-industriales")}
+                  className={`min-h-[38px] rounded-lg font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                    activeVertical === "servicios-industriales"
+                      ? "bg-[#111315] text-[#F4F2ED]"
+                      : "text-[#111315]/70"
+                  }`}
+                >
+                  Empresas
+                </button>
+              </div>
+
+              <div className="mt-3">
+                <div
+                  className={
+                    activeVertical === "marcas-dtc" ? "mx-auto max-w-[240px]" : "w-full"
+                  }
+                >
+                  <MediaSlot
+                    id={activeSpoke.mediaSlotId}
+                    className="overflow-hidden rounded-2xl border-[#111315]"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1">
+                {activeSpoke.painPoints.map((pt) => (
+                  <article
+                    key={`${activeVertical}-${pt.code}`}
+                    className="w-[82%] shrink-0 snap-start rounded-xl border border-[#DCD8CE] bg-[#F4F2ED] p-3.5"
+                  >
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#111315]/50 line-through">
+                      {pt.problemTitle}
+                    </p>
+                    <p className="mt-1.5 font-bricolage text-sm font-bold leading-snug text-[#D94E1F]">
+                      ✓ {pt.solution}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 05 · DIFERENCIADORES Y AHORRO */}
+          <section id="m-ahorro" className="scroll-mt-16 px-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D94E1F]">
+              05 · Ahorro real
+            </p>
+            <h2 className="mt-0.5 font-bricolage text-2xl font-bold leading-tight tracking-tight">
+              Inversión, no arriendo.
+            </h2>
+
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              {DIFF_PILLARS.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-[#CFC9BC] bg-white p-3.5"
+                >
+                  <p className="font-bricolage text-sm font-bold text-[#111315]">
+                    {item.label}
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-[#111315]/65">
+                    {item.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 rounded-2xl border border-[#111315] bg-[#111315] p-4 text-[#F4F2ED]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[#FF8A5C]">
+                  Estimado a 2 años
+                </p>
+                <div className="inline-flex rounded-full bg-white/10 p-0.5 font-mono text-[10px]">
+                  {ZENTRELAB_COMPARE_PLANS.map((cp) => (
+                    <button
+                      key={cp.id}
+                      type="button"
+                      onClick={() => setComparePlanId(cp.id)}
+                      className={`min-h-[30px] rounded-full px-2.5 font-semibold transition-colors ${
+                        cp.id === comparePlan.id
+                          ? "bg-[#D94E1F] text-white"
+                          : "text-white/70"
+                      }`}
+                    >
+                      {cp.id === "base" ? "Base" : "Pro"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <p className="mt-2 font-bricolage text-2xl font-bold leading-tight">
+                Ahorras hasta {formatClp(maxSaving2y)}
+              </p>
+
+              <div className="mt-3 space-y-2.5 font-mono text-[11px]">
+                <div>
+                  <div className="mb-1 flex justify-between">
+                    <span className="text-white">Zentrelab ({comparePlan.name})</span>
+                    <strong className="text-[#FF8A5C]">{formatClp(comparePlan.oneTimeClp)}</strong>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/15">
+                    <div
+                      className="h-full rounded-full bg-[#D94E1F]"
+                      style={{
+                        width: `${Math.max(12, Math.round((comparePlan.oneTimeClp / maxBarCost) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-1 flex justify-between text-white/75">
+                    <span>Shopify / Jumpseller</span>
+                    <span>{formatClp(shopify2y)}</span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/15">
+                    <div
+                      className="h-full rounded-full bg-white/45"
+                      style={{
+                        width: `${Math.round((shopify2y / maxBarCost) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-1 flex justify-between text-white/75">
+                    <span>Agencia mensual</span>
+                    <span>{formatClp(agency2y)}</span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/15">
+                    <div
+                      className="h-full rounded-full bg-white/30"
+                      style={{
+                        width: `${Math.round((agency2y / maxBarCost) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <p className="mt-3 text-[10px] leading-snug text-white/55">
+                Referencial. Dominio, pasarela e infraestructura externa corren a tu nombre.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setManifestoOpen(true)}
+              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#111315] bg-transparent px-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#111315]"
+            >
+              Ver Manifiesto y 4 pilares →
+            </button>
+          </section>
+
+          {/* 06 · RECOMENDADOR Y FAQS */}
+          <section id="m-calificador" className="scroll-mt-16 px-4">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D94E1F]">
+              06 · ¿Cuál te sirve?
+            </p>
+            <h2 className="mb-3 mt-0.5 font-bricolage text-2xl font-bold leading-tight tracking-tight">
+              Descúbrelo en 3 toques.
+            </h2>
+
+            <QualifierFlow
+              theme="mineral"
+              onSelectPlan={(planId, summary) => openPlan(planId, summary)}
+            />
+
+            <div id="m-faqs" className="mt-6 space-y-2">
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#D94E1F]">
+                Preguntas frecuentes
+              </p>
+              <div className="divide-y divide-[#DCD8CE] overflow-hidden rounded-2xl border border-[#CFC9BC] bg-white">
+                {FAQS.map((faq) => (
+                  <details key={faq.question} className="group px-4 py-3">
+                    <summary className="flex min-h-[36px] cursor-pointer list-none items-center justify-between gap-3 text-left font-bricolage text-[15px] font-bold leading-snug">
+                      <span>{faq.question}</span>
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 font-mono text-lg text-[#D94E1F] transition-transform group-open:rotate-45"
+                      >
+                        +
+                      </span>
+                    </summary>
+                    <p className="mt-2 pb-1 text-xs leading-relaxed text-[#111315]/75">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 07 · CIERRE COMERCIAL */}
+          <section id="m-reserva" className="scroll-mt-16 px-4">
+            <div className="rounded-2xl bg-[#111315] p-6 text-center text-[#F4F2ED]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#FF8A5C]">
+                07 · Siguiente paso
+              </span>
+              <h2 className="mt-2 font-bricolage text-3xl font-bold leading-[1.02] tracking-tight">
+                Construyamos tu web.
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-white/75">
+                Agenda 15 min o reserva con 50%. Saldo al aprobar.
+              </p>
+              <div className="mt-5 flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => openPlan("pro", "Cierre vista móvil")}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#D94E1F] px-5 text-sm font-semibold text-white"
+                >
+                  Quiero mi web →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (calUrl) {
+                      setCalModalOpen(true);
+                    } else {
+                      openPlan("pro", "Evaluación 15 min (m-preview)");
+                    }
+                  }}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-white/35 px-5 text-sm font-semibold text-white"
+                >
+                  Agendar 15 min →
+                </button>
+              </div>
+              <div className="mt-4 flex items-center justify-center gap-2">
+                <CopyToClipboard
+                  value={SITE_CONFIG.publicContactEmail}
+                  label="Copiar correo"
+                  className="rounded-full border border-white/20 px-4 font-mono text-[10px] uppercase tracking-wider text-white/80"
+                />
+              </div>
+            </div>
+          </section>
+        </main>
+
+        {/* Bottom App Dock flotante */}
+        <nav
+          aria-label="Accesos rápidos móviles"
+          className={`fixed bottom-3 left-1/2 z-40 flex w-[calc(100%-24px)] max-w-[406px] -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-white/15 bg-[#111315]/95 p-1.5 text-[#F4F2ED] shadow-[0_14px_34px_rgba(17,19,21,0.35)] backdrop-blur-md transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
+            showDock
+              ? "translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-4 opacity-0"
+          }`}
+        >
+          <a
+            href="#m-planes"
+            className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-full font-mono text-[10px] font-semibold uppercase tracking-wider text-white/85 active:bg-white/10"
+          >
+            Planes
+          </a>
+          <a
+            href="#m-calificador"
+            className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-full font-mono text-[10px] font-semibold uppercase tracking-wider text-white/85 active:bg-white/10"
+          >
+            Filtro
+          </a>
+          <button
+            type="button"
+            onClick={() => openPlan("pro", "Dock móvil")}
+            className="inline-flex min-h-[40px] flex-[1.2] items-center justify-center rounded-full bg-[#D94E1F] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-white"
+          >
+            Reservar
+          </button>
+          <Link
+            href="/wa?src=prefiltro&plan=Preview+Movil"
+            prefetch={false}
+            className="inline-flex min-h-[40px] min-w-[48px] items-center justify-center rounded-full border border-white/25 font-mono text-[10px] font-semibold uppercase text-white"
+          >
+            WA
+          </Link>
+        </nav>
+      </div>
+
+      {/* Manifiesto con los 4 pilares y SVG inline P1 */}
+      <NativeDrawer
+        open={manifestoOpen}
+        onClose={() => setManifestoOpen(false)}
+        title="Manifiesto · Zentrelab"
+        subtitle="Los cuatro pilares"
+        panelClassName="bg-[#F4F2ED] text-[#111315] border-l border-[#111315]"
+        headerClassName="border-b border-[#DCD8CE] bg-[#EAE6DC]"
+        closeButtonClassName="border-[#111315] text-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"
+      >
+        <div className="space-y-4">
+          <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#CFC9BC] bg-[#EAE6DC]">
+            <Image
+              src="/media/about-manifesto-portrait.webp"
+              alt="Estudio Zentrelab"
+              fill
+              sizes="(min-width: 640px) 420px, 92vw"
+              className="object-cover object-top"
+            />
+          </div>
+          <div data-manifesto-pillars="true" className="space-y-2.5">
+            <h3 className="font-bricolage text-lg font-bold text-[#111315]">
+              Los cuatro pilares de Zentrelab
+            </h3>
+            {LAB_IDENTITY.pillars.map((pillar) => (
+              <div
+                key={pillar.id}
+                className="flex items-start gap-3 border border-[#CFC9BC] bg-white p-3"
+              >
+                <PillarIcon id={pillar.id} />
+                <div className="min-w-0">
+                  <p className="font-bricolage text-sm font-bold text-[#111315]">
+                    {pillar.code} · {pillar.title}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#111315]/75">
+                    {pillar.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </NativeDrawer>
+
+      <CalBookingModal
+        open={calModalOpen}
+        calUrl={calUrl}
+        onClose={() => setCalModalOpen(false)}
+        onFallbackContact={() => openPlan("pro", "Evaluación 15 min (m-preview)")}
+      />
+
+      <EmbeddedCheckoutDrawer
+        open={Boolean(drawerPlanId)}
+        planId={drawerPlanId}
+        qualifierSummary={qualifierSummary}
+        onClose={() => setDrawerPlanId(null)}
+      />
+    </div>
+  );
+}
