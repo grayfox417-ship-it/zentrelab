@@ -381,10 +381,10 @@ export const PLANS: PlanDefinition[] = [
 ];
 
 export const SCOPE_AGREEMENT_POINTS = [
-  "Precio final con IVA incluido (Cupo Fundador)",
-  "2 rondas de ajustes sin cobros sorpresa",
-  "Dominio, pagos y cuentas 100% a tu nombre",
-  "Mantención opcional ($49.990/mes IVA incl., incluye 2 rondas más de ajustes)",
+  "Precio final con IVA, sin cobros sorpresa",
+  "2 rondas de ajustes cerradas",
+  "Dominio, pagos y cuentas 100% tuyos",
+  "Mantención opcional: $49.990/mes (+2 rondas)",
 ] as const;
 
 export const LEGAL_DISCLOSURES = {

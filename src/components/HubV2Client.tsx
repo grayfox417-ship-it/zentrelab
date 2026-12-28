@@ -338,8 +338,7 @@ export function HubV2Client() {
             </div>
 
             <p className="mt-3 text-center font-mono text-[11px] leading-relaxed text-[#111315]/65">
-              Plazos corren al recibir tu material · Comisiones de pasarela e infraestructura o
-              servicios externos van directo en tus cuentas.
+              Plazos corren al recibir tu material · Pasarela, dominio y servicios externos van directo a tu nombre.
             </p>
           </div>
         </section>
