@@ -123,7 +123,10 @@ export function MobilePreviewClient({
   embeddedLive?: boolean;
 }) {
   const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const heroUserMutedRef = useRef(false);
+  const heroPastRef = useRef(false);
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
+  const [heroSoundOn, setHeroSoundOn] = useState(false);
   const [activeReelStep, setActiveReelStep] = useState<0 | 1 | 2 | 3>(0);
   const [selectedPlanId, setSelectedPlanId] = useState<PlanId>("pro");
   const [selectedStyleId, setSelectedStyleId] = useState<string>(VAULT_STYLES[0].id);
@@ -170,28 +173,114 @@ export function MobilePreviewClient({
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const video = heroVideoRef.current;
-    const syncMotion = () => {
+
+    const playWithAudioPreference = () => {
       if (!video) return;
       if (mq.matches) {
         video.pause();
-      } else {
-        video.play().catch(() => {});
+        video.muted = true;
+        setHeroSoundOn(false);
+        return;
+      }
+      const wantAudio = !heroUserMutedRef.current && !heroPastRef.current;
+      video.muted = !wantAudio;
+      video.volume = wantAudio ? 1 : 0;
+      video.play().then(
+        () => setHeroSoundOn(wantAudio && !video.muted),
+        () => {
+          video.muted = true;
+          video.volume = 0;
+          setHeroSoundOn(false);
+          video.play().catch(() => {});
+        }
+      );
+    };
+
+    const unlockMobileHeroAudio = () => {
+      if (!video || mq.matches || heroUserMutedRef.current || heroPastRef.current) return;
+      if (video.muted) {
+        video.muted = false;
+        video.volume = 1;
+        video.play().then(
+          () => setHeroSoundOn(true),
+          () => {
+            video.muted = true;
+            video.volume = 0;
+          }
+        );
       }
     };
-    syncMotion();
-    mq.addEventListener("change", syncMotion);
-    return () => mq.removeEventListener("change", syncMotion);
+
+    playWithAudioPreference();
+    mq.addEventListener("change", playWithAudioPreference);
+    window.addEventListener("pointerdown", unlockMobileHeroAudio, { once: true, passive: true });
+    window.addEventListener("touchstart", unlockMobileHeroAudio, { once: true, passive: true });
+    return () => {
+      mq.removeEventListener("change", playWithAudioPreference);
+      window.removeEventListener("pointerdown", unlockMobileHeroAudio);
+      window.removeEventListener("touchstart", unlockMobileHeroAudio);
+    };
   }, [heroVideoFailed]);
 
   useEffect(() => {
     const onScroll = () => {
-      const next = window.scrollY > 320;
+      const y = window.scrollY;
+      const next = y > 320;
       setShowDock((prev) => (prev === next ? prev : next));
+      const nextPastHero = y > 460;
+      if (nextPastHero !== heroPastRef.current) {
+        heroPastRef.current = nextPastHero;
+        const video = heroVideoRef.current;
+        if (!video) return;
+        if (nextPastHero) {
+          video.muted = true;
+          video.volume = 0;
+          setHeroSoundOn(false);
+        } else if (!heroUserMutedRef.current) {
+          video.muted = false;
+          video.volume = 1;
+          video.play().then(
+            () => setHeroSoundOn(true),
+            () => {
+              video.muted = true;
+              video.volume = 0;
+              setHeroSoundOn(false);
+            }
+          );
+        }
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const toggleHeroMute = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const video = heroVideoRef.current;
+    const nextAudio = video ? video.muted : !heroSoundOn;
+    heroUserMutedRef.current = !nextAudio;
+    if (!video) {
+      setHeroSoundOn(false);
+      return;
+    }
+    if (nextAudio) {
+      video.muted = false;
+      video.volume = 1;
+      video.play().then(
+        () => setHeroSoundOn(true),
+        () => {
+          video.muted = true;
+          video.volume = 0;
+          setHeroSoundOn(false);
+        }
+      );
+    } else {
+      video.muted = true;
+      video.volume = 0;
+      setHeroSoundOn(false);
+    }
+  };
 
   return (
     <div
@@ -306,6 +395,31 @@ export function MobilePreviewClient({
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111315] via-[#111315]/75 to-[#111315]/25"
             />
+
+            {!heroVideoFailed ? (
+              <button
+                type="button"
+                data-hero-mute
+                onClick={toggleHeroMute}
+                aria-pressed={!heroSoundOn}
+                aria-label={heroSoundOn ? "Silenciar video del hero" : "Activar sonido del hero"}
+                className="absolute right-4 top-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#111315]/55 text-white/90 backdrop-blur-md transition-colors active:bg-[#111315]/80"
+              >
+                {heroSoundOn ? (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                    <path d="M19 5a9 9 0 0 1 0 14" />
+                  </svg>
+                ) : (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                    <line x1="22" y1="9" x2="16" y2="15" />
+                    <line x1="16" y1="9" x2="22" y2="15" />
+                  </svg>
+                )}
+              </button>
+            ) : null}
 
             <div className="relative z-10 space-y-4">
               <span className="inline-flex items-center rounded-full border border-white/20 bg-[#111315]/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.09em] text-white/90 backdrop-blur-sm">

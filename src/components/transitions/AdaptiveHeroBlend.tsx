@@ -55,6 +55,43 @@ export function AdaptiveHeroBlend({
   const [secondaryFailed, setSecondaryFailed] = useState(false);
   const [heroFg, setHeroFg] = useState<"#F4F2ED" | "#111315">("#F4F2ED");
   const [scrimOpacity, setScrimOpacity] = useState(0.48);
+  const [soundOn, setSoundOn] = useState(false);
+  const userMutedRef = useRef(false);
+  const wantSoundRef = useRef(true);
+
+  const syncAudioState = (audible: boolean) => {
+    const v0 = v0Ref.current;
+    const v1 = v1Ref.current;
+    const active = activeIdxRef.current === 0 ? v0 : v1;
+    const idle = activeIdxRef.current === 0 ? v1 : v0;
+    if (idle) {
+      idle.muted = true;
+      idle.volume = 0;
+    }
+    if (active) {
+      active.muted = !audible;
+      active.volume = audible ? 1 : 0;
+    }
+    setSoundOn(audible);
+  };
+
+  const toggleMute = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const active = activeIdxRef.current === 0 ? v0Ref.current : v1Ref.current;
+    const nextAudible = active ? active.muted : !soundOn;
+    userMutedRef.current = !nextAudible;
+    wantSoundRef.current = nextAudible;
+    if (nextAudible && active) {
+      active.muted = false;
+      active.volume = 1;
+      active.play().then(
+        () => syncAudioState(true),
+        () => syncAudioState(false)
+      );
+    } else {
+      syncAudioState(false);
+    }
+  };
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -95,6 +132,19 @@ export function AdaptiveHeroBlend({
         if (nextPast !== pastHeroRef.current) {
           pastHeroRef.current = nextPast;
           setPastHero(nextPast);
+          if (nextPast) {
+            syncAudioState(false);
+          } else if (wantSoundRef.current && !userMutedRef.current && !reducedMotionRef.current) {
+            const active = activeIdxRef.current === 0 ? v0Ref.current : v1Ref.current;
+            if (active) {
+              active.muted = false;
+              active.volume = 1;
+              active.play().then(
+                () => syncAudioState(true),
+                () => syncAudioState(false)
+              );
+            }
+          }
         }
         if (!reducedMotionRef.current) {
           const p = Math.min(1, Math.max(0, y / h));
@@ -158,7 +208,13 @@ export function AdaptiveHeroBlend({
       toEl.style.zIndex = "2";
       fromEl.style.opacity = "1";
       fromEl.style.zIndex = "1";
-      toEl.play().catch(() => {});
+      const audible = wantSoundRef.current && !userMutedRef.current && !pastHeroRef.current;
+      toEl.muted = !audible;
+      toEl.volume = 0;
+      toEl.play().catch(() => {
+        toEl.muted = true;
+        toEl.play().catch(() => {});
+      });
     };
 
     const tick = (now: number) => {
@@ -170,15 +226,26 @@ export function AdaptiveHeroBlend({
         const fromEl = getEl(fadeFrom);
         const toEl = getEl(fadeTo);
         const p = smoothstep((now - fadeStart) / CROSSFADE_MS);
-        if (toEl) toEl.style.opacity = p.toFixed(4);
+        const audible = wantSoundRef.current && !userMutedRef.current && !pastHeroRef.current;
+        if (toEl) {
+          toEl.style.opacity = p.toFixed(4);
+          if (audible && !toEl.muted) toEl.volume = Math.min(1, p);
+        }
+        if (fromEl && audible && !fromEl.muted) {
+          fromEl.volume = Math.max(0, 1 - p);
+        }
         if (p >= 1) {
           if (toEl) {
             toEl.style.opacity = "1";
             toEl.style.zIndex = "1";
+            toEl.muted = !audible;
+            toEl.volume = audible ? 1 : 0;
           }
           if (fromEl) {
             fromEl.style.opacity = "0";
             fromEl.style.zIndex = "0";
+            fromEl.muted = true;
+            fromEl.volume = 0;
             fromEl.pause();
           }
           activeIdxRef.current = fadeTo;
@@ -205,26 +272,60 @@ export function AdaptiveHeroBlend({
     const onEnded0 = () => startCrossfade(hasDual ? 1 : 0);
     const onEnded1 = () => startCrossfade(0);
 
+    const tryPlayWithDefaultAudio = (el: HTMLVideoElement | null) => {
+      if (!el || reducedMotionRef.current) return;
+      const shouldUnmute = wantSoundRef.current && !userMutedRef.current && !pastHeroRef.current;
+      el.muted = !shouldUnmute;
+      el.volume = shouldUnmute ? 1 : 0;
+      el.play().then(
+        () => setSoundOn(shouldUnmute && !el.muted),
+        () => {
+          el.muted = true;
+          el.volume = 0;
+          setSoundOn(false);
+          el.play().catch(() => {});
+        }
+      );
+    };
+
+    const unlockOnGesture = () => {
+      if (userMutedRef.current || !wantSoundRef.current || pastHeroRef.current || reducedMotionRef.current) {
+        return;
+      }
+      const cur = getEl(activeIdxRef.current);
+      if (cur && cur.muted) {
+        cur.muted = false;
+        cur.volume = 1;
+        cur.play().then(
+          () => setSoundOn(true),
+          () => {
+            cur.muted = true;
+            cur.volume = 0;
+          }
+        );
+      }
+    };
+
     const onVisibility = () => {
       if (document.hidden) {
         if (rafId) window.cancelAnimationFrame(rafId);
         rafId = 0;
       } else if (!reducedMotionRef.current) {
-        const cur = getEl(activeIdxRef.current);
-        cur?.play().catch(() => {});
+        tryPlayWithDefaultAudio(getEl(activeIdxRef.current));
         startLoop();
       }
     };
 
     if (!reducedMotionRef.current) {
-      const cur = getEl(activeIdxRef.current);
-      cur?.play().catch(() => {});
+      tryPlayWithDefaultAudio(getEl(activeIdxRef.current));
       startLoop();
     }
     v0.addEventListener("ended", onEnded0);
     v0.addEventListener("canplay", startLoop);
     v1?.addEventListener("ended", onEnded1);
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pointerdown", unlockOnGesture, { once: true, passive: true });
+    window.addEventListener("keydown", unlockOnGesture, { once: true, passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
@@ -232,6 +333,8 @@ export function AdaptiveHeroBlend({
       v0.removeEventListener("canplay", startLoop);
       v1?.removeEventListener("ended", onEnded1);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("keydown", unlockOnGesture);
     };
   }, [videoFailed, secondaryFailed, videoMp4, secondaryVideoMp4]);
 
@@ -528,6 +631,33 @@ export function AdaptiveHeroBlend({
             <p className="mt-4 font-mono text-[11px] tracking-wide opacity-80">{microText}</p>
           ) : null}
         </div>
+
+        {!videoFailed ? (
+          <button
+            type="button"
+            data-hero-mute
+            onClick={toggleMute}
+            aria-pressed={!soundOn}
+            aria-label={soundOn ? "Silenciar video del hero" : "Activar sonido del hero"}
+            title={soundOn ? "Silenciar" : "Activar sonido"}
+            className="absolute bottom-[clamp(24px,4vw,52px)] right-[clamp(20px,3.5vw,56px)] z-20 inline-flex h-9 items-center gap-1.5 rounded-full border border-[#F4F2ED]/25 bg-[#111315]/50 px-3 font-mono text-[10px] uppercase tracking-wider text-[#F4F2ED]/90 backdrop-blur-md transition-[background-color,border-color,opacity] duration-200 hover:border-[#F4F2ED]/45 hover:bg-[#111315]/75"
+          >
+            {soundOn ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M19 5a9 9 0 0 1 0 14" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="22" y1="9" x2="16" y2="15" />
+                <line x1="16" y1="9" x2="22" y2="15" />
+              </svg>
+            )}
+            <span className="hidden sm:inline">{soundOn ? "Silenciar" : "Sonido"}</span>
+          </button>
+        ) : null}
       </section>
     </>
   );
