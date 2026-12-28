@@ -1247,13 +1247,13 @@ export function MobilePreviewClient({
         closeButtonClassName="border-[#111315] text-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"
       >
         <div className="space-y-4">
-          <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#CFC9BC] bg-[#EAE6DC]">
+          <div className="relative aspect-[5/4] w-full overflow-hidden border border-[#CFC9BC] bg-[#111315]">
             <Image
-              src="/media/about-manifesto-portrait.webp"
-              alt="Estudio Zentrelab"
+              src="/media/about-manifesto-v2.webp"
+              alt="Fundador de Zentrelab"
               fill
               sizes="(min-width: 640px) 420px, 92vw"
-              className="object-cover object-top"
+              className="object-cover object-[50%_22%]"
             />
           </div>
           <div data-manifesto-pillars="true" className="space-y-2.5">

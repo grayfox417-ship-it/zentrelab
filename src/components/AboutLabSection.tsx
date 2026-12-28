@@ -800,13 +800,13 @@ export function AboutLabSection({
             <div className="flex flex-col justify-between gap-4 lg:col-span-5">
               <div className="space-y-4">
                 <figure className="overflow-hidden border border-[#CFC9BC] bg-white">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE6DC]">
+                  <div className="relative aspect-[5/4] w-full overflow-hidden bg-[#111315]">
                     <Image
-                      src="/media/about-manifesto-portrait.webp"
-                      alt="Estudio Zentrelab junto a panel de resultados y conversión"
+                      src="/media/about-manifesto-v2.webp"
+                      alt="Fundador de Zentrelab con curva de crecimiento y bloques arquitectónicos"
                       fill
                       sizes="(min-width: 1024px) 380px, 92vw"
-                      className="object-cover object-top"
+                      className="object-cover object-[50%_22%]"
                     />
                   </div>
                   <figcaption className="flex items-center justify-between px-3.5 py-2 font-mono text-[10px] uppercase tracking-wider text-[#111315]/60">
