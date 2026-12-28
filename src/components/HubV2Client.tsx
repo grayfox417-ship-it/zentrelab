@@ -246,9 +246,9 @@ export function HubV2Client() {
           <span id="demos" className="scroll-mt-[72px]" />
           <div className="mx-auto max-w-[1380px] px-[clamp(20px,3.5vw,56px)]">
             <FeaturedWorkList
-              eyebrow="PROYECTOS EN PRODUCCIÓN"
-              title="No vendemos promesas. Mira lo que construimos."
-              hint="Proyectos reales en producción con arquitectura propia."
+              eyebrow="CASOS REALES"
+              title="Mira cómo se ve tu próxima web."
+              hint="Proyectos funcionando hoy para marcas que venden directo y empresas de servicios."
               items={FEATURED_WORKS}
             />
 

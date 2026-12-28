@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       ? (payload.data as Record<string, unknown>)
       : {};
   const dataId = String(
-    dataObj.id ?? req.nextUrl.searchParams.get("data.id") ?? payload.id ?? ""
+    req.nextUrl.searchParams.get("data.id") ?? dataObj.id ?? payload.id ?? ""
   ).trim();
 
   const xSignature = req.headers.get("x-signature");
