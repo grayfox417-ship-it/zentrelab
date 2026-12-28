@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isMpConfigured } from "@/lib/mp";
+import { getMpPublicKey, isMpConfigured } from "@/lib/mp";
 import { isResendConfigured } from "@/lib/resend";
 import { isRedisConfigured } from "@/lib/redis";
 import { getStockSnapshot } from "@/lib/stock";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const stock = await getStockSnapshot();
-  const mpPublicKey = process.env.NEXT_PUBLIC_MP_PUBLIC_KEY?.trim() || "";
+  const mpPublicKey = getMpPublicKey();
   const waPhone = process.env.WHATSAPP_PHONE?.trim() || "";
 
   return NextResponse.json({

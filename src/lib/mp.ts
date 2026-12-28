@@ -10,11 +10,16 @@ export interface MpOrderResult {
   raw?: unknown;
 }
 
-export function isMpConfigured(): boolean {
-  return Boolean(
-    process.env.MP_ACCESS_TOKEN?.trim() &&
-      process.env.NEXT_PUBLIC_MP_PUBLIC_KEY?.trim()
+export function getMpPublicKey(): string {
+  return (
+    process.env.NEXT_PUBLIC_MP_PUBLIC_KEY?.trim() ||
+    process.env.MP_PUBLIC_KEY?.trim() ||
+    ""
   );
+}
+
+export function isMpConfigured(): boolean {
+  return Boolean(process.env.MP_ACCESS_TOKEN?.trim() && getMpPublicKey());
 }
 
 export function cleanRut(rut: string): string {
