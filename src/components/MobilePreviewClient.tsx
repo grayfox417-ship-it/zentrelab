@@ -14,6 +14,7 @@ import {
   VAULT_STYLES,
   ZENTRELAB_COMPARE_PLANS,
   formatClp,
+  getContrastInk,
   type LabPillarId,
   type PlanId,
 } from "@/config/oferta";
@@ -71,15 +72,6 @@ const PLAN_SHORT_LABELS: Record<PlanId, string> = {
   pro: "Embudo Pro ★",
   masivo: "Gran Escala",
 };
-
-function isDarkHex(hex: string): boolean {
-  const clean = hex.replace("#", "");
-  if (clean.length !== 6) return false;
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 120;
-}
 
 function PillarIcon({ id }: { id: LabPillarId }) {
   return (
@@ -148,11 +140,14 @@ export function MobilePreviewClient({
   const activePlan = PLANS.find((p) => p.id === selectedPlanId) ?? PLANS[1];
   const activeStyle = VAULT_STYLES.find((s) => s.id === selectedStyleId) ?? VAULT_STYLES[0];
   const [bgHex, surfaceHex, accentHex, inkHex] = activeStyle.swatches;
-  const darkPreview = isDarkHex(bgHex);
-  const previewText = darkPreview ? "#F4F2ED" : "#111315";
+  const previewText = getContrastInk(bgHex);
+  const darkPreview = previewText === "#F4F2ED";
   const previewMuted = darkPreview ? "rgba(244,242,237,0.72)" : "rgba(17,19,21,0.65)";
   const previewBorder = darkPreview ? "rgba(244,242,237,0.18)" : "rgba(17,19,21,0.14)";
-  const accentText = isDarkHex(accentHex) ? "#F4F2ED" : "#111315";
+  const surfaceText = getContrastInk(surfaceHex);
+  const surfaceBorder =
+    surfaceText === "#F4F2ED" ? "rgba(244,242,237,0.22)" : "rgba(17,19,21,0.16)";
+  const accentText = getContrastInk(accentHex);
 
   const activeSpoke = SPOKES[activeVertical];
   const comparePlan =
@@ -683,17 +678,21 @@ export function MobilePreviewClient({
               >
                 {activeStyle.name} · {activeStyle.idealFor}
               </p>
-              <p className="mt-1 font-bricolage text-lg font-bold leading-tight">
+              <p
+                key={activeStyle.id}
+                style={{ fontFamily: `${activeStyle.fontVar}, sans-serif` }}
+                className="mt-1 text-lg font-bold leading-tight"
+              >
                 Identidad propia, lista para vender.
               </p>
               <div className="mt-3 flex items-center gap-2">
                 <span
                   style={{
                     backgroundColor: surfaceHex,
-                    color: previewText,
-                    borderColor: previewBorder,
+                    color: surfaceText,
+                    borderColor: surfaceBorder,
                   }}
-                  className="inline-flex min-h-[32px] items-center rounded-full border px-3 font-mono text-[10px] uppercase"
+                  className="inline-flex min-h-[32px] items-center rounded-full border px-3 font-mono text-[10px] font-semibold uppercase"
                 >
                   Superficie
                 </span>

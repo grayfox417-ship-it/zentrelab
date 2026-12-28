@@ -3,6 +3,11 @@ import {
   Bricolage_Grotesque,
   Plus_Jakarta_Sans,
   JetBrains_Mono,
+  Syne,
+  Cormorant_Garamond,
+  Playfair_Display,
+  Outfit,
+  Newsreader,
 } from "next/font/google";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { getSiteUrl } from "@/lib/seo";
@@ -24,6 +29,37 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-mono",
+});
+
+const syne = Syne({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-syne",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  display: "swap",
+  variable: "--font-cormorant",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-playfair",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-outfit",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-newsreader",
 });
 
 const siteUrl = getSiteUrl();
@@ -87,7 +123,7 @@ export default function RootLayout({
   return (
     <html
       lang="es-CL"
-      className={`${bricolage.variable} ${jakarta.variable} ${mono.variable}`}
+      className={`${bricolage.variable} ${jakarta.variable} ${mono.variable} ${syne.variable} ${cormorant.variable} ${playfair.variable} ${outfit.variable} ${newsreader.variable}`}
     >
       <body className="min-h-screen bg-[#F4F2ED] font-jakarta text-[#111315] antialiased selection:bg-[#111315] selection:text-[#F4F2ED]">
         <AnalyticsTracker />

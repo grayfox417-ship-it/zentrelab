@@ -117,6 +117,9 @@ export interface VaultStylePreview {
   idealFor: string;
   swatches: readonly string[];
   refs: string;
+  fontVar?: string;
+  fontLabel?: string;
+  motionKind?: "glitch" | "morph";
 }
 
 export interface LabNode {
@@ -693,6 +696,9 @@ export const VAULT_STYLES: VaultStylePreview[] = [
     idealFor: "Empresas y marcas sobrias.",
     swatches: ["#F4F2ED", "#111315", "#D94E1F", "#DCD8CE"],
     refs: "constructiondesourdy.com · locomotive.ca",
+    fontVar: "var(--font-bricolage)",
+    fontLabel: "Bricolage Grotesque · Arquitectónica",
+    motionKind: "glitch",
   },
   {
     id: "obsidiana-dtc",
@@ -700,6 +706,9 @@ export const VAULT_STYLES: VaultStylePreview[] = [
     idealFor: "Productos y campañas.",
     swatches: ["#090B0E", "#12161C", "#C6F432", "#38BDF8"],
     refs: "drinklmnt.com · replo.app",
+    fontVar: "var(--font-syne)",
+    fontLabel: "Syne · Geométrica Bold",
+    motionKind: "glitch",
   },
   {
     id: "boutique-tinta",
@@ -707,6 +716,9 @@ export const VAULT_STYLES: VaultStylePreview[] = [
     idealFor: "Clínicas, asesorías y gourmet.",
     swatches: ["#FAF8F4", "#122620", "#C58B3B", "#E6E1D6"],
     refs: "minifundi.coffee · onepagelove",
+    fontVar: "var(--font-cormorant)",
+    fontLabel: "Cormorant Garamond · Editorial Lujo",
+    motionKind: "morph",
   },
   {
     id: "rosa-cuarcita",
@@ -714,6 +726,9 @@ export const VAULT_STYLES: VaultStylePreview[] = [
     idealFor: "Estética, cosmética y bienestar.",
     swatches: ["#FDF4F5", "#F4C2C9", "#C4637B", "#2D1E24"],
     refs: "editorial pastel rosa",
+    fontVar: "var(--font-playfair)",
+    fontLabel: "Playfair Display · Alta Estética",
+    motionKind: "morph",
   },
   {
     id: "vainilla-solar",
@@ -721,6 +736,9 @@ export const VAULT_STYLES: VaultStylePreview[] = [
     idealFor: "Pastelería, infantil y marcas cercanas.",
     swatches: ["#FFFDF2", "#F7E396", "#D99B26", "#2B2418"],
     refs: "editorial pastel amarillo",
+    fontVar: "var(--font-outfit)",
+    fontLabel: "Outfit · Cálida & Cercana",
+    motionKind: "morph",
   },
   {
     id: "salvia-niebla",
@@ -728,8 +746,33 @@ export const VAULT_STYLES: VaultStylePreview[] = [
     idealFor: "Salud, nutrición y diseño sustentable.",
     swatches: ["#F4F8F5", "#C7DDD0", "#5B8E76", "#1C2B24"],
     refs: "editorial pastel botánico",
+    fontVar: "var(--font-newsreader)",
+    fontLabel: "Newsreader · Orgánica Serena",
+    motionKind: "morph",
   },
 ];
+
+function hexLuminance(hex: string): number {
+  const clean = hex.replace("#", "").trim();
+  if (clean.length !== 6) return 0.9;
+  const toLinear = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const r = toLinear(parseInt(clean.slice(0, 2), 16));
+  const g = toLinear(parseInt(clean.slice(2, 4), 16));
+  const b = toLinear(parseInt(clean.slice(4, 6), 16));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function getContrastInk(bgHex: string): "#F4F2ED" | "#111315" {
+  const l = hexLuminance(bgHex);
+  const lightLum = hexLuminance("#F4F2ED");
+  const darkLum = hexLuminance("#111315");
+  const contrastLight = (Math.max(l, lightLum) + 0.05) / (Math.min(l, lightLum) + 0.05);
+  const contrastDark = (Math.max(l, darkLum) + 0.05) / (Math.min(l, darkLum) + 0.05);
+  return contrastLight >= contrastDark ? "#F4F2ED" : "#111315";
+}
 
 export const FAQS: FaqItem[] = [
   {

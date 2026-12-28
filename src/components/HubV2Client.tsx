@@ -8,6 +8,7 @@ import {
   SCOPE_AGREEMENT_POINTS,
   SITE_CONFIG,
   VAULT_STYLES,
+  getContrastInk,
   type PlanId,
 } from "@/config/oferta";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -101,34 +102,30 @@ const DIFFERENTIATOR_BLOCKS = [
   },
 ] as const;
 
-function isDarkHex(hex: string): boolean {
-  const clean = hex.replace("#", "");
-  if (clean.length !== 6) return false;
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 120;
-}
-
 export function HubV2Client() {
   const [drawerPlanId, setDrawerPlanId] = useState<PlanId | null>(null);
   const [qualifierSummary, setQualifierSummary] = useState("");
   const [calModalOpen, setCalModalOpen] = useState(false);
   const [activeReelStep, setActiveReelStep] = useState<0 | 1 | 2 | 3>(0);
   const [selectedStyleId, setSelectedStyleId] = useState<string>(VAULT_STYLES[0].id);
+  const [hoveredStyleId, setHoveredStyleId] = useState<string | null>(null);
   const [activeVertical, setActiveVertical] = useState<"marcas-dtc" | "servicios-industriales">(
     "marcas-dtc"
   );
   const calUrl = getConfiguredCalUrl();
 
+  const displayedStyleId = hoveredStyleId ?? selectedStyleId;
   const activeStyle =
-    VAULT_STYLES.find((style) => style.id === selectedStyleId) ?? VAULT_STYLES[0];
+    VAULT_STYLES.find((style) => style.id === displayedStyleId) ?? VAULT_STYLES[0];
   const [bgHex, surfaceHex, accentHex, inkHex] = activeStyle.swatches;
-  const darkPreview = isDarkHex(bgHex);
-  const previewText = darkPreview ? "#F4F2ED" : "#111315";
+  const previewText = getContrastInk(bgHex);
+  const darkPreview = previewText === "#F4F2ED";
   const previewMuted = darkPreview ? "rgba(244, 242, 237, 0.72)" : "rgba(17, 19, 21, 0.68)";
   const previewBorder = darkPreview ? "rgba(244, 242, 237, 0.16)" : "rgba(17, 19, 21, 0.14)";
-  const accentText = isDarkHex(accentHex) ? "#F4F2ED" : "#111315";
+  const surfaceText = getContrastInk(surfaceHex);
+  const surfaceBorder =
+    surfaceText === "#F4F2ED" ? "rgba(244, 242, 237, 0.24)" : "rgba(17, 19, 21, 0.18)";
+  const accentText = getContrastInk(accentHex);
 
   const openPlan = (planId: PlanId, summary = "") => {
     setDrawerPlanId(planId);
@@ -355,48 +352,76 @@ export function HubV2Client() {
           className="scroll-mt-[72px] border-b border-[#DCD8CE] bg-[#EAE6DC]/40 py-[clamp(64px,8vw,112px)]"
         >
           <div className="mx-auto max-w-[1380px] px-[clamp(20px,3.5vw,56px)]">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
+            <div className="grid gap-4 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
                 <p className="font-mono text-xs font-medium uppercase tracking-[0.09em] text-[#D94E1F]">
                   DISEÑO CON IDENTIDAD PROPIA
                 </p>
-                <h2 className="mt-2 font-bricolage text-[clamp(2rem,4.4vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.03em]">
-                  Tu marca no tiene por qué parecerse a todas las demás.
+                <h2 className="mt-2 font-bricolage text-[clamp(2rem,4.4vw,3.4rem)] font-semibold leading-[1.03] tracking-[-0.03em]">
+                  Diseño a la medida de tu marca.
                 </h2>
               </div>
-              <p className="max-w-[36ch] text-sm leading-relaxed text-[#4f5258]">
-                Adaptamos colores, tipografía y flujo según tu rubro. Toca una paleta para
-                previsualizar su tono al instante.
+              <p className="max-w-[38ch] text-sm leading-relaxed text-[#4f5258] lg:col-span-5 lg:ml-auto lg:text-right">
+                Cada paleta incluye su propia tipografía y tono visual. Pasa el mouse o toca una
+                dirección para verla cobrar vida.
               </p>
             </div>
 
-            {/* A) Selector interactivo de 6 paletas + barra de vista previa cromática */}
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {/* A) Selector interactivo de 6 paletas + tipografía propia (Efecto 3 híbrido) */}
+            <div
+              className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              onMouseLeave={() => setHoveredStyleId(null)}
+            >
               {VAULT_STYLES.map((style) => {
-                const isSelected = style.id === activeStyle.id;
+                const isSelected = style.id === selectedStyleId;
+                const isPreviewed = style.id === activeStyle.id;
+                const animClass =
+                  style.motionKind === "glitch" ? "style-anim-glitch" : "style-anim-morph";
                 return (
                   <button
                     key={style.id}
                     type="button"
                     aria-pressed={isSelected}
                     data-style-card={style.id}
+                    onMouseEnter={() => setHoveredStyleId(style.id)}
+                    onFocus={() => setHoveredStyleId(style.id)}
+                    onBlur={() => setHoveredStyleId(null)}
                     onClick={() => setSelectedStyleId(style.id)}
                     className={`flex items-center justify-between gap-4 border px-4 py-3.5 text-left transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none ${
                       isSelected
                         ? "border-[#111315] bg-[#111315] text-[#F4F2ED]"
+                        : isPreviewed
+                        ? "border-[#111315] bg-white text-[#111315]"
                         : "border-[#CFC9BC] bg-[#F4F2ED] text-[#111315] hover:border-[#111315]"
                     }`}
                   >
-                    <div>
-                      <p className="font-bricolage text-base font-bold leading-tight">
+                    <div className="min-w-0">
+                      <p
+                        key={`${style.id}-${isPreviewed ? "on" : "off"}`}
+                        style={
+                          isPreviewed
+                            ? { fontFamily: `${style.fontVar}, sans-serif` }
+                            : undefined
+                        }
+                        className={`text-lg font-bold leading-tight ${
+                          isPreviewed ? animClass : "font-bricolage"
+                        }`}
+                      >
                         {style.name}
                       </p>
                       <p
                         className={`mt-0.5 text-xs ${
-                          isSelected ? "text-white/70" : "text-[#111315]/65"
+                          isSelected ? "text-white/75" : "text-[#111315]/70"
                         }`}
                       >
                         {style.idealFor}
+                      </p>
+                      <p
+                        className={`mt-1 truncate font-mono text-[10px] ${
+                          isSelected ? "text-[#FF8A5C]" : "text-[#D94E1F]/90"
+                        }`}
+                      >
+                        {style.fontLabel}
                       </p>
                     </div>
                     <div className="flex shrink-0 gap-1">
@@ -424,28 +449,42 @@ export function HubV2Client() {
               }}
               className="mt-5 flex flex-wrap items-center justify-between gap-4 border p-5 transition-colors duration-300 sm:px-7"
             >
-              <div>
+              <div className="min-w-0">
                 <p
                   className="font-mono text-[10px] uppercase tracking-wider"
                   style={{ color: previewMuted }}
                 >
-                  Vista previa · {activeStyle.name}
+                  Vista previa · {activeStyle.name} · Tipografía: {activeStyle.fontLabel}
                 </p>
-                <p className="mt-1 font-bricolage text-xl font-bold sm:text-2xl">
+                <p
+                  key={activeStyle.id}
+                  style={{ fontFamily: `${activeStyle.fontVar}, sans-serif` }}
+                  className={`mt-1.5 text-2xl font-bold leading-tight sm:text-3xl ${
+                    activeStyle.motionKind === "glitch"
+                      ? "style-anim-glitch"
+                      : "style-anim-morph"
+                  }`}
+                >
                   Tu negocio con identidad propia, lista para vender.
                 </p>
-                <p className="mt-0.5 text-xs" style={{ color: previewMuted }}>
+                <p className="mt-1 text-xs" style={{ color: previewMuted }}>
                   {activeStyle.idealFor} · Paleta {activeStyle.swatches.join(" · ")}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <span
-                  style={{ backgroundColor: surfaceHex, color: previewText, borderColor: previewBorder }}
-                  className="inline-flex min-h-[38px] items-center border px-3 font-mono text-[11px] uppercase tracking-wider"
+                  data-style-btn="surface"
+                  style={{
+                    backgroundColor: surfaceHex,
+                    color: surfaceText,
+                    borderColor: surfaceBorder,
+                  }}
+                  className="inline-flex min-h-[38px] items-center border px-3 font-mono text-[11px] font-semibold uppercase tracking-wider"
                 >
                   Superficie
                 </span>
                 <span
+                  data-style-btn="accent"
                   style={{ backgroundColor: accentHex, color: accentText }}
                   className="inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold"
                 >
