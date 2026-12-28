@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
           sendTransactionalEmail({
             to: adminEmail,
             subject: `[WEBHOOK] Orden confirmada ${canonicalOrderId} · ${plan.name}`,
-            idempotencyKey: `zm-wh-${canonicalOrderId}`,
+            idempotencyKey: `zlab-wh-${canonicalOrderId}`,
             html: `<p>Webhook confirmó orden <code>${canonicalOrderId}</code> por <strong>${formatClp(effectiveAmount)}</strong>. Cupos disponibles: ${snapshot.available}/${snapshot.stockCap}.</p>`,
           })
         );
@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
           sendTransactionalEmail({
             to: buyerEmail,
             subject: `Reserva confirmada · ${plan.name} — Zentrelab`,
-            idempotencyKey: `zm-buyer-${canonicalOrderId}`,
+            idempotencyKey: `zlab-buyer-${canonicalOrderId}`,
             html: `<p>Hola ${buyerName.replace(/</g, "&lt;")},</p><p>Confirmamos tu reserva de Cupo Fundador para <strong>${plan.name}</strong> por <strong>${formatClp(effectiveAmount)}</strong> (orden <code>${canonicalOrderId}</code>).</p><p>En menos de 24 horas hábiles te contactaremos para iniciar el levantamiento de material.</p>`,
           })
         );

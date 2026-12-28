@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const externalRef = `ZM-${plan.id.toUpperCase()}-${reservationId.slice(0, 12)}`;
+  const externalRef = `ZLAB-${plan.id.toUpperCase()}-${reservationId.slice(0, 12)}`;
   const mpResult = await createMpOrder({
     amountClp: authoritativeAmount,
     externalReference: externalRef,
@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
     installments,
     payerEmail: buyerEmail,
     payerRut: buyerRut,
-    idempotencyKey: `zm-order-${reservationId}`,
+    idempotencyKey: `zlab-order-${reservationId}`,
   });
 
   if (!mpResult.ok) {
@@ -146,7 +146,7 @@ export async function POST(req: NextRequest) {
       sendTransactionalEmail({
         to: buyerEmail,
         subject: `Reserva confirmada · ${plan.name} — Zentrelab`,
-        idempotencyKey: `zm-buyer-${orderId}`,
+        idempotencyKey: `zlab-buyer-${orderId}`,
         html: `<p>Hola ${esc(buyerName)},</p><p>Confirmamos tu reserva de Cupo Fundador para <strong>${esc(plan.name)}</strong> por <strong>${formatClp(authoritativeAmount)}</strong> (orden <code>${esc(orderId)}</code>).</p><p>En menos de 24 horas hábiles te contactaremos para iniciar el levantamiento de material. Recuerda que incluye 2 rondas cerradas de revisión y valores finales con IVA incluido.</p>`,
       }),
     ];
@@ -156,7 +156,7 @@ export async function POST(req: NextRequest) {
         sendTransactionalEmail({
           to: adminEmail,
           subject: `[VENTA] ${plan.name} · ${formatClp(authoritativeAmount)} (${orderId})`,
-          idempotencyKey: `zm-admin-${orderId}`,
+          idempotencyKey: `zlab-admin-${orderId}`,
           html: `<p>Nueva seña confirmada:</p><ul><li>Plan: ${esc(plan.name)}</li><li>Monto: ${formatClp(authoritativeAmount)}</li><li>Cliente: ${esc(buyerName)} (${esc(buyerEmail)})</li><li>Resumen filtro: ${esc(qualifierSummary || "-")}</li><li>Cupos restantes: ${snapshot.available}/${snapshot.stockCap}</li></ul>`,
         })
       );
@@ -166,7 +166,7 @@ export async function POST(req: NextRequest) {
           sendTransactionalEmail({
             to: adminEmail,
             subject: `[ALERTA STOCK] Queda(n) ${snapshot.available} Cupo(s) Fundador en Zentrelab`,
-            idempotencyKey: `zm-lowstock-${orderId}`,
+            idempotencyKey: `zlab-lowstock-${orderId}`,
             html: `<p>Se cruzó el umbral de reposición. Cupos disponibles: <strong>${snapshot.available}</strong> de ${snapshot.stockCap}.</p>`,
           })
         );

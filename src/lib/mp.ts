@@ -34,7 +34,7 @@ export function sanitizeExternalReference(raw: string): string {
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 64);
-  return cleaned || `ZM-${Date.now()}`;
+  return cleaned || `ZLAB-${Date.now()}`;
 }
 
 export function translateMpStatus(status: string, detail = ""): string {
