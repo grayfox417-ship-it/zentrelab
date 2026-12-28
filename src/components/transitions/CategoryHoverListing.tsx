@@ -129,7 +129,7 @@ export function CategoryHoverListing({
                   {formatClp(plan.founderPriceClp)}
                 </span>
                 <span className="mt-0.5 block whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-[#D94E1F]">
-                  Cupo Fundador (hasta 30 ene) · IVA incl.
+                  Cupo Fundador · IVA incl.
                 </span>
               </span>
             </button>
@@ -171,10 +171,7 @@ export function CategoryHoverListing({
                   />
                   <div>
                     <p className="mb-2.5 text-[15px] leading-relaxed text-[#F4F2ED]/90">
-                      <strong className="font-semibold text-white">{plan.subtitle}</strong>{" "}
-                      <span className="text-[#F4F2ED]/65">
-                        {plan.skuScope.endsWith(":") ? plan.skuScope : `${plan.skuScope}.`}
-                      </span>
+                      <strong className="font-semibold text-white">{plan.subtitle}</strong>
                     </p>
                     <ul className="grid gap-1.5 text-[13.5px] text-[#F4F2ED]/80">
                       {plan.features.map((feat) => (
@@ -197,7 +194,7 @@ export function CategoryHoverListing({
                       {plan.ctaLabel} →
                     </button>
                     <p className="mt-2.5 font-mono text-[11px] text-[#F4F2ED]/60">
-                      {plan.depositLabel} · {plan.deliveryEstimate}
+                      {plan.depositLabel} · Entrega {plan.deliveryEstimate}
                     </p>
                   </div>
                 </div>

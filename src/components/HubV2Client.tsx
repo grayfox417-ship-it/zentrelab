@@ -324,9 +324,6 @@ export function HubV2Client() {
               plans={PLANS}
               previewMap={PLAN_PREVIEWS}
               onSelectPlan={(planId) => openPlan(planId)}
-              planUrgencySlot={
-                <FounderCountdown variant="compact" dark className="mb-3 max-w-[300px] text-left" />
-              }
             />
 
             <div className="mt-6 grid gap-2.5 border border-[#DCD8CE] bg-[#EAE6DC]/55 p-4 text-xs text-[#111315]/80 sm:grid-cols-2 lg:grid-cols-4">
