@@ -453,7 +453,7 @@ export function HubV2Client() {
                 color: previewText,
                 borderColor: previewBorder,
               }}
-              className="mt-5 flex flex-wrap items-center justify-between gap-4 overflow-hidden border p-5 transition-colors duration-500 motion-reduce:transition-none sm:px-7"
+              className="mt-5 flex flex-wrap items-center justify-between gap-4 overflow-hidden border p-5 transition-colors duration-300 motion-reduce:transition-none sm:px-7"
             >
               <div className="min-w-0">
                 <p
@@ -482,7 +482,6 @@ export function HubV2Client() {
                     color: surfaceText,
                     borderColor: surfaceBorder,
                     fontFamily: `${activeStyle.fontVar}, sans-serif`,
-                    animationDelay: "40ms",
                   }}
                   className={`inline-flex min-h-[38px] items-center border px-3 text-xs font-semibold uppercase tracking-wider ${activeMotionClass}`}
                 >
@@ -495,7 +494,6 @@ export function HubV2Client() {
                     backgroundColor: accentHex,
                     color: accentText,
                     fontFamily: `${activeStyle.fontVar}, sans-serif`,
-                    animationDelay: "80ms",
                   }}
                   className={`inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold ${activeMotionClass}`}
                 >

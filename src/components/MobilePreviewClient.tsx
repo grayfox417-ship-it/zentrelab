@@ -684,7 +684,7 @@ export function MobilePreviewClient({
                 color: previewText,
                 borderColor: previewBorder,
               }}
-              className="mt-2.5 overflow-hidden rounded-2xl border p-4 transition-colors duration-500 motion-reduce:transition-none"
+              className="mt-2.5 overflow-hidden rounded-2xl border p-4 transition-colors duration-300 motion-reduce:transition-none"
             >
               <p
                 className="font-mono text-[10px] uppercase tracking-wider"
@@ -708,7 +708,6 @@ export function MobilePreviewClient({
                     color: surfaceText,
                     borderColor: surfaceBorder,
                     fontFamily: `${activeStyle.fontVar}, sans-serif`,
-                    animationDelay: "40ms",
                   }}
                   className={`inline-flex min-h-[32px] items-center rounded-full border px-3 text-[10px] font-semibold uppercase ${activeMotionClass}`}
                 >
@@ -721,7 +720,6 @@ export function MobilePreviewClient({
                     backgroundColor: accentHex,
                     color: accentText,
                     fontFamily: `${activeStyle.fontVar}, sans-serif`,
-                    animationDelay: "80ms",
                   }}
                   className={`inline-flex min-h-[32px] items-center rounded-full px-3.5 text-[11px] font-semibold ${activeMotionClass}`}
                 >
