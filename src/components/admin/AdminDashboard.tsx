@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { MEDIA_SLOTS } from "@/config/media";
+import { WhatsAppIcon } from "@/components/SocialIcons";
 import { formatClp } from "@/config/oferta";
 import {
   LEAD_STATUSES,
@@ -577,8 +578,10 @@ export function AdminDashboard() {
             <h2 className="mt-1 font-bricolage text-2xl font-bold">
               Prospectos y seguimiento
             </h2>
-            <p className="mt-0.5 text-xs text-[#111315]/65">
-              Captura automática desde formularios web, puente /wa y futuro canal WhatsApp Cloud API.
+            <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-[#111315]/65">
+              <span>Captura automática desde formularios web, canal directo</span>
+              <WhatsAppIcon className="inline-block h-3.5 w-3.5" />
+              <span>y futuro WhatsApp Cloud API.</span>
             </p>
           </div>
           <button
@@ -717,9 +720,10 @@ export function AdminDashboard() {
                             href={buildWhatsAppReplyUrl(lead)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-[36px] items-center bg-[#111315] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 bg-[#111315] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F4F2ED] transition-colors hover:bg-[#D94E1F]"
                           >
-                            Responder por WhatsApp
+                            <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+                            <span>Responder</span>
                           </a>
                         </td>
                       </tr>
@@ -789,9 +793,10 @@ export function AdminDashboard() {
                         href={buildWhatsAppReplyUrl(lead)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[42px] w-full items-center justify-center bg-[#111315] px-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
+                        className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 bg-[#111315] px-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
                       >
-                        Responder por WhatsApp
+                        <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                        <span>Responder</span>
                       </a>
                     </div>
                   </article>

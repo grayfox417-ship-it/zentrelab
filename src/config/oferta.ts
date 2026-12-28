@@ -170,6 +170,15 @@ export const SITE_CONFIG = {
     forjax: "#demo-forjax",
   },
   publicContactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hola@zentrelab.cl",
+  socials: {
+    whatsapp: "/wa",
+    instagram:
+      process.env.NEXT_PUBLIC_IG_URL?.trim() || "https://www.instagram.com/zentrelab.cl/",
+    tiktok:
+      process.env.NEXT_PUBLIC_TIKTOK_URL?.trim() || "https://www.tiktok.com/@zentrelab.cl",
+    youtube:
+      process.env.NEXT_PUBLIC_YOUTUBE_URL?.trim() || "https://www.youtube.com/@zentrelab",
+  },
   contactRefLabel: "ZENTRELAB-FUNDADOR",
   jsBudgetLabel: "Ultra rápida",
   hostingLabel: "Sin arriendo mensual",

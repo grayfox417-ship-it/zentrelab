@@ -8,6 +8,7 @@ import { captureAndGetUtms } from "@/lib/utm";
 import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { ScopeCheckbox } from "@/components/conversion/ScopeCheckbox";
 import { FounderCountdown } from "@/components/conversion/FounderCountdown";
+import { WhatsAppIcon } from "@/components/SocialIcons";
 
 interface EmbeddedCheckoutDrawerProps {
   open: boolean;
@@ -490,9 +491,10 @@ export function EmbeddedCheckoutDrawer({
           <Link
             href={waQuery}
             prefetch={false}
-            className="inline-flex min-h-[44px] w-full items-center justify-center border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
           >
-            Continuar por WhatsApp ↗
+            <WhatsAppIcon className="h-4 w-4 shrink-0" />
+            <span>Continuar por WhatsApp ↗</span>
           </Link>
 
           {feedback ? (

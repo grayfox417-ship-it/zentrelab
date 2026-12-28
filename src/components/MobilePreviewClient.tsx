@@ -19,6 +19,7 @@ import {
   type PlanId,
 } from "@/config/oferta";
 import { MediaSlot } from "@/components/MediaSlot";
+import { SocialIconBar, WhatsAppIcon } from "@/components/SocialIcons";
 import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
 import { QualifierFlow } from "@/components/conversion/QualifierFlow";
@@ -309,8 +310,8 @@ export function MobilePreviewClient({
       <div
         className={
           embeddedLive
-            ? "relative min-h-screen w-full overflow-x-clip bg-[#F4F2ED] pb-24"
-            : "relative mx-auto min-h-screen w-full max-w-[430px] overflow-x-clip bg-[#F4F2ED] pb-24 sm:rounded-[32px] sm:border sm:border-[#CFC9BC] sm:shadow-[0_24px_70px_rgba(17,19,21,0.16)]"
+            ? "relative min-h-screen w-full overflow-x-clip bg-[#F4F2ED] pb-32"
+            : "relative mx-auto min-h-screen w-full max-w-[430px] overflow-x-clip bg-[#F4F2ED] pb-32 sm:rounded-[32px] sm:border sm:border-[#CFC9BC] sm:shadow-[0_24px_70px_rgba(17,19,21,0.16)]"
         }
       >
         {/* Header compacto sticky */}
@@ -1106,6 +1107,9 @@ export function MobilePreviewClient({
                   className="rounded-full border border-white/20 px-4 font-mono text-[10px] uppercase tracking-wider text-white/80"
                 />
               </div>
+              <div className="mt-4 flex justify-center">
+                <SocialIconBar variant="mobile" waPlan="Cierre Movil" />
+              </div>
             </div>
           </section>
         </main>
@@ -1143,9 +1147,11 @@ export function MobilePreviewClient({
           <Link
             href="/wa?src=prefiltro&plan=Preview+Movil"
             prefetch={false}
-            className="inline-flex min-h-[40px] min-w-[48px] items-center justify-center rounded-full border border-white/25 font-mono text-[10px] font-semibold uppercase text-white"
+            aria-label="WhatsApp Zentrelab"
+            title="WhatsApp"
+            className="inline-flex min-h-[40px] min-w-[44px] items-center justify-center rounded-full border border-white/25 text-white active:border-[#D94E1F]"
           >
-            WA
+            <WhatsAppIcon className="h-[18px] w-[18px]" />
           </Link>
         </nav>
       </div>

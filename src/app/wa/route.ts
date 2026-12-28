@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
           to: adminEmail,
           subject: `[LEAD · wa_prefiltro] ${lead.planInteres} · ${lead.nombre}`,
           idempotencyKey: `zm-lead-${lead.id}`,
-          html: `<p>Clic en puente /wa registrado en Mini-CRM:</p><ul><li>Plan: ${esc(lead.planInteres)}</li><li>Nombre: ${esc(lead.nombre)}</li><li>Contacto: ${esc(lead.contacto)}</li><li>UTM: ${esc([lead.utmSource, lead.utmCampaign].filter(Boolean).join(" / ") || "-")}</li><li>Nota: ${esc(lead.rubroONota || "-")}</li></ul>`,
+          html: `<p>Clic en botón WhatsApp registrado en Mini-CRM:</p><ul><li>Plan: ${esc(lead.planInteres)}</li><li>Nombre: ${esc(lead.nombre)}</li><li>Contacto: ${esc(lead.contacto)}</li><li>UTM: ${esc([lead.utmSource, lead.utmCampaign].filter(Boolean).join(" / ") || "-")}</li><li>Nota: ${esc(lead.rubroONota || "-")}</li></ul>`,
         }).catch(() => {});
       }
     } catch (err) {

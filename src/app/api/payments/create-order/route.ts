@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         ok: false,
-        error: "No quedan Cupos Fundador disponibles en este momento. Escríbenos por /wa para lista de espera.",
+        error: "No quedan Cupos Fundador disponibles en este momento. Escríbenos por WhatsApp para lista de espera.",
       },
       { status: 409 }
     );

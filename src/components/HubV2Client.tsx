@@ -12,6 +12,7 @@ import {
   type PlanId,
 } from "@/config/oferta";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SocialIconBar, WhatsAppIcon } from "@/components/SocialIcons";
 import { MediaSlot } from "@/components/MediaSlot";
 import { ShowcaseSpokeV2 } from "@/components/ShowcaseSpokeV2";
 import { AboutLabSection } from "@/components/AboutLabSection";
@@ -748,15 +749,20 @@ export function HubV2Client() {
               <Link
                 href="/wa?src=prefiltro&plan=Evaluaci%C3%B3n+15+min"
                 prefetch={false}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-white/20 px-5 font-mono text-xs uppercase tracking-wider text-white/80 transition-colors hover:border-white hover:text-white"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 px-5 font-mono text-xs uppercase tracking-wider text-white/85 transition-colors hover:border-[#D94E1F] hover:text-white"
               >
-                WhatsApp directo ↗
+                <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                <span>WhatsApp directo ↗</span>
               </Link>
               <CopyToClipboard
                 value={SITE_CONFIG.publicContactEmail}
                 label="Copiar correo"
                 className="rounded-full border border-white/20 px-5 font-mono text-xs uppercase tracking-wider text-white/80 hover:border-white hover:text-white"
               />
+            </div>
+
+            <div className="mt-6 flex flex-col items-center gap-2">
+              <SocialIconBar variant="dark" waPlan="Cierre Reserva" />
             </div>
 
             <p className="mt-6 font-mono text-[11px] text-white/55">

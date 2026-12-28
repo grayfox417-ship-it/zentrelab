@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { WhatsAppIcon } from "@/components/SocialIcons";
 import { getPlanById, isValidPlanId, formatClp } from "@/config/oferta";
 
 export const metadata: Metadata = {
@@ -54,9 +55,10 @@ export default async function OkPage({
             <Link
               href="/wa?msg=Hola%20Zentrelab,%20acabo%20de%20reservar%20mi%20Cupo%20Fundador."
               prefetch={false}
-              className="inline-flex min-h-[48px] items-center bg-[#D94E1F] px-6 font-mono text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#B83E16]"
+              className="inline-flex min-h-[48px] items-center gap-2 bg-[#D94E1F] px-6 font-mono text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#B83E16]"
             >
-              Coordinar por WhatsApp ↗
+              <WhatsAppIcon className="h-4 w-4 shrink-0" accent="currentColor" />
+              <span>Coordinar por WhatsApp ↗</span>
             </Link>
             <Link
               href="/"

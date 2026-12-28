@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { WhatsAppIcon } from "@/components/SocialIcons";
 
 export const metadata: Metadata = {
   title: "Pago pendiente",
@@ -39,9 +40,10 @@ export default async function PendPage({
             <Link
               href="/wa?msg=Hola%20Zentrelab,%20mi%20reserva%20qued%C3%B3%20en%20estado%20pendiente."
               prefetch={false}
-              className="inline-flex min-h-[48px] items-center bg-[#111315] px-6 font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
+              className="inline-flex min-h-[48px] items-center gap-2 bg-[#111315] px-6 font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F2ED] hover:bg-[#D94E1F]"
             >
-              Consultar estado (/wa) ↗
+              <WhatsAppIcon className="h-4 w-4 shrink-0" />
+              <span>Consultar estado ↗</span>
             </Link>
             <Link
               href="/"

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LEGAL_DISCLOSURES, SITE_CONFIG } from "@/config/oferta";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
+import { SocialIconBar, WhatsAppIcon } from "@/components/SocialIcons";
 
 export function SiteFooter() {
   return (
@@ -21,10 +22,17 @@ export function SiteFooter() {
               <Link
                 href="/wa"
                 prefetch={false}
-                className="inline-flex min-h-[44px] items-center border border-[#D94E1F] bg-[#D94E1F] px-4 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
+                className="inline-flex min-h-[44px] items-center gap-2 border border-[#D94E1F] bg-[#D94E1F] px-4 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
               >
-                WhatsApp directo ↗
+                <WhatsAppIcon className="h-4 w-4 shrink-0" accent="currentColor" />
+                <span>WhatsApp directo ↗</span>
               </Link>
+            </div>
+            <div className="mt-5">
+              <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-white/50">
+                Redes Zentrelab
+              </p>
+              <SocialIconBar variant="dark" waPlan="Footer Zentrelab" />
             </div>
           </div>
 

@@ -6,6 +6,7 @@ import { SPOKES, type SpokeConfig } from "@/config/angulos";
 import { SITE_CONFIG, formatClp, getPlanById, type PlanId } from "@/config/oferta";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { WhatsAppIcon } from "@/components/SocialIcons";
 import { MediaSlot } from "@/components/MediaSlot";
 import { RevealOnScroll } from "@/components/transitions/RevealOnScroll";
 import { ScrollProgress } from "@/components/transitions/ScrollProgress";
@@ -267,9 +268,10 @@ export function SpokeClient({ slug }: SpokeClientProps) {
                 <Link
                   href={`/wa?msg=${encodeURIComponent(spoke.waMessage)}`}
                   prefetch={false}
-                  className="inline-flex min-h-[48px] items-center border border-white/30 px-5 font-mono text-xs uppercase tracking-wider text-white hover:bg-white/10"
+                  className="inline-flex min-h-[48px] items-center gap-2 border border-white/30 px-5 font-mono text-xs uppercase tracking-wider text-white hover:bg-white/10"
                 >
-                  Consultar por WhatsApp ↗
+                  <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                  <span>Consultar por WhatsApp ↗</span>
                 </Link>
               </div>
             </div>

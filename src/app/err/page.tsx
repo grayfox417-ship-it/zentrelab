@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { WhatsAppIcon } from "@/components/SocialIcons";
 
 export const metadata: Metadata = {
   title: "No se pudo completar el pago",
@@ -41,9 +42,10 @@ export default async function ErrPage({
             <Link
               href="/wa?msg=Hola%20Zentrelab,%20tuve%20un%20problema%20con%20el%20pago%20de%20la%20se%C3%B1a."
               prefetch={false}
-              className="inline-flex min-h-[48px] items-center border border-[#111315] px-5 font-mono text-xs uppercase tracking-wider hover:bg-[#EAE6DC]"
+              className="inline-flex min-h-[48px] items-center gap-2 border border-[#111315] px-5 font-mono text-xs uppercase tracking-wider hover:bg-[#EAE6DC]"
             >
-              Ayuda por WhatsApp ↗
+              <WhatsAppIcon className="h-4 w-4 shrink-0" />
+              <span>Ayuda por WhatsApp ↗</span>
             </Link>
           </div>
         </div>
