@@ -309,19 +309,13 @@ export function HubV2Client() {
           className="scroll-mt-[72px] border-b border-[#DCD8CE] bg-[#F4F2ED] py-[clamp(64px,8vw,112px)]"
         >
           <div className="mx-auto max-w-[1380px] px-[clamp(20px,3.5vw,56px)]">
-            <div className="mb-[clamp(28px,4vw,44px)] flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="mb-2.5 font-mono text-xs font-medium uppercase tracking-[0.09em] text-[#D94E1F]">
-                  SOLUCIONES CON ALCANCE DEFINIDO
-                </p>
-                <h2 className="font-bricolage text-[clamp(2rem,4.4vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.03em]">
-                  Elige la solución que necesita tu negocio.
-                </h2>
-              </div>
-              <p className="max-w-[34ch] text-sm leading-relaxed text-[#4f5258]">
-                Pasa el mouse para previsualizar o haz click / toca un plan para ver el detalle
-                completo y reservar.
+            <div className="mb-[clamp(24px,3.2vw,36px)]">
+              <p className="mb-2.5 font-mono text-xs font-medium uppercase tracking-[0.09em] text-[#D94E1F]">
+                SOLUCIONES CON ALCANCE DEFINIDO
               </p>
+              <h2 className="font-bricolage text-[clamp(2rem,4.4vw,3.6rem)] font-semibold leading-[1.02] tracking-[-0.03em]">
+                Elige la solución que necesita tu negocio.
+              </h2>
             </div>
 
             <FounderCountdown variant="banner" className="mb-5" />

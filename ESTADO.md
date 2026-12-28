@@ -9,10 +9,10 @@
 - **Restricciones técnicas clave:** **NO tocar el copy de `v2m`** (solo estructura de labels/slots o sincronización numérica/IVA). Presupuesto GPU `src/components/transitions/` `< 15 KB` gzip (`10.373 B` concat / `13.160 B` suma). Solo `transform`/`opacity`/`clip-path` + `prefers-reduced-motion`. `scrollWidth <= clientWidth` en `375×812`. Cero banner cookies (`enableAdPixels === false`). Precios **IVA incluido** Cupo Fundador (`$369.990` / `$549.990` / `Desde $1.490.000`, mantención `$49.990/mes` +2 rondas). No editar `/legacy`, `/fork1` ni estrategia de `PLAN.md` sin patch autorizado. Windows PS 5.1 (`;` + `$LASTEXITCODE`, `pnpm.cmd`/`npx.cmd`).
 
 ## Sesión actual (sobrescribible)
-- **Última actualización:** 2026-12-28 13:18
+- **Última actualización:** 2026-12-28 13:23
 - **Fase / Objetivo en curso:** Ronda de ajustes puntuales de `v2g` previos a `/arise` (`5/5` integraciones activas en Vercel: Redis `zlab:*`, `/admin`, Resend, WhatsApp, Mercado Pago + Webhook, Cal.com).
-- **Completado y verificado:** En `v2m` (`MobilePreviewClient.tsx`, `#m-sistema`), reemplazado el slider manual horizontal por una barra de 4 pasos (`01 Atrae → 02 Convence → 03 Convierte → 04 Controla`) con salto automático cada `2.8 s` (`opacity`/`transform` GPU, CLS `0`, respeto `prefers-reduced-motion` y toque manual opcional sin alterar copy de `v2m`). Previos `READY`: `41760a9` (`patch-next-font.cjs` + Cal.com live), `76ae565`, `158e3e6`, `a117292`.
-- **Archivos tocados:** `ESTADO.md`, `src/components/MobilePreviewClient.tsx`.
+- **Completado y verificado:** Eliminado en `v2w` (`HubV2Client.tsx`, `#planes`) el subtítulo redundante `"Pasa el mouse para previsualizar..."` bajo `"Elige la solución que necesita tu negocio."`. Pendiente elección de opción A–D para copy de `#casos`. Previos `READY`: `407ea2d` (`v2m` barra automática `01–04`), `41760a9` (`patch-next-font.cjs` + Cal.com live), `76ae565`, `158e3e6`, `a117292`.
+- **Archivos tocados:** `ESTADO.md`, `src/components/HubV2Client.tsx`.
 - **Bloqueos / Decisiones pendientes para Gemini:** (1) Alinear `PLAN.md` con nuevos precios **IVA incluido** (`$369.990` / `$549.990` / `Desde $1.490.000`, mantención `$49.990/mes` +2 rondas) y hosting solo garantizado sin costo en Plan Base; (2) especificación y costos de **WhatsApp Business Cloud API** para Fase 1C; (3) confirmar si se requiere adaptador Webpay Plus (`transbank-sdk`).
 - **Pausa manual del usuario:** Activar evento público de 15 min en `https://app.cal.com/event-types`, revisar correo demo en `grayfox417@gmail.com` y limpiar lead de prueba en `/admin`.
 - **Siguiente paso inmediato:** Continuar con los ajustes que indique el usuario y emitir `/arise` al cerrarlos.
