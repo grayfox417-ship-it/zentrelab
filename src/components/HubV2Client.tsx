@@ -522,7 +522,7 @@ export function HubV2Client() {
                   </h2>
                 </div>
 
-                <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {DIFFERENTIATOR_BLOCKS.map((item) => (
                     <article
                       key={item.code}
@@ -531,12 +531,38 @@ export function HubV2Client() {
                       <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#D94E1F]">
                         {item.code} — {item.title}
                       </p>
-                      <p className="mt-2 text-sm leading-relaxed text-[#111315]/75">
+                      <p className="mt-2 text-justify text-sm leading-relaxed text-[#111315]/75">
                         {item.detail}
                       </p>
                     </article>
                   ))}
                 </div>
+
+                <article className="mb-10 flex flex-col justify-between gap-4 border border-[#111315] bg-[#111315] p-5 text-[#F4F2ED] sm:p-6 md:flex-row md:items-center">
+                  <div className="max-w-3xl">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FF8A5C]">
+                        05 — Automatización comercial
+                      </p>
+                      <span className="rounded-full bg-[#D94E1F] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+                        Desde Embudo Pro en adelante
+                      </span>
+                    </div>
+                    <p className="mt-2.5 text-justify text-sm leading-relaxed text-white/85">
+                      Incorpora calendario y agenda de reuniones o reservas online junto a un bot
+                      de respuestas y pre-filtro automático en WhatsApp e Instagram, todo conectado
+                      a tu panel privado (Mini-CRM) para responder rápido y no perder prospectos.
+                      Disponible exclusivamente desde Pack Embudo Pro y Pack Gran Escala (no
+                      incluido en Pack Base).
+                    </p>
+                  </div>
+                  <a
+                    href="#planes"
+                    className="inline-flex min-h-[44px] w-fit shrink-0 items-center rounded-full bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
+                  >
+                    Ver Embudo Pro →
+                  </a>
+                </article>
 
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#DCD8CE] pt-8">
                   <h3 className="font-bricolage text-2xl font-bold tracking-tight sm:text-3xl">

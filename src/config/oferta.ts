@@ -330,8 +330,8 @@ export const PLANS: PlanDefinition[] = [
     deliveryEstimate: "Entrega estimada: 14–21 días",
     features: [
       "2 landing pages enfocadas en conversión",
-      "Pre-filtro automático antes de WhatsApp conectado a tu panel",
-      "Agenda de reuniones o reservas online integrada",
+      "Bot de respuestas y pre-filtro en WhatsApp e Instagram conectado a tu panel",
+      "Calendario y agenda de reuniones o reservas online integrado",
       "Estructura preparada para campañas en Meta, TikTok y Google",
     ],
     ctaLabel: "Elegir Embudo Pro",
@@ -341,7 +341,7 @@ export const PLANS: PlanDefinition[] = [
     code: "03",
     name: "Pack Gran Escala",
     subtitle: "Una plataforma digital para operaciones más complejas.",
-    skuScope: "Hasta 300 productos o múltiples líneas de servicio",
+    skuScope: "Todo lo de Embudo Pro + hasta 300 productos o múltiples líneas",
     listPriceClp: 1650000,
     listPlus: true,
     pricePrefix: "Desde ",
@@ -745,7 +745,7 @@ export const FAQS: FaqItem[] = [
   {
     question: "¿Qué incluye el panel privado (Mini-CRM) y la agenda online?",
     answer:
-      "Tu panel privado registra automáticamente los prospectos de formularios y del pre-filtro de WhatsApp con estados (Nuevo, Contactado, Cotizado, Ganado, Perdido) y botón de respuesta directa. En Pack Embudo Pro además integra agenda online para reuniones o reservas.",
+      "El panel privado (Mini-CRM) viene desde Pack Base y registra automáticamente los prospectos de formularios y del pre-filtro de WhatsApp con estados (Nuevo, Contactado, Cotizado, Ganado, Perdido) y botón de respuesta directa. El calendario, la agenda online y el bot de respuestas en WhatsApp e Instagram aplican desde Pack Embudo Pro en adelante (Embudo Pro y Gran Escala).",
   },
   {
     question: "¿Con qué pasarelas de pago se puede cobrar?",
