@@ -339,11 +339,9 @@ export function HubV2Client() {
               ))}
             </div>
 
-            <p className="mt-4 text-center font-mono text-xs leading-relaxed text-[#111315]/75">
-              Plazos corren al recibir tu material. Dominio, comisiones de pasarela e
-              infraestructura o servicios externos van en cuentas propias. Mantención opcional:{" "}
-              <strong className="text-[#111315]">$49.990/mes</strong> (IVA incl. · incluye 2
-              rondas más de ajustes).
+            <p className="mt-3 text-center font-mono text-[11px] leading-relaxed text-[#111315]/65">
+              Plazos corren al recibir tu material · Comisiones de pasarela e infraestructura o
+              servicios externos van directo en tus cuentas.
             </p>
           </div>
         </section>

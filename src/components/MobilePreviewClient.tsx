@@ -616,9 +616,6 @@ export function MobilePreviewClient({
                 {SCOPE_AGREEMENT_POINTS.map((pt) => (
                   <p key={pt}>✓ {pt}</p>
                 ))}
-                <p className="pt-1 font-medium text-[#111315]">
-                  Mantención opcional: $49.990 CLP/mes (IVA incl. · incluye 2 rondas más de ajustes), sin amarras.
-                </p>
               </div>
             </details>
           </section>
