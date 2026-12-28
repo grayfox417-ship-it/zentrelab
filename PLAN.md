@@ -27,13 +27,13 @@ Consolidar el sitio comercial v2 de Zentrelab y sus módulos diferenciadores pre
 - [x] Auditar flujo de Mercado Pago Modo B en Zentrelab (precios autoritativos, HMAC, idempotencia, Resend, `/admin`) y realizar auditoría de solo lectura de `scratch/pasarela-pagos` (Webpay) reportando 5 controles clave para reutilización.
 
 ## Fase 1C — Integración WhatsApp Business + WhatsApp Business Cloud API (PRE-PROSPECCIÓN)
-- [ ] Conectar puente `/wa` preclasificado + etiquetas/payload estructurado hacia WhatsApp Business App y registrar cada lead automáticamente en el Mini-CRM de `/admin`.
+- [x] Conectar puente `/wa` preclasificado + etiquetas/payload estructurado hacia WhatsApp Business App y registrar cada lead automáticamente en el Mini-CRM de `/admin`.
 - [ ] Implementar módulo **WhatsApp Business Cloud API** (webhook oficial verificado, captura/preclasificación inicial, registro en Mini-CRM y derivación humana) una vez definida la especificación arquitectónica y de costos desde Gemini.
 
 ## Fase 1D — Producción real y cierre de activos v2 (PRE-PROSPECCIÓN)
-- [ ] Cargar variables de entorno en Vercel (`Secret` + `Config` + `NEXT_PUBLIC_CAL_URL`), conectar Upstash Redis y configurar webhook MP `/api/payments/webhook`.
+- [x] Cargar variables de entorno en Vercel (`Secret` + `Config` + `NEXT_PUBLIC_CAL_URL`), conectar Upstash Redis y configurar webhook MP `/api/payments/webhook`.
 - [ ] Ejecutar 1 compra real de prueba de monto mínimo (`pago → webhook HMAC → Resend → /admin`) y resetear métricas de prueba a `0`.
-- [ ] Integrar los recursos visuales originales restantes para v2 (`sharp` WebP / `ffmpeg` WebM+MP4+poster).
+- [x] Integrar los recursos visuales originales restantes para v2 (`sharp` WebP / `ffmpeg` WebM+MP4+poster).
 
 ## Fase 2 — Activos demostrativos en vivo
 - [x] Demo 1 (`fwp-24b`) publicado y enlazable como caso E-commerce DTC.
