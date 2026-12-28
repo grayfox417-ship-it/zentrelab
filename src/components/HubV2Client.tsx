@@ -147,7 +147,7 @@ export function HubV2Client() {
         eyebrow="ESTUDIO WEB · 100% REMOTO"
         titlePrefix="Páginas web hechas para "
         titleAccent="vender."
-        subtitle="No necesitas otra página bonita. Necesitas un sistema web que trabaje para tu negocio: muestra tus productos, recibe pagos, ordena tus prospectos y agenda reuniones. Rápida en celular, conectada a tu operación y 100% a tu nombre. Pago único por desarrollo, sin arriendos mensuales de plataforma ni comisiones por venta."
+        subtitle="Una web rápida que vende por ti: catálogo, pagos online, seguimiento de prospectos y reuniones en un solo lugar. Inversión única, activos 100% tuyos."
         primaryCtaLabel="Ver planes Fundador"
         primaryCtaHref="#planes"
         secondaryCtaLabel="Explorar proyectos reales"
