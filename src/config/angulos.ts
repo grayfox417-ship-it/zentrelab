@@ -64,7 +64,7 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
       "2 páginas dedicadas por servicio o anuncio (Instagram, Facebook, TikTok o Google)",
       "Filtro pre-WhatsApp, correos automáticos y panel privado",
     ],
-    ctaPrimary: "Reservar Pro ($550.000)",
+    ctaPrimary: "Reservar Pro ($549.990)",
     ctaSecondary: "Ver fwp-24b en vivo",
     waMessage:
       "Hola Zentrelab, tengo una tienda con 1–15 productos distintos y quiero evaluar una web sin mensualidades.",

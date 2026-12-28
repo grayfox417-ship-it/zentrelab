@@ -161,7 +161,7 @@ export const SITE_CONFIG = {
   tagline: "Páginas web hechas para vender",
   location: "Chile · 100% remoto",
   enableAdPixels: false,
-  maintenanceMonthlyClp: 45000,
+  maintenanceMonthlyClp: 49990,
   demoUrls: {
     fwp24b: "https://fwp-24b.vercel.app/",
     forjax: "#demo-forjax",
@@ -290,7 +290,7 @@ export const LAB_IDENTITY = {
     {
       code: "04",
       title: "Precio cerrado",
-      detail: "2 rondas de ajustes y valores netos claros desde el inicio.",
+      detail: "2 rondas de ajustes y precios finales con IVA incluido desde el inicio.",
     },
   ],
 } as const;
@@ -302,10 +302,10 @@ export const PLANS: PlanDefinition[] = [
     name: "Pack Base",
     subtitle: "Tu negocio listo para vender online.",
     skuScope: "1 a 15 productos o servicios distintos",
-    listPriceClp: 480000,
-    founderPriceClp: 350000,
-    depositClp: 175000,
-    depositLabel: "Reserva 50%: $175.000",
+    listPriceClp: 549990,
+    founderPriceClp: 369990,
+    depositClp: 185000,
+    depositLabel: "Reserva 50%: $185.000 (IVA incl.)",
     deliveryEstimate: "Entrega estimada: 10–14 días",
     features: [
       "Diseño adaptado a tu marca rápido en celular",
@@ -321,10 +321,10 @@ export const PLANS: PlanDefinition[] = [
     name: "Pack Embudo Pro",
     subtitle: "Más que una web: un sistema para captar y cerrar clientes.",
     skuScope: "Todo lo del Pack Base, más:",
-    listPriceClp: 750000,
-    founderPriceClp: 550000,
+    listPriceClp: 849990,
+    founderPriceClp: 549990,
     depositClp: 275000,
-    depositLabel: "Reserva 50%: $275.000",
+    depositLabel: "Reserva 50%: $275.000 (IVA incl.)",
     badge: "Más elegido",
     featured: true,
     deliveryEstimate: "Entrega estimada: 14–21 días",
@@ -342,12 +342,12 @@ export const PLANS: PlanDefinition[] = [
     name: "Pack Gran Escala",
     subtitle: "Una plataforma digital para operaciones más complejas.",
     skuScope: "Todo lo de Embudo Pro + hasta 300 productos o múltiples líneas",
-    listPriceClp: 1650000,
+    listPriceClp: 1990000,
     listPlus: true,
     pricePrefix: "Desde ",
-    founderPriceClp: 1250000,
+    founderPriceClp: 1490000,
     depositClp: null,
-    depositLabel: "Evaluación directa",
+    depositLabel: "Evaluación directa · IVA incl.",
     badge: "Gran escala",
     anchorRole: true,
     deliveryEstimate: "Entrega estimada: 21–30 días",
@@ -362,14 +362,14 @@ export const PLANS: PlanDefinition[] = [
 ];
 
 export const SCOPE_AGREEMENT_POINTS = [
-  "Precios netos en pesos chilenos.",
-  "Los plazos comienzan una vez recibido el material completo (2 rondas de ajustes).",
-  "Dominio y cuentas quedan 100% a tu nombre.",
-  "Dominio, pasarela e infraestructura o plataformas externas corren en cuentas a nombre del cliente.",
+  "Precio final con IVA incluido (Cupo Fundador)",
+  "2 rondas de ajustes sin cobros sorpresa",
+  "Dominio, pagos y cuentas 100% a tu nombre",
+  "Mantención opcional ($49.990/mes IVA incl., incluye 2 rondas más de ajustes)",
 ] as const;
 
 export const LEGAL_DISCLOSURES = {
-  netPrices: "Precios netos en pesos chilenos (CLP).",
+  netPrices: "Precios finales en pesos chilenos (CLP), IVA incluido.",
   thirdPartySubscriptions:
     "En Pack Gran Escala, las suscripciones externas (Shopify, Jumpseller, complementos y dominio) son a cargo del cliente.",
   cookiesPolicy:
@@ -419,13 +419,13 @@ export const ZENTRELAB_COMPARE_PLANS: ZentrelabComparePlan[] = [
     id: "base",
     name: "Pack Base",
     shortHint: "Tienda o web directa (1–15 productos)",
-    oneTimeClp: 350000,
+    oneTimeClp: 369990,
   },
   {
     id: "pro",
     name: "Embudo Pro",
     shortHint: "Web + campañas + filtro WhatsApp",
-    oneTimeClp: 550000,
+    oneTimeClp: 549990,
   },
 ];
 
@@ -491,16 +491,16 @@ export const SAVINGS_SCENARIOS: SavingsScenario[] = [
     ],
     zentrelab: {
       planName: "Zentrelab · Pack Base",
-      setupClp: 350000,
+      setupClp: 369990,
       monthlyClp: 0,
-      year1Clp: 350000,
+      year1Clp: 369990,
       year2Clp: 0,
-      total2YrClp: 350000,
+      total2YrClp: 369990,
       badge: "Tu mejor opción",
       punchline: "Pago único. Desde el mes 1 es 100% tuya.",
     },
-    maxSavings2YrClp: 1180000,
-    vsShopify2YrClp: 874000,
+    maxSavings2YrClp: 1160010,
+    vsShopify2YrClp: 854010,
   },
   {
     id: "tienda-crecimiento",
@@ -528,16 +528,16 @@ export const SAVINGS_SCENARIOS: SavingsScenario[] = [
     ],
     zentrelab: {
       planName: "Zentrelab · Embudo Pro",
-      setupClp: 550000,
+      setupClp: 549990,
       monthlyClp: 0,
-      year1Clp: 550000,
+      year1Clp: 549990,
       year2Clp: 0,
-      total2YrClp: 550000,
+      total2YrClp: 549990,
       badge: "Tu mejor opción",
       punchline: "Incluye campañas y filtro pre-WhatsApp.",
     },
-    maxSavings2YrClp: 1586000,
-    vsShopify2YrClp: 1586000,
+    maxSavings2YrClp: 1586010,
+    vsShopify2YrClp: 1586010,
   },
   {
     id: "servicios-empresas",
@@ -565,16 +565,16 @@ export const SAVINGS_SCENARIOS: SavingsScenario[] = [
     ],
     zentrelab: {
       planName: "Zentrelab · Embudo Pro",
-      setupClp: 550000,
+      setupClp: 549990,
       monthlyClp: 0,
-      year1Clp: 550000,
+      year1Clp: 549990,
       year2Clp: 0,
-      total2YrClp: 550000,
+      total2YrClp: 549990,
       badge: "Tu mejor opción",
       punchline: "Web sobria lista para captar y cerrar.",
     },
-    maxSavings2YrClp: 1658000,
-    vsShopify2YrClp: 1658000,
+    maxSavings2YrClp: 1658010,
+    vsShopify2YrClp: 1658010,
   },
 ];
 
@@ -755,12 +755,12 @@ export const FAQS: FaqItem[] = [
   {
     question: "¿Cómo reservo un Cupo Fundador y cómo se paga?",
     answer:
-      "En Pack Base y Pack Embudo Pro reservas con el 50% al inicio para congelar el valor Fundador y pagas el 50% restante cuando apruebas la entrega. Pack Gran Escala parte por evaluación directa. Todos los valores son netos en CLP.",
+      "En Pack Base y Pack Embudo Pro reservas con el 50% al inicio para congelar el valor Cupo Fundador y pagas el 50% restante cuando apruebas la entrega. Pack Gran Escala parte por evaluación directa. Todos los precios son finales en CLP con IVA incluido.",
   },
   {
     question: "¿La mantención mensual es obligatoria?",
     answer:
-      "No. La mantención opcional cuesta $45.000 CLP netos mensuales, sin amarras ni bloqueo de accesos. Dominio, cuentas y activos quedan siempre a tu nombre.",
+      "No. La mantención opcional cuesta $49.990 CLP/mes (IVA incluido) e incluye 2 rondas más de ajustes, sin amarras ni bloqueo de accesos. Dominio, cuentas y activos quedan siempre a tu nombre.",
   },
   {
     question: "¿Cuántas rondas de ajustes incluye y cuándo corre el plazo?",

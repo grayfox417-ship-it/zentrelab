@@ -27,7 +27,7 @@ export function buildHubJsonLd() {
           "Laboratorio de ingeniería web y conversión directa en Chile. Sistemas digitales de alto rendimiento con integración a la pasarela de pagos que elijas, correos automáticos y panel propio.",
         url: siteUrl,
         email: SITE_CONFIG.publicContactEmail,
-        priceRange: "$350.000 - $1.250.000 CLP",
+        priceRange: "$369.990 - $1.490.000 CLP",
         address: {
           "@type": "PostalAddress",
           addressLocality: "Antofagasta",
@@ -44,7 +44,7 @@ export function buildHubJsonLd() {
           itemListElement: PLANS.map((plan) => ({
             "@type": "Offer",
             name: plan.name,
-            description: `${plan.subtitle} (${plan.skuScope}). Valores netos.`,
+            description: `${plan.subtitle} (${plan.skuScope}). IVA incluido.`,
             price: String(plan.founderPriceClp),
             priceCurrency: "CLP",
             availability: "https://schema.org/LimitedAvailability",

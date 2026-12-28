@@ -298,7 +298,7 @@ export function EmbeddedCheckoutDrawer({
       title={activePlan ? `Reserva · ${activePlan.name}` : "Reserva"}
       subtitle={
         activePlan
-          ? `${formatClp(activePlan.founderPriceClp)} neto · ${activePlan.depositLabel}`
+          ? `${formatClp(activePlan.founderPriceClp)} (IVA incl.) · ${activePlan.depositLabel}`
           : undefined
       }
       panelClassName="bg-[#F4F2ED] text-[#111315] border-l border-[#111315]"
@@ -323,7 +323,7 @@ export function EmbeddedCheckoutDrawer({
             </div>
             <p className="mt-1 font-mono text-xs text-[#B43B14]">{activePlan.depositLabel}</p>
             <p className="mt-1.5 text-xs text-[#111315]/75">
-              Plazo estimado: {activePlan.deliveryEstimate}. Todos los valores son netos.
+              Plazo estimado: {activePlan.deliveryEstimate}. Todos los valores incluyen IVA.
             </p>
           </div>
 

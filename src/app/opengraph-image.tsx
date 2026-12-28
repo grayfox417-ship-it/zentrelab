@@ -99,7 +99,7 @@ export default function OpenGraphImage() {
             <div style={{ display: "flex" }}>Pasarela de pagos a elección</div>
             <div style={{ display: "flex" }}>&lt; 15 KB JS GPU</div>
           </div>
-          <div style={{ fontSize: "18px", color: "#D5D2CA" }}>Desde $350.000 CLP neto</div>
+          <div style={{ fontSize: "18px", color: "#D5D2CA" }}>Desde $369.990 CLP (IVA incl.)</div>
         </div>
       </div>
     ),

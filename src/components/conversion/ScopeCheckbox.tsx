@@ -42,7 +42,7 @@ export function ScopeCheckbox({
           className="h-5 w-5 shrink-0 accent-current"
         />
         <span>
-          Confirmo haber leído las condiciones (2 rondas de ajustes, cuentas 100% a mi nombre y valores netos).
+          Confirmo haber leído las condiciones (2 rondas de ajustes, cuentas 100% a mi nombre y valores con IVA incluido).
         </span>
       </label>
     </div>

@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 export const metadata: Metadata = {
   title: "Términos y acuerdo de alcance",
   description:
-    "Condiciones comerciales, valores netos, 2 rondas cerradas de revisión y propiedad de cuentas en Zentrelab.",
+    "Condiciones comerciales, precios finales con IVA incluido, 2 rondas cerradas de revisión y propiedad de cuentas en Zentrelab.",
   alternates: {
     canonical: "/terminos",
   },
@@ -47,7 +47,7 @@ export default function TerminosPage() {
               {LEGAL_DISCLOSURES.netPrices} {LEGAL_DISCLOSURES.thirdPartySubscriptions}
             </p>
             <p className="mt-2">
-              La mantención opcional mensual (${SITE_CONFIG.maintenanceMonthlyClp.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")} CLP/mes neto) no es obligatoria y no restringe la administración ni el hosting del cliente.
+              La mantención opcional mensual (${SITE_CONFIG.maintenanceMonthlyClp.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")} CLP/mes, IVA incluido) incluye 2 rondas más de ajustes, no es obligatoria y no restringe la administración ni el hosting del cliente.
             </p>
           </section>
           <section className="border-t border-[#CFC9BC] pt-5">

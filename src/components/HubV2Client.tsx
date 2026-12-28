@@ -341,13 +341,10 @@ export function HubV2Client() {
             </div>
 
             <p className="mt-4 text-center font-mono text-xs leading-relaxed text-[#111315]/75">
-              Precios netos en pesos chilenos. Los plazos comienzan una vez recibido el material
-              completo. Dominio, comisiones de pasarela e infraestructura o plataformas externas de
-              terceros corren directamente en cuentas a nombre del cliente.
-            </p>
-            <p className="mt-2 text-center font-mono text-[11px] text-[#111315]/60">
-              Mantención opcional:{" "}
-              <strong className="text-[#111315]">$45.000 CLP netos/mes</strong> sin amarras.
+              Plazos corren al recibir tu material. Dominio, comisiones de pasarela e
+              infraestructura o servicios externos van en cuentas propias. Mantención opcional:{" "}
+              <strong className="text-[#111315]">$49.990/mes</strong> (IVA incl. · incluye 2
+              rondas más de ajustes).
             </p>
           </div>
         </section>

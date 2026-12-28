@@ -554,11 +554,18 @@ export function MobilePreviewClient({
                     activePlan.anchorRole ? "text-white/50" : "text-[#111315]/45"
                   }`}
                 >
-                  {formatClp(activePlan.listPriceClp, activePlan.listPlus)}
+                  Original {formatClp(activePlan.listPriceClp, activePlan.listPlus)}
                 </p>
                 <p className="mt-0.5 font-mono text-2xl font-bold tracking-tight">
                   {activePlan.pricePrefix ?? ""}
                   {formatClp(activePlan.founderPriceClp)}
+                </p>
+                <p
+                  className={`mt-1 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                    activePlan.anchorRole ? "text-[#FF8A5C]" : "text-[#D94E1F]"
+                  }`}
+                >
+                  Cupo Fundador · IVA incluido
                 </p>
                 <p
                   className={`mt-1 font-mono text-[11px] font-medium ${
@@ -613,7 +620,7 @@ export function MobilePreviewClient({
                   <p key={pt}>✓ {pt}</p>
                 ))}
                 <p className="pt-1 font-medium text-[#111315]">
-                  Mantención opcional: $45.000 CLP netos/mes sin amarras.
+                  Mantención opcional: $49.990 CLP/mes (IVA incl. · incluye 2 rondas más de ajustes), sin amarras.
                 </p>
               </div>
             </details>

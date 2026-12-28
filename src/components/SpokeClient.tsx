@@ -244,13 +244,14 @@ export function SpokeClient({ slug }: SpokeClientProps) {
               </p>
               <div className="mt-6 border-y border-white/15 py-4 font-mono">
                 <p className="text-xs text-white/50 line-through">
-                  Lista: {formatClp(recommended.listPriceClp, recommended.listPlus)}
+                  Original: {formatClp(recommended.listPriceClp, recommended.listPlus)}
                 </p>
                 <p className="mt-1 text-3xl font-bold">
+                  {recommended.pricePrefix ?? ""}
                   {formatClp(recommended.founderPriceClp)}
                 </p>
                 <p className="mt-1 text-xs text-[#F6B094]">
-                  Cupo Fundador · {recommended.depositLabel} (valores netos)
+                  Cupo Fundador · {recommended.depositLabel} (IVA incluido)
                 </p>
               </div>
               <div className="mt-6 flex flex-wrap gap-3">

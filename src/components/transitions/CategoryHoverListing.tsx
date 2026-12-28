@@ -119,12 +119,15 @@ export function CategoryHoverListing({
                 data-plan-price-col
                 className="col-start-2 text-left font-mono lg:col-start-auto lg:text-right"
               >
-                <span className="block whitespace-nowrap text-[clamp(15px,1.45vw,20px)] font-semibold">
+                <span className="block whitespace-nowrap text-[11.5px] line-through opacity-55">
+                  Original {formatClp(plan.listPriceClp, plan.listPlus)}
+                </span>
+                <span className="mt-0.5 block whitespace-nowrap text-[clamp(15px,1.45vw,20px)] font-semibold">
                   {plan.pricePrefix ?? ""}
                   {formatClp(plan.founderPriceClp)}
                 </span>
-                <span className="mt-0.5 block whitespace-nowrap text-[11.5px] line-through opacity-55">
-                  {formatClp(plan.listPriceClp, plan.listPlus)}
+                <span className="mt-0.5 block whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-[#D94E1F]">
+                  Cupo Fundador · IVA incl.
                 </span>
               </span>
             </button>

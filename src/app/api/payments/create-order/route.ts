@@ -147,7 +147,7 @@ export async function POST(req: NextRequest) {
         to: buyerEmail,
         subject: `Reserva confirmada · ${plan.name} — Zentrelab`,
         idempotencyKey: `zm-buyer-${orderId}`,
-        html: `<p>Hola ${esc(buyerName)},</p><p>Confirmamos tu reserva de Cupo Fundador para <strong>${esc(plan.name)}</strong> por <strong>${formatClp(authoritativeAmount)}</strong> (orden <code>${esc(orderId)}</code>).</p><p>En menos de 24 horas hábiles te contactaremos para iniciar el levantamiento de material. Recuerda que incluye 2 rondas cerradas de revisión y valores netos.</p>`,
+        html: `<p>Hola ${esc(buyerName)},</p><p>Confirmamos tu reserva de Cupo Fundador para <strong>${esc(plan.name)}</strong> por <strong>${formatClp(authoritativeAmount)}</strong> (orden <code>${esc(orderId)}</code>).</p><p>En menos de 24 horas hábiles te contactaremos para iniciar el levantamiento de material. Recuerda que incluye 2 rondas cerradas de revisión y valores finales con IVA incluido.</p>`,
       }),
     ];
 
