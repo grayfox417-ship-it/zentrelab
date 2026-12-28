@@ -549,7 +549,7 @@ export function HubV2Client() {
 
         {/* 6. DIFERENCIADORES Y AHORRO (NO usar overflow-hidden para preservar sticky de AboutLabSection) */}
         <div id="diferenciadores" className="scroll-mt-[72px]">
-          <AboutLabSection eyebrow="UNA INVERSIÓN, NO OTRO ARRIENDO" />
+          <AboutLabSection eyebrow="UNA INVERSIÓN, NO OTRO ARRIENDO" variant="timeline" />
 
           <section
             id="calculadora"

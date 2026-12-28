@@ -104,7 +104,14 @@ function PillarIcon({ id }: { id: LabPillarId }) {
   );
 }
 
-export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: string }) {
+export function AboutLabSection({
+  eyebrow = "01 / Nosotros",
+  variant = "default",
+}: {
+  eyebrow?: string;
+  variant?: "default" | "timeline";
+}) {
+  const isTimeline = variant === "timeline";
   const [activeNodeId, setActiveNodeId] = useState<LabNode["id"]>(LAB_IDENTITY.nodes[0].id);
   const [activePhase, setActivePhase] = useState<0 | 1>(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -113,7 +120,14 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
   const stage1Ref = useRef<HTMLDivElement>(null);
   const stage2Ref = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
+  const timelineRailRef = useRef<HTMLSpanElement>(null);
+  const lumaBoardRef = useRef<HTMLDivElement>(null);
+  const lumaVideoRef = useRef<HTMLVideoElement>(null);
+  const lumaTitleRef = useRef<HTMLHeadingElement>(null);
+  const lumaZenRef = useRef<HTMLParagraphElement>(null);
+  const lumaCentralRef = useRef<HTMLParagraphElement>(null);
   const activePhaseRef = useRef<0 | 1>(0);
+  const activeNodeIdxRef = useRef<number>(0);
 
   const activeNode =
     LAB_IDENTITY.nodes.find((node) => node.id === activeNodeId) ?? LAB_IDENTITY.nodes[0];
@@ -131,6 +145,9 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
       }
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = "";
+      }
+      if (timelineRailRef.current) {
+        timelineRailRef.current.style.transform = "";
       }
     };
 
@@ -150,7 +167,9 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
         runway.offsetHeight - Math.max(320, window.innerHeight - HEADER_OFFSET_PX)
       );
       const raw = clamp((HEADER_OFFSET_PX - runway.getBoundingClientRect().top) / travel, 0, 1);
-      const t = smoothstep(clamp((raw - 0.22) / 0.46, 0, 1));
+      const t = isTimeline
+        ? smoothstep(clamp((raw - 0.16) / 0.12, 0, 1))
+        : smoothstep(clamp((raw - 0.22) / 0.46, 0, 1));
 
       const s1Opacity = clamp(1 - t * 1.45, 0, 1);
       const s2Opacity = clamp((t - 0.22) / 0.78, 0, 1);
@@ -165,6 +184,19 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
 
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${raw.toFixed(4)})`;
+      }
+
+      if (isTimeline) {
+        const timelineP = clamp((raw - 0.28) / 0.72, 0, 1);
+        if (timelineRailRef.current) {
+          timelineRailRef.current.style.transform = `scaleX(${timelineP.toFixed(4)})`;
+        }
+        const nextIdx =
+          timelineP < 0.25 ? 0 : timelineP < 0.5 ? 1 : timelineP < 0.75 ? 2 : 3;
+        if (nextIdx !== activeNodeIdxRef.current) {
+          activeNodeIdxRef.current = nextIdx;
+          setActiveNodeId(LAB_IDENTITY.nodes[nextIdx].id);
+        }
       }
 
       const nextPhase: 0 | 1 = t >= 0.5 ? 1 : 0;
@@ -191,22 +223,125 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
       window.removeEventListener("resize", schedule);
       mq.removeEventListener("change", apply);
     };
-  }, []);
+  }, [isTimeline]);
 
-  const jumpToPhase = useCallback((phase: 0 | 1) => {
-    const runway = runwayRef.current;
-    if (!runway) return;
-    const travel = Math.max(
-      1,
-      runway.offsetHeight - Math.max(320, window.innerHeight - HEADER_OFFSET_PX)
-    );
-    const runwayTop = runway.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET_PX;
-    const targetRaw = phase === 0 ? 0.04 : 0.84;
-    window.scrollTo({
-      top: Math.max(0, runwayTop + targetRaw * travel),
-      behavior: "smooth",
-    });
-  }, []);
+  useEffect(() => {
+    if (!isTimeline) return;
+    const video = lumaVideoRef.current;
+    const board = lumaBoardRef.current;
+    if (!video || !board) return;
+
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const syncPlayback = () => {
+      if (mq.matches || document.hidden || activePhase !== 1) {
+        video.pause();
+      } else {
+        video.play().catch(() => {});
+      }
+    };
+
+    syncPlayback();
+    document.addEventListener("visibilitychange", syncPlayback);
+    mq.addEventListener("change", syncPlayback);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 16;
+    canvas.height = 9;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let smooth = 0.24;
+
+    const id = ctx
+      ? window.setInterval(() => {
+          if (mq.matches || document.hidden || activePhaseRef.current !== 1 || video.readyState < 2) {
+            return;
+          }
+          try {
+            ctx.drawImage(video, 0, 0, 16, 9);
+            const data = ctx.getImageData(0, 0, 16, 9).data;
+            let sum = 0;
+            let count = 0;
+            for (let y = 3; y < 9; y++) {
+              for (let x = 0; x < 16; x++) {
+                const i = (y * 16 + x) * 4;
+                sum += (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+                count += 1;
+              }
+            }
+            const luma = count > 0 ? sum / count : 0.24;
+            smooth = smooth * 0.65 + luma * 0.35;
+
+            const hot = clamp((smooth - 0.14) / 0.48, 0, 1);
+            const titleWght = String(Math.round(620 + hot * 140));
+            const copyWght = String(Math.round(460 + hot * 120));
+
+            board.style.setProperty("--luma-fg", smooth > 0.22 ? "#FFFFFF" : "#F4F2ED");
+            board.style.setProperty("--luma-accent", hot > 0.35 ? "#FFA37A" : "#FF8A5C");
+            board.style.setProperty("--luma-halo", (0.5 + hot * 0.36).toFixed(2));
+            board.style.setProperty("--luma-shadow", (0.48 + hot * 0.4).toFixed(2));
+            if (lumaTitleRef.current) lumaTitleRef.current.style.fontWeight = titleWght;
+            if (lumaZenRef.current) lumaZenRef.current.style.fontWeight = copyWght;
+            if (lumaCentralRef.current) lumaCentralRef.current.style.fontWeight = copyWght;
+          } catch {}
+        }, 150)
+      : 0;
+
+    return () => {
+      if (id) window.clearInterval(id);
+      document.removeEventListener("visibilitychange", syncPlayback);
+      mq.removeEventListener("change", syncPlayback);
+    };
+  }, [isTimeline, activePhase]);
+
+  const jumpToPhase = useCallback(
+    (phase: 0 | 1) => {
+      const runway = runwayRef.current;
+      if (!runway) return;
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.matches) {
+        activePhaseRef.current = phase;
+        setActivePhase(phase);
+        return;
+      }
+      const travel = Math.max(
+        1,
+        runway.offsetHeight - Math.max(320, window.innerHeight - HEADER_OFFSET_PX)
+      );
+      const runwayTop = runway.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET_PX;
+      const targetRaw = phase === 0 ? 0.04 : isTimeline ? 0.36 : 0.84;
+      window.scrollTo({
+        top: Math.max(0, runwayTop + targetRaw * travel),
+        behavior: "smooth",
+      });
+    },
+    [isTimeline]
+  );
+
+  const jumpToNode = useCallback(
+    (idx: number) => {
+      const node = LAB_IDENTITY.nodes[idx];
+      if (!node) return;
+      if (!isTimeline || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        activeNodeIdxRef.current = idx;
+        setActiveNodeId(node.id);
+        return;
+      }
+      const runway = runwayRef.current;
+      if (!runway) return;
+      const targets = [0.36, 0.54, 0.72, 0.9] as const;
+      const targetRaw = targets[idx] ?? 0.36;
+      const travel = Math.max(
+        1,
+        runway.offsetHeight - Math.max(320, window.innerHeight - HEADER_OFFSET_PX)
+      );
+      const runwayTop = runway.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET_PX;
+      window.scrollTo({
+        top: Math.max(0, runwayTop + targetRaw * travel),
+        behavior: "smooth",
+      });
+    },
+    [isTimeline]
+  );
 
   return (
     <section
@@ -216,7 +351,9 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
       {/* Runway sticky controlado por scroll (GPU opacity + translate3d + scaleX) */}
       <div
         ref={runwayRef}
-        className="relative min-h-[205vh] sm:min-h-[215vh] motion-reduce:min-h-0"
+        className={`relative motion-reduce:min-h-0 ${
+          isTimeline ? "min-h-[320vh] sm:min-h-[340vh]" : "min-h-[205vh] sm:min-h-[215vh]"
+        }`}
       >
         <div className="sticky top-[73px] flex min-h-[calc(100svh-73px)] flex-col justify-center py-2 sm:py-3 motion-reduce:static motion-reduce:min-h-0 motion-reduce:py-12">
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
@@ -408,14 +545,64 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
                   </div>
                 </div>
 
-                {/* 4 piezas interactivas compactas */}
-                <div className="border border-[#111315] bg-[#111315] text-[#F4F2ED]">
+                {/* 4 piezas interactivas compactas (+ escenario dinámico Luma-Type en v2w) */}
+                <div
+                  ref={lumaBoardRef}
+                  data-luma-type={isTimeline ? "true" : undefined}
+                  data-timeline-step={isTimeline ? activeNode.code : undefined}
+                  style={
+                    isTimeline
+                      ? ({
+                          ["--luma-fg" as string]: "#F4F2ED",
+                          ["--luma-accent" as string]: "#FF8A5C",
+                          ["--luma-halo" as string]: 0.62,
+                          ["--luma-shadow" as string]: 0.56,
+                        } as CSSProperties)
+                      : undefined
+                  }
+                  className={`border border-[#111315] bg-[#111315] text-[#F4F2ED] ${
+                    isTimeline ? "relative overflow-hidden" : ""
+                  }`}
+                >
+                  {isTimeline ? (
+                    <>
+                      <video
+                        ref={lumaVideoRef}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        disablePictureInPicture
+                        preload="metadata"
+                        poster="/media/about-lab-reel-poster.webp"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover opacity-45 contrast-[1.08] saturate-[0.9] motion-reduce:hidden"
+                      >
+                        <source src="/media/about-lab-nodes.mp4" type="video/mp4" />
+                      </video>
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-[1] bg-[#111315]/55"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-[2]"
+                        style={{
+                          background:
+                            "radial-gradient(ellipse 75% 80% at 24% 62%, rgba(17, 19, 21, var(--luma-halo, 0.62)) 0%, rgba(17, 19, 21, calc(var(--luma-halo, 0.62) * 0.45)) 56%, rgba(17, 19, 21, 0.28) 100%)",
+                        }}
+                      />
+                    </>
+                  ) : null}
+
                   <div
                     role="tablist"
                     aria-label="Partes conectadas de una web Zentrelab"
-                    className="grid grid-cols-2 border-b border-white/15 sm:grid-cols-4"
+                    className={`grid grid-cols-2 border-b border-white/15 sm:grid-cols-4 ${
+                      isTimeline ? "relative z-10" : ""
+                    }`}
                   >
-                    {LAB_IDENTITY.nodes.map((node) => {
+                    {LAB_IDENTITY.nodes.map((node, idx) => {
                       const active = node.id === activeNode.id;
                       return (
                         <button
@@ -423,10 +610,12 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
                           type="button"
                           role="tab"
                           aria-selected={active}
-                          onClick={() => setActiveNodeId(node.id)}
+                          onClick={() => jumpToNode(idx)}
                           className={`flex min-h-[40px] flex-col items-start justify-center border-b border-r border-white/10 px-3 py-1.5 text-left transition-colors last:border-r-0 sm:min-h-[42px] sm:border-b-0 sm:px-4 ${
                             active
                               ? "bg-[#D94E1F] text-white"
+                              : isTimeline
+                              ? "bg-[#111315]/70 text-white/75 hover:bg-[#111315]/45 hover:text-white"
                               : "bg-[#111315] text-white/75 hover:bg-white/5 hover:text-white"
                           }`}
                         >
@@ -439,31 +628,110 @@ export function AboutLabSection({ eyebrow = "01 / Nosotros" }: { eyebrow?: strin
                     })}
                   </div>
 
+                  {isTimeline ? (
+                    <div
+                      aria-hidden="true"
+                      className="relative z-10 h-1 w-full bg-white/15 motion-reduce:hidden"
+                    >
+                      <span
+                        ref={timelineRailRef}
+                        style={{ transform: "scaleX(0)" }}
+                        className="block h-full w-full origin-left bg-[#D94E1F] will-change-transform"
+                      />
+                    </div>
+                  ) : null}
+
                   <div
                     key={activeNode.id}
                     role="tabpanel"
-                    className="step-transition grid gap-2.5 p-3 sm:gap-3 sm:p-3.5 md:grid-cols-12 md:items-center"
+                    className={`step-transition grid gap-2.5 p-3 sm:gap-3 sm:p-3.5 md:grid-cols-12 md:items-center ${
+                      isTimeline ? "relative z-10 sm:p-5" : ""
+                    }`}
                   >
-                    <div className="hidden md:col-span-3 md:block">
-                      <h3 className="font-bricolage text-xl font-bold leading-tight lg:text-2xl">
+                    <div className={isTimeline ? "md:col-span-4" : "hidden md:col-span-3 md:block"}>
+                      {isTimeline ? (
+                        <p
+                          className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-wider"
+                          style={{ color: "var(--luma-accent, #FF8A5C)" }}
+                        >
+                          Paso {activeNode.code} / 04 · Luma-Type
+                        </p>
+                      ) : null}
+                      <h3
+                        ref={lumaTitleRef}
+                        style={
+                          isTimeline
+                            ? {
+                                color: "var(--luma-fg, #F4F2ED)",
+                                fontWeight: 620,
+                                textShadow:
+                                  "0 3px 20px rgba(17, 19, 21, var(--luma-shadow, 0.56))",
+                              }
+                            : undefined
+                        }
+                        className="font-bricolage text-xl font-bold leading-tight lg:text-2xl"
+                      >
                         {activeNode.label}
                       </h3>
                     </div>
 
-                    <div className="grid gap-2.5 sm:grid-cols-2 md:col-span-9">
-                      <div className="border border-white/15 bg-white/5 p-2.5 sm:p-3">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-white/55">
+                    <div
+                      className={`grid gap-2.5 sm:grid-cols-2 ${
+                        isTimeline ? "md:col-span-8" : "md:col-span-9"
+                      }`}
+                    >
+                      <div
+                        className={`border border-white/15 p-2.5 sm:p-3 ${
+                          isTimeline ? "bg-[#111315]/55 backdrop-blur-[2px]" : "bg-white/5"
+                        }`}
+                      >
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-white/65">
                           Zen
                         </p>
-                        <p className="mt-0.5 font-bricolage text-xs font-medium leading-snug text-white sm:text-sm">
+                        <p
+                          ref={lumaZenRef}
+                          style={
+                            isTimeline
+                              ? {
+                                  color: "var(--luma-fg, #F4F2ED)",
+                                  fontWeight: 480,
+                                  textShadow:
+                                    "0 2px 12px rgba(17, 19, 21, var(--luma-shadow, 0.56))",
+                                }
+                              : undefined
+                          }
+                          className="mt-0.5 font-bricolage text-xs font-medium leading-snug text-white sm:text-sm"
+                        >
                           {activeNode.zenBenefit}
                         </p>
                       </div>
-                      <div className="border border-[#D94E1F]/55 bg-[#D94E1F]/10 p-2.5 sm:p-3">
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#F6B094]">
-                          Central
+                      <div
+                        className={`border border-[#D94E1F]/60 p-2.5 sm:p-3 ${
+                          isTimeline
+                            ? "bg-[#D94E1F]/20 backdrop-blur-[2px]"
+                            : "bg-[#D94E1F]/10"
+                        }`}
+                      >
+                        <p
+                          className="font-mono text-[10px] uppercase tracking-wider"
+                          style={isTimeline ? { color: "var(--luma-accent, #FF8A5C)" } : undefined}
+                        >
+                          {isTimeline ? "Central" : <span className="text-[#F6B094]">Central</span>}
                         </p>
-                        <p className="mt-0.5 font-bricolage text-xs font-medium leading-snug text-white sm:text-sm">
+                        <p
+                          ref={lumaCentralRef}
+                          style={
+                            isTimeline
+                              ? {
+                                  color: "var(--luma-fg, #F4F2ED)",
+                                  fontWeight: 480,
+                                  textShadow:
+                                    "0 2px 12px rgba(17, 19, 21, var(--luma-shadow, 0.56))",
+                                }
+                              : undefined
+                          }
+                          className="mt-0.5 font-bricolage text-xs font-medium leading-snug text-white sm:text-sm"
+                        >
                           {activeNode.centralOutcome}
                         </p>
                       </div>
