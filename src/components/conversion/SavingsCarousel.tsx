@@ -55,49 +55,19 @@ export function SavingsCarousel({ className = "" }: SavingsCarouselProps) {
     }
   };
 
-  const counterLabel = `${String(activeIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
-
   return (
     <div
       className={className}
       aria-label="Carrusel de diferencias Zentrelab"
       onKeyDown={handleKeyDown}
     >
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-            Por qué conviene más
-          </span>
-          <h3 className="mt-1 font-bricolage text-2xl font-bold tracking-tight sm:text-3xl">
-            Cuatro diferencias desde el primer mes.
-          </h3>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span
-            aria-live="polite"
-            data-carousel-counter="true"
-            className="mr-1 font-mono text-xs font-semibold text-[#111315]/75"
-          >
-            {counterLabel}
-          </span>
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Tarjeta anterior"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111315] bg-[#F4F2ED] font-mono text-sm font-semibold text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Tarjeta siguiente"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#111315] bg-[#F4F2ED] font-mono text-sm font-semibold text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
-          >
-            →
-          </button>
-        </div>
+      <div>
+        <span className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
+          Por qué conviene más
+        </span>
+        <h3 className="mt-1 font-bricolage text-2xl font-bold tracking-tight sm:text-3xl">
+          Cuatro diferencias desde el primer mes.
+        </h3>
       </div>
 
       {/* Vitrina 1 a 1 GPU (translate3d determinístico, bucle infinito, swipe táctil) */}
@@ -132,7 +102,9 @@ export function SavingsCarousel({ className = "" }: SavingsCarouselProps) {
 
               <div className="flex flex-col justify-center p-6 sm:p-8 lg:col-span-5">
                 <p className="font-mono text-xs uppercase tracking-wider text-[#D94E1F]">
-                  {slide.code} · {slide.eyebrow}
+                  {slide.eyebrow.startsWith(slide.code)
+                    ? slide.eyebrow
+                    : `${slide.code} · ${slide.eyebrow}`}
                 </p>
                 <h4 className="mt-2 font-bricolage text-2xl font-bold leading-tight sm:text-3xl">
                   {slide.title}
