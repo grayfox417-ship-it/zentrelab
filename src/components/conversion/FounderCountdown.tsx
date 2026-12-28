@@ -86,34 +86,34 @@ export function FounderCountdown({
     return (
       <div
         data-founder-countdown="banner"
-        className={`flex flex-wrap items-center justify-between gap-4 border border-[#111315] bg-[#111315] px-5 py-4 text-[#F4F2ED] sm:px-6 ${className}`}
+        className={`flex flex-wrap items-center justify-between gap-3 border border-[#111315] border-l-[3px] border-l-[#D94E1F] bg-[#111315] px-4 py-3 text-[#F4F2ED] sm:px-5 ${className}`}
       >
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-[#FF8A5C]">
+          <p className="inline-flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.09em] text-[#FF8A5C]">
             <PulseDot />
-            <span>Planes Fundador · Cupos limitados (hasta agotar cupos)</span>
+            <span>Cupos Fundador · Hasta agotar stock</span>
           </p>
-          <p className="mt-1 text-sm text-white/80">
+          <p className="mt-0.5 text-sm font-medium text-white/95">
             {timeLeft?.expired
               ? FOUNDER_OFFER.expiredLabel
-              : `Precios especiales vigentes hasta el ${FOUNDER_OFFER.deadlineLabel} o hasta agotar cupos.`}
+              : `Reserva hoy — el ${FOUNDER_OFFER.deadlineLabel} vuelven a precio normal.`}
           </p>
         </div>
 
         {timeLeft?.expired ? null : (
           <div
             aria-label={`Cuenta regresiva al cierre del ${FOUNDER_OFFER.deadlineLabel}`}
-            className="grid shrink-0 grid-cols-4 gap-2"
+            className="grid shrink-0 grid-cols-4 gap-1.5"
           >
             {units.map((unit) => (
               <div
                 key={unit.label}
-                className="min-w-[54px] border border-white/15 bg-white/[0.06] px-2.5 py-2 text-center"
+                className="min-w-[50px] border border-white/15 bg-white/[0.06] px-2 py-1.5 text-center"
               >
-                <span className="block font-mono text-lg font-bold leading-none tabular-nums text-white sm:text-xl">
+                <span className="block font-mono text-base font-bold leading-none tabular-nums text-white sm:text-lg">
                   {unit.value}
                 </span>
-                <span className="mt-1 block font-mono text-[9px] tracking-[0.1em] text-white/60">
+                <span className="mt-1 block font-mono text-[8.5px] tracking-[0.1em] text-white/60">
                   {unit.label}
                 </span>
               </div>
@@ -150,7 +150,7 @@ export function FounderCountdown({
           <span className={dark ? "text-white/75" : "text-[#111315]/70"}>
             {timeLeft?.expired
               ? FOUNDER_OFFER.expiredLabel
-              : `Cierre ${FOUNDER_OFFER.deadlineLabel}`}
+              : `Suben el ${FOUNDER_OFFER.deadlineLabel}`}
           </span>
           {timeLeft?.expired ? null : (
             <span className="font-bold tabular-nums">{inlineClock}</span>
@@ -182,7 +182,7 @@ export function FounderCountdown({
         <span>
           {timeLeft?.expired
             ? FOUNDER_OFFER.expiredLabel
-            : `Cupos limitados (hasta agotar cupos) · Cierre ${FOUNDER_OFFER.deadlineLabel}`}
+            : `Cupos Fundador limitados · Suben el ${FOUNDER_OFFER.deadlineLabel}`}
         </span>
       </span>
       {timeLeft?.expired ? null : (
