@@ -91,8 +91,8 @@ export const MEDIA_SLOTS: Record<MediaSlotId, MediaSlotConfig> = {
     type: "video",
     videoMp4: "/media/about-lab-console.mp4",
     videoReel: [
-      { src: "/media/about-lab-console.mp4", label: "01 · Consola", gain: 0.62 },
-      { src: "/media/about-lab-nodes.mp4", label: "02 · Nodos", gain: 1 },
+      { src: "/media/about-lab-console.mp4", label: "01 · Tu central", gain: 0.62 },
+      { src: "/media/about-lab-nodes.mp4", label: "02 · Flujo de ventas", gain: 1 },
     ],
     crossfadeSec: 1.1,
     switchAtSec: 8.65,
