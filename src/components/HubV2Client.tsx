@@ -444,11 +444,11 @@ export function HubV2Client() {
                 color: previewText,
                 borderColor: previewBorder,
               }}
-              className="mt-5 flex flex-wrap items-center justify-between gap-4 overflow-hidden border p-5 transition-colors duration-300 motion-reduce:transition-none sm:px-7"
+              className="mt-5 grid grid-cols-1 items-center gap-5 overflow-hidden border p-5 transition-colors duration-300 motion-reduce:transition-none sm:px-7 lg:min-h-[122px] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-8"
             >
               <div className="min-w-0">
                 <p
-                  className="font-mono text-[10px] uppercase tracking-wider"
+                  className="truncate font-mono text-[10px] uppercase tracking-wider"
                   style={{ color: previewMuted }}
                 >
                   Vista previa · {activeStyle.name} · Tipografía: {activeStyle.fontLabel}
@@ -456,7 +456,7 @@ export function HubV2Client() {
                 <p
                   key={activeStyle.id}
                   style={{ fontFamily: `${activeStyle.fontVar}, sans-serif` }}
-                  className={`mt-1.5 text-2xl font-bold leading-tight sm:text-3xl ${activeMotionClass}`}
+                  className={`mt-1.5 text-[clamp(1.3rem,2.05vw,1.75rem)] font-bold leading-[1.15] ${activeMotionClass}`}
                 >
                   Tu negocio con identidad propia, lista para vender.
                 </p>
@@ -464,7 +464,7 @@ export function HubV2Client() {
                   {activeStyle.idealFor} · Paleta {activeStyle.swatches.join(" · ")}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex shrink-0 flex-wrap items-center gap-3 lg:flex-nowrap lg:justify-end">
                 <span
                   key={`${activeStyle.id}-surface`}
                   data-style-btn="surface"
@@ -474,7 +474,7 @@ export function HubV2Client() {
                     borderColor: surfaceBorder,
                     fontFamily: `${activeStyle.fontVar}, sans-serif`,
                   }}
-                  className={`inline-flex min-h-[38px] items-center border px-3 text-xs font-semibold uppercase tracking-wider ${activeMotionClass}`}
+                  className={`inline-flex min-h-[38px] items-center whitespace-nowrap border px-3 text-xs font-semibold uppercase tracking-wider ${activeMotionClass}`}
                 >
                   Superficie
                 </span>
@@ -486,13 +486,13 @@ export function HubV2Client() {
                     color: accentText,
                     fontFamily: `${activeStyle.fontVar}, sans-serif`,
                   }}
-                  className={`inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold ${activeMotionClass}`}
+                  className={`inline-flex min-h-[38px] items-center whitespace-nowrap rounded-full px-4 text-xs font-semibold ${activeMotionClass}`}
                 >
                   Botón principal →
                 </span>
                 <span
                   style={{ backgroundColor: inkHex }}
-                  className="h-6 w-6 rounded-full border border-black/15"
+                  className="h-6 w-6 shrink-0 rounded-full border border-black/15"
                   aria-hidden="true"
                 />
               </div>
