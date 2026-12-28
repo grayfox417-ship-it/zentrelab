@@ -129,6 +129,7 @@ export function MobilePreviewClient({
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
   const [heroSoundOn, setHeroSoundOn] = useState(false);
   const [activeReelStep, setActiveReelStep] = useState<0 | 1 | 2 | 3>(0);
+  const [stepCycleSeed, setStepCycleSeed] = useState(0);
   const [selectedPlanId, setSelectedPlanId] = useState<PlanId>("pro");
   const [selectedStyleId, setSelectedStyleId] = useState<string>(VAULT_STYLES[0].id);
   const [activeVertical, setActiveVertical] = useState<"marcas-dtc" | "servicios-industriales">(
@@ -255,6 +256,16 @@ export function MobilePreviewClient({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mq.matches) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setActiveReelStep((prev) => ((prev + 1) % 4) as 0 | 1 | 2 | 3);
+    }, 2800);
+    return () => window.clearInterval(id);
+  }, [stepCycleSeed]);
 
   const toggleHeroMute = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -463,7 +474,7 @@ export function MobilePreviewClient({
             </div>
           </section>
 
-          {/* 01 · ASÍ FUNCIONA (compacto + swipe) */}
+          {/* 01 · ASÍ FUNCIONA (avance automático 01–04) */}
           <section id="m-sistema" className="scroll-mt-16 px-4">
             <div className="mb-3 flex items-end justify-between gap-2">
               <div>
@@ -474,51 +485,92 @@ export function MobilePreviewClient({
                   Tu web en movimiento.
                 </h2>
               </div>
-              <span className="font-mono text-[10px] text-[#111315]/55">Desliza →</span>
+              <span
+                data-m-sistema-counter
+                className="font-mono text-[11px] font-semibold tabular-nums text-[#D94E1F]"
+              >
+                {SYSTEM_CARDS[activeReelStep].code} / 04
+              </span>
             </div>
 
             <MediaSlot
               id="about-lab-dynamic"
               preferSoundOn
-              onReelStepChange={setActiveReelStep}
               className="overflow-hidden rounded-2xl border-[#111315]"
             />
 
-            <div className="mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1">
-              {SYSTEM_CARDS.map((card, idx) => {
-                const isActive = idx === activeReelStep;
-                return (
-                  <article
-                    key={card.code}
-                    aria-current={isActive ? "step" : undefined}
-                    className={`w-[76%] shrink-0 snap-start rounded-2xl border p-3.5 transition-colors ${
-                      isActive
-                        ? "border-[#D94E1F] bg-[#111315] text-[#F4F2ED]"
-                        : "border-[#CFC9BC] bg-white text-[#111315]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                          isActive ? "text-[#FF8A5C]" : "text-[#D94E1F]"
-                        }`}
-                      >
-                        {card.code} · {card.title}
-                      </span>
-                      {isActive ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" aria-hidden="true" />
-                      ) : null}
-                    </div>
-                    <p
-                      className={`mt-1.5 text-xs leading-snug ${
-                        isActive ? "text-white/80" : "text-[#111315]/70"
+            <div
+              data-m-sistema-auto="true"
+              data-active-step={SYSTEM_CARDS[activeReelStep].code}
+              className="mt-3 overflow-hidden rounded-2xl border border-[#111315] bg-[#111315] text-[#F4F2ED]"
+            >
+              <div
+                role="tablist"
+                aria-label="Etapas del sistema Zentrelab"
+                className="grid grid-cols-4 divide-x divide-white/10 border-b border-white/10"
+              >
+                {SYSTEM_CARDS.map((card, idx) => {
+                  const isActive = idx === activeReelStep;
+                  return (
+                    <button
+                      key={card.code}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setActiveReelStep(idx as 0 | 1 | 2 | 3);
+                        setStepCycleSeed((s) => s + 1);
+                      }}
+                      className={`flex flex-col items-start border-t-2 px-2 py-2.5 text-left transition-colors ${
+                        isActive
+                          ? "border-t-[#D94E1F] bg-[#D94E1F]/20 text-white"
+                          : "border-t-transparent bg-transparent text-white/55"
                       }`}
                     >
-                      {card.text}
-                    </p>
-                  </article>
-                );
-              })}
+                      <span
+                        className={`font-mono text-[9px] font-semibold uppercase tracking-wider ${
+                          isActive ? "text-[#FF8A5C]" : "text-white/45"
+                        }`}
+                      >
+                        {card.code}
+                      </span>
+                      <span className="mt-0.5 truncate font-bricolage text-[11px] font-bold leading-tight">
+                        {card.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid px-4 py-3.5">
+                {SYSTEM_CARDS.map((card, idx) => {
+                  const isActive = idx === activeReelStep;
+                  return (
+                    <div
+                      key={card.code}
+                      aria-hidden={!isActive}
+                      className={`col-start-1 row-start-1 transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
+                        isActive
+                          ? "pointer-events-auto translate-y-0 opacity-100"
+                          : "pointer-events-none translate-y-1.5 opacity-0"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FF8A5C]">
+                          {card.code} — {card.title}
+                        </span>
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]"
+                          aria-hidden="true"
+                        />
+                      </div>
+                      <p className="mt-1.5 text-[13px] leading-snug text-white/85">
+                        {card.text}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </section>
 
