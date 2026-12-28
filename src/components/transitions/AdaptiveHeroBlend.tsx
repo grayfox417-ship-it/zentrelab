@@ -473,9 +473,8 @@ export function AdaptiveHeroBlend({
               color: "var(--hero-text-fg, #F4F2ED)",
               textShadow: "0 1px 12px rgba(17, 19, 21, var(--hero-shadow-alpha, 0.55))",
             }}
-            className="mb-4 inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.08em] opacity-95 transition-[color] duration-200"
+            className="mb-4 inline-flex items-center font-mono text-xs font-medium uppercase tracking-[0.08em] opacity-95 transition-[color] duration-200"
           >
-            <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#D94E1F]" />
             {eyebrow}
           </p>
           <h1

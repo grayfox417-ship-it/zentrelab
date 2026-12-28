@@ -144,7 +144,7 @@ export function HubV2Client() {
         videoMp4="/media/hero-main.mp4"
         secondaryVideoMp4="/media/about-lab-nodes.mp4"
         poster="/media/hero-main-poster.webp"
-        eyebrow="ESTUDIO WEB · CHILE · 100% REMOTO"
+        eyebrow="ESTUDIO WEB · 100% REMOTO"
         titlePrefix="Páginas web hechas para "
         titleAccent="vender."
         subtitle="No necesitas otra página bonita. Necesitas un sistema web que trabaje para tu negocio: muestra tus productos, recibe pagos, ordena tus prospectos y agenda reuniones. Rápida en celular, conectada a tu operación y 100% a tu nombre. Pago único por desarrollo, sin arriendos mensuales de plataforma ni comisiones por venta."

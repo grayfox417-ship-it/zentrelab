@@ -310,9 +310,8 @@ export function MobilePreviewClient({
             />
 
             <div className="relative z-10 space-y-4">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#111315]/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.09em] text-white/90 backdrop-blur-sm">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
-                Estudio web · Chile · Remoto
+              <span className="inline-flex items-center rounded-full border border-white/20 bg-[#111315]/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.09em] text-white/90 backdrop-blur-sm">
+                Estudio web · Remoto
               </span>
 
               <h1 className="font-bricolage text-[36px] font-bold leading-[0.98] tracking-[-0.03em] text-white">
