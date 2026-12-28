@@ -80,27 +80,27 @@ const HOW_IT_WORKS_STEPS = [
 const DIFFERENTIATOR_BLOCKS = [
   {
     code: "01",
-    title: "Sin arriendo de plataforma",
-    detail:
-      "Pago único por el desarrollo, sin mensualidades fijas de plataforma ni comisiones extra por venta.",
+    label: "Sin arriendo",
+    headline: "Pago único",
+    detail: "Sin mensualidades ni comisiones extra por venta.",
   },
   {
     code: "02",
-    title: "Todo a tu nombre",
-    detail:
-      "Dominio, cuentas, cobros y operación quedan registrados directamente a nombre de tu negocio.",
+    label: "100% tuya",
+    headline: "A tu nombre",
+    detail: "Dominio, cuentas, cobros y activos quedan contigo.",
   },
   {
     code: "03",
-    title: "Diseñada para móvil",
-    detail:
-      "Carga veloz y recorrido simple en celular para que las visitas de redes y campañas no se pierdan.",
+    label: "Velocidad móvil",
+    headline: "Abre al instante",
+    detail: "Pensada para no perder visitas desde redes y anuncios.",
   },
   {
     code: "04",
-    title: "Libertad para cobrar",
-    detail:
-      "Mercado Pago o Webpay según la afiliación de tu negocio; las comisiones corresponden únicamente a la pasarela.",
+    label: "Cobro libre",
+    headline: "Tu pasarela",
+    detail: "Mercado Pago o Webpay directo, sin intermediarios.",
   },
 ] as const;
 
@@ -566,43 +566,78 @@ export function HubV2Client() {
                   </h2>
                 </div>
 
-                <div className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {DIFFERENTIATOR_BLOCKS.map((item) => (
+                <div
+                  data-diff-grid
+                  className="group/diff mb-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+                >
+                  {DIFFERENTIATOR_BLOCKS.map((item, idx) => (
                     <article
                       key={item.code}
-                      className="flex flex-col border border-[#CFC9BC] bg-white/80 p-5"
+                      style={{ ["--stg-delay" as string]: `${idx * 70}ms` }}
+                      className="group/card relative flex flex-col overflow-hidden border border-[#CFC9BC] bg-white p-5 transition-[transform,opacity,background-color,border-color,color] duration-300 ease-[cubic-bezier(0.5,0,0,1)] hover:-translate-y-1 hover:border-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED] group-hover/diff:opacity-55 hover:!opacity-100 motion-reduce:transform-none motion-reduce:transition-none"
                     >
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#D94E1F]">
-                        {item.code} — {item.title}
-                      </p>
-                      <p className="mt-2 text-justify text-sm leading-relaxed text-[#111315]/75">
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-[#D94E1F] transition-transform duration-300 ease-out group-hover/card:scale-x-100 motion-reduce:transition-none"
+                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#D94E1F] transition-colors group-hover/card:text-[#FF8A5C]">
+                          {item.code} · {item.label}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="font-mono text-xs text-[#D94E1F] opacity-0 transition-opacity duration-200 group-hover/card:opacity-100"
+                        >
+                          ↗
+                        </span>
+                      </div>
+                      <h3 className="mt-3 font-bricolage text-2xl font-bold leading-tight tracking-tight text-[#111315] transition-colors group-hover/card:text-white">
+                        {item.headline}
+                      </h3>
+                      <p className="mt-2 text-sm leading-snug text-[#111315]/70 transition-colors group-hover/card:text-white/80">
                         {item.detail}
                       </p>
                     </article>
                   ))}
                 </div>
 
-                <article className="mb-10 flex flex-col justify-between gap-4 border border-[#111315] bg-[#111315] p-5 text-[#F4F2ED] sm:p-6 md:flex-row md:items-center">
-                  <div className="max-w-3xl">
+                <article className="group/auto mb-10 flex flex-col justify-between gap-5 border border-[#111315] border-l-[3px] border-l-[#D94E1F] bg-[#111315] p-5 text-[#F4F2ED] transition-colors duration-300 hover:border-[#D94E1F] sm:p-6 md:flex-row md:items-center">
+                  <div className="min-w-0 max-w-3xl">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FF8A5C]">
-                        05 — Automatización comercial
-                      </p>
+                      <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#FF8A5C]">
+                        <span
+                          className="relative flex h-2 w-2 shrink-0 items-center justify-center"
+                          aria-hidden="true"
+                        >
+                          <span className="brand-pulse-ring absolute inset-0 rounded-full bg-[#D94E1F]" />
+                          <span className="relative h-2 w-2 rounded-full bg-[#D94E1F]" />
+                        </span>
+                        05 · Automatización comercial
+                      </span>
                       <span className="rounded-full bg-[#D94E1F] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
-                        Desde Embudo Pro en adelante
+                        Desde Embudo Pro
                       </span>
                     </div>
-                    <p className="mt-2.5 text-justify text-sm leading-relaxed text-white/85">
-                      Incorpora calendario y agenda de reuniones o reservas online junto a un bot
-                      de respuestas y pre-filtro automático en WhatsApp e Instagram, todo conectado
-                      a tu panel privado (Mini-CRM) para responder rápido y no perder prospectos.
-                      Disponible exclusivamente desde Pack Embudo Pro y Pack Gran Escala (no
-                      incluido en Pack Base).
-                    </p>
+                    <h3 className="mt-2 font-bricolage text-xl font-bold tracking-tight text-white sm:text-2xl">
+                      Tu embudo responde, filtra y agenda solo.
+                    </h3>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      {["Agenda 15 min", "Bot WhatsApp / IG", "Mini-CRM conectado"].map((tag) => (
+                        <span
+                          key={tag}
+                          className="border border-white/15 bg-white/[0.06] px-2.5 py-1 font-mono text-[10.5px] text-white/85"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                      <span className="font-mono text-[10.5px] text-white/55">
+                        · Exclusivo Embudo Pro y Gran Escala
+                      </span>
+                    </div>
                   </div>
                   <a
                     href="#planes"
-                    className="inline-flex min-h-[44px] w-fit shrink-0 items-center rounded-full bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
+                    className="inline-flex min-h-[44px] w-fit shrink-0 items-center rounded-full bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-[transform,background-color] duration-200 hover:-translate-y-px hover:bg-[#B83E16] motion-reduce:transform-none"
                   >
                     Ver Embudo Pro →
                   </a>
