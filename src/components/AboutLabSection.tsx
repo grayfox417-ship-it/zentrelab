@@ -654,7 +654,7 @@ export function AboutLabSection({
                           className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-wider"
                           style={{ color: "var(--luma-accent, #FF8A5C)" }}
                         >
-                          Paso {activeNode.code} / 04 · Luma-Type
+                          Paso {activeNode.code} / 04
                         </p>
                       ) : null}
                       <h3
