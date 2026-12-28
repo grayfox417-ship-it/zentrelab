@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { hashGet, hashGetAll, hashSet, kvDel, listRead } from "./redis";
+import { hashGet, hashGetAll, hashSet, kvDel, listRead, rk } from "./redis";
 import {
   isValidLeadChannel,
   isValidLeadStatus,
@@ -10,8 +10,8 @@ import {
 
 export * from "./crm-types";
 
-const CRM_HASH_KEY = "zm:crm:leads";
-const LEGACY_LEADS_LIST_KEY = "zm:leads";
+const CRM_HASH_KEY = rk("crm:leads");
+const LEGACY_LEADS_LIST_KEY = rk("leads");
 
 export interface CreateCrmLeadInput {
   nombre: string;

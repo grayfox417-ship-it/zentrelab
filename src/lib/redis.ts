@@ -1,5 +1,14 @@
 const FREE_MONTHLY_CMD_LIMIT = 500_000;
 
+const KEY_PREFIX =
+  (process.env.REDIS_KEY_PREFIX || "zlab")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, "") || "zlab";
+
+export function rk(suffix: string): string {
+  return `${KEY_PREFIX}:${suffix}`;
+}
+
 export interface RedisQuotaSnapshot {
   commandsUsed: number;
   commandLimit: number;
@@ -88,7 +97,7 @@ export async function redisCmd<T = unknown>(
     });
 
     if (!skipCount && args[0] !== "INCR") {
-      fetch(`${cfg.url}/INCR/zm:redis_cmds`, {
+      fetch(`${cfg.url}/INCR/${encodeURIComponent(rk("redis_cmds"))}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${cfg.token}` },
         cache: "no-store",
@@ -126,7 +135,7 @@ export async function getRedisQuotaSnapshot(): Promise<RedisQuotaSnapshot> {
     };
   }
 
-  const raw = await redisCmd<string | number>(["GET", "zm:redis_cmds"], true);
+  const raw = await redisCmd<string | number>(["GET", rk("redis_cmds")], true);
   const cmds = Number(raw ?? 0);
   const quotaPct = Math.min(100, Number(((cmds / FREE_MONTHLY_CMD_LIMIT) * 100).toFixed(2)));
   return {
@@ -304,5 +313,11 @@ export async function hashGetAll(key: string): Promise<Record<string, string>> {
 
 export async function setClearCommandsForReset(): Promise<void> {
   if (!isRedisConfigured()) return;
-  await redisCmd(["DEL", "zm:events", "zm:route_views", "zm:heatmap_clicks", "zm:funnel_counts"]);
+  await redisCmd([
+    "DEL",
+    rk("events"),
+    rk("route_views"),
+    rk("heatmap_clicks"),
+    rk("funnel_counts"),
+  ]);
 }

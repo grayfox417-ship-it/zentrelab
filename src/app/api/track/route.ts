@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extractClientIp, isAdminRequest } from "@/lib/admin-auth";
-import { hashIncr, listPushCap, setMembers } from "@/lib/redis";
+import { hashIncr, listPushCap, rk, setMembers } from "@/lib/redis";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
   const clientIp = extractClientIp(req);
   const envIps = parseEnvIgnoredIps();
-  const dynamicIps = await setMembers("zm:ignored_ips");
+  const dynamicIps = await setMembers(rk("ignored_ips"));
   if (envIps.has(clientIp) || dynamicIps.includes(clientIp)) {
     return NextResponse.json({ ok: true, ignored: "admin_ip" });
   }
@@ -40,8 +40,8 @@ export async function POST(req: NextRequest) {
   }
 
   if (type === "pageview") {
-    await hashIncr("zm:route_views", route, 1);
-    await hashIncr("zm:funnel_counts", "pageviews", 1);
+    await hashIncr(rk("route_views"), route, 1);
+    await hashIncr(rk("funnel_counts"), "pageviews", 1);
   } else if (type === "click") {
     const xPct = Number(body.xPct);
     const yPct = Number(body.yPct);
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
       yPct <= 100
     ) {
       await listPushCap(
-        "zm:heatmap_clicks",
+        rk("heatmap_clicks"),
         JSON.stringify({
           route,
           xPct: Math.round(xPct * 10) / 10,
@@ -65,11 +65,11 @@ export async function POST(req: NextRequest) {
         }),
         250
       );
-      await hashIncr("zm:funnel_counts", "clicks", 1);
+      await hashIncr(rk("funnel_counts"), "clicks", 1);
     }
   } else if (type === "funnel") {
     const stage = String(body.stage ?? "unknown").slice(0, 40);
-    await hashIncr("zm:funnel_counts", stage, 1);
+    await hashIncr(rk("funnel_counts"), stage, 1);
   }
 
   return NextResponse.json({ ok: true });

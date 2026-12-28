@@ -3,6 +3,7 @@ import { isAdminAuthorized } from "@/lib/admin-auth";
 import { clearCrmLeads, isValidLeadStatus, updateCrmLeadStatus } from "@/lib/crm";
 import {
   kvDel,
+  rk,
   setAdd,
   setClearCommandsForReset,
   setRemove,
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
     if (!ip) {
       return NextResponse.json({ ok: false, error: "IP vacía." }, { status: 400 });
     }
-    await setAdd("zm:ignored_ips", ip);
+    await setAdd(rk("ignored_ips"), ip);
     return NextResponse.json({ ok: true });
   }
 
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
     if (!ip) {
       return NextResponse.json({ ok: false, error: "IP vacía." }, { status: 400 });
     }
-    await setRemove("zm:ignored_ips", ip);
+    await setRemove(rk("ignored_ips"), ip);
     return NextResponse.json({ ok: true });
   }
 
@@ -73,9 +74,9 @@ export async function POST(req: NextRequest) {
 
   if (action === "reset_metrics") {
     await Promise.all([
-      kvDel("zm:route_views"),
-      kvDel("zm:funnel_counts"),
-      kvDel("zm:heatmap_clicks"),
+      kvDel(rk("route_views")),
+      kvDel(rk("funnel_counts")),
+      kvDel(rk("heatmap_clicks")),
       setClearCommandsForReset(),
     ]);
     return NextResponse.json({ ok: true });

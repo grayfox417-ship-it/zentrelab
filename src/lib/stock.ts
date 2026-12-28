@@ -5,15 +5,16 @@ import {
   listRead,
   memFallbackGet,
   redisCmd,
+  rk,
   setAdd,
   setMembers,
 } from "./redis";
 
-const CONFIRMED_SET_KEY = "zm:stock:confirmed_ids";
-const RESERVATIONS_PREFIX = "zm:stock:res:";
-const ACTIVE_RES_ZSET = "zm:stock:active_res";
-const ORDERS_LIST_KEY = "zm:orders";
-const LEADS_LIST_KEY = "zm:leads";
+const CONFIRMED_SET_KEY = rk("stock:confirmed_ids");
+const RESERVATIONS_PREFIX = `${rk("stock:res")}:`;
+const ACTIVE_RES_ZSET = rk("stock:active_res");
+const ORDERS_LIST_KEY = rk("orders");
+const LEADS_LIST_KEY = rk("leads");
 
 export interface StockSnapshot {
   stockCap: number;

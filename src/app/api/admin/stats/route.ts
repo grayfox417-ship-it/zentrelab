@@ -9,6 +9,7 @@ import {
   getRedisQuotaSnapshot,
   hashGetAll,
   listRead,
+  rk,
   setMembers,
 } from "@/lib/redis";
 import { getStockSnapshot, listOrders } from "@/lib/stock";
@@ -28,10 +29,10 @@ export async function GET(req: NextRequest) {
     await Promise.all([
       getStockSnapshot(),
       getRedisQuotaSnapshot(),
-      hashGetAll("zm:route_views"),
-      hashGetAll("zm:funnel_counts"),
-      listRead("zm:heatmap_clicks", 120),
-      setMembers("zm:ignored_ips"),
+      hashGetAll(rk("route_views")),
+      hashGetAll(rk("funnel_counts")),
+      listRead(rk("heatmap_clicks"), 120),
+      setMembers(rk("ignored_ips")),
       listOrders(30),
       listCrmLeads(100),
     ]);
