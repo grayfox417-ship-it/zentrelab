@@ -148,6 +148,8 @@ export function MobilePreviewClient({
   const surfaceBorder =
     surfaceText === "#F4F2ED" ? "rgba(244,242,237,0.22)" : "rgba(17,19,21,0.16)";
   const accentText = getContrastInk(accentHex);
+  const activeMotionClass =
+    activeStyle.motionKind === "glitch" ? "style-anim-glitch" : "style-anim-morph";
 
   const activeSpoke = SPOKES[activeVertical];
   const comparePlan =
@@ -655,7 +657,15 @@ export function MobilePreviewClient({
                         />
                       ))}
                     </span>
-                    <span className="whitespace-nowrap text-[11px] font-semibold">
+                    <span
+                      key={selected ? `${style.id}-chip-on` : `${style.id}-chip-off`}
+                      style={
+                        selected ? { fontFamily: `${style.fontVar}, sans-serif` } : undefined
+                      }
+                      className={`whitespace-nowrap text-[11px] font-semibold ${
+                        selected ? activeMotionClass : ""
+                      }`}
+                    >
                       {style.name}
                     </span>
                   </button>
@@ -670,7 +680,7 @@ export function MobilePreviewClient({
                 color: previewText,
                 borderColor: previewBorder,
               }}
-              className="mt-2.5 rounded-2xl border p-4 transition-colors duration-300"
+              className="mt-2.5 overflow-hidden rounded-2xl border p-4 transition-colors duration-500 motion-reduce:transition-none"
             >
               <p
                 className="font-mono text-[10px] uppercase tracking-wider"
@@ -681,24 +691,35 @@ export function MobilePreviewClient({
               <p
                 key={activeStyle.id}
                 style={{ fontFamily: `${activeStyle.fontVar}, sans-serif` }}
-                className="mt-1 text-lg font-bold leading-tight"
+                className={`mt-1 text-lg font-bold leading-tight ${activeMotionClass}`}
               >
                 Identidad propia, lista para vender.
               </p>
               <div className="mt-3 flex items-center gap-2">
                 <span
+                  key={`${activeStyle.id}-m-surface`}
+                  data-m-style-btn="surface"
                   style={{
                     backgroundColor: surfaceHex,
                     color: surfaceText,
                     borderColor: surfaceBorder,
+                    fontFamily: `${activeStyle.fontVar}, sans-serif`,
+                    animationDelay: "40ms",
                   }}
-                  className="inline-flex min-h-[32px] items-center rounded-full border px-3 font-mono text-[10px] font-semibold uppercase"
+                  className={`inline-flex min-h-[32px] items-center rounded-full border px-3 text-[10px] font-semibold uppercase ${activeMotionClass}`}
                 >
                   Superficie
                 </span>
                 <span
-                  style={{ backgroundColor: accentHex, color: accentText }}
-                  className="inline-flex min-h-[32px] items-center rounded-full px-3.5 text-[11px] font-semibold"
+                  key={`${activeStyle.id}-m-accent`}
+                  data-m-style-btn="accent"
+                  style={{
+                    backgroundColor: accentHex,
+                    color: accentText,
+                    fontFamily: `${activeStyle.fontVar}, sans-serif`,
+                    animationDelay: "80ms",
+                  }}
+                  className={`inline-flex min-h-[32px] items-center rounded-full px-3.5 text-[11px] font-semibold ${activeMotionClass}`}
                 >
                   Acción →
                 </span>

@@ -126,6 +126,8 @@ export function HubV2Client() {
   const surfaceBorder =
     surfaceText === "#F4F2ED" ? "rgba(244, 242, 237, 0.24)" : "rgba(17, 19, 21, 0.18)";
   const accentText = getContrastInk(accentHex);
+  const activeMotionClass =
+    activeStyle.motionKind === "glitch" ? "style-anim-glitch" : "style-anim-morph";
 
   const openPlan = (planId: PlanId, summary = "") => {
     setDrawerPlanId(planId);
@@ -447,7 +449,7 @@ export function HubV2Client() {
                 color: previewText,
                 borderColor: previewBorder,
               }}
-              className="mt-5 flex flex-wrap items-center justify-between gap-4 border p-5 transition-colors duration-300 sm:px-7"
+              className="mt-5 flex flex-wrap items-center justify-between gap-4 overflow-hidden border p-5 transition-colors duration-500 motion-reduce:transition-none sm:px-7"
             >
               <div className="min-w-0">
                 <p
@@ -459,11 +461,7 @@ export function HubV2Client() {
                 <p
                   key={activeStyle.id}
                   style={{ fontFamily: `${activeStyle.fontVar}, sans-serif` }}
-                  className={`mt-1.5 text-2xl font-bold leading-tight sm:text-3xl ${
-                    activeStyle.motionKind === "glitch"
-                      ? "style-anim-glitch"
-                      : "style-anim-morph"
-                  }`}
+                  className={`mt-1.5 text-2xl font-bold leading-tight sm:text-3xl ${activeMotionClass}`}
                 >
                   Tu negocio con identidad propia, lista para vender.
                 </p>
@@ -473,20 +471,29 @@ export function HubV2Client() {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <span
+                  key={`${activeStyle.id}-surface`}
                   data-style-btn="surface"
                   style={{
                     backgroundColor: surfaceHex,
                     color: surfaceText,
                     borderColor: surfaceBorder,
+                    fontFamily: `${activeStyle.fontVar}, sans-serif`,
+                    animationDelay: "40ms",
                   }}
-                  className="inline-flex min-h-[38px] items-center border px-3 font-mono text-[11px] font-semibold uppercase tracking-wider"
+                  className={`inline-flex min-h-[38px] items-center border px-3 text-xs font-semibold uppercase tracking-wider ${activeMotionClass}`}
                 >
                   Superficie
                 </span>
                 <span
+                  key={`${activeStyle.id}-accent`}
                   data-style-btn="accent"
-                  style={{ backgroundColor: accentHex, color: accentText }}
-                  className="inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold"
+                  style={{
+                    backgroundColor: accentHex,
+                    color: accentText,
+                    fontFamily: `${activeStyle.fontVar}, sans-serif`,
+                    animationDelay: "80ms",
+                  }}
+                  className={`inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold ${activeMotionClass}`}
                 >
                   Botón principal →
                 </span>
