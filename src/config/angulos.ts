@@ -29,9 +29,9 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
   "marcas-dtc": {
     slug: "marcas-dtc",
     eyebrow: "Tiendas online",
-    headline: "Deja de pagar mensualidades para vender pocos productos.",
+    headline: "Deja de pagar mensualidades por un catálogo enfocado.",
     subheadline:
-      "Si vendes entre 1 y 15 productos, una web rápida con la pasarela de pagos que elijas te ahorra costos fijos cada mes.",
+      "Si tu catálogo tiene entre 1 y 15 productos distintos (sin límite de unidades ni ventas), una web rápida con la pasarela de pagos que elijas te ahorra costos fijos cada mes.",
     recommendedPlanId: "pro",
     mediaSlotId: "spoke-dtc-hero",
     demoLabel: "En vivo",
@@ -67,10 +67,10 @@ export const SPOKES: Record<SpokeConfig["slug"], SpokeConfig> = {
     ctaPrimary: "Reservar Pro ($550.000)",
     ctaSecondary: "Ver fwp-24b en vivo",
     waMessage:
-      "Hola Zentrelab, tengo una tienda con 1–15 productos y quiero evaluar una web sin mensualidades.",
+      "Hola Zentrelab, tengo una tienda con 1–15 productos distintos y quiero evaluar una web sin mensualidades.",
     metricsStrip: [
       { label: "Modelo", value: "Pago único" },
-      { label: "Ideal", value: "1–15 productos" },
+      { label: "Catálogo", value: "1–15 productos distintos" },
       { label: "Entrega", value: "14–21 días" },
     ],
   },

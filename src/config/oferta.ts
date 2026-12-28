@@ -301,7 +301,7 @@ export const PLANS: PlanDefinition[] = [
     code: "01",
     name: "Pack Base",
     subtitle: "Tu negocio listo para vender online.",
-    skuScope: "1 a 15 productos o servicios",
+    skuScope: "1 a 15 productos o servicios distintos",
     listPriceClp: 480000,
     founderPriceClp: 350000,
     depositClp: 175000,
@@ -309,7 +309,7 @@ export const PLANS: PlanDefinition[] = [
     deliveryEstimate: "Entrega estimada: 10–14 días",
     features: [
       "Diseño adaptado a tu marca rápido en celular",
-      "Catálogo de 1 a 15 productos o servicios",
+      "Catálogo de 1 a 15 productos o servicios distintos (sin límite de ventas)",
       "Pagos online integrados en tu web",
       "Correos automáticos y panel privado con gestión de prospectos (Mini-CRM)",
     ],
@@ -621,12 +621,12 @@ export const QUALIFIER_STEPS: QualifierStep[] = [
   {
     id: "skus",
     stepNumber: "01",
-    question: "¿Cuántos productos o servicios vendes?",
+    question: "¿Cuántos productos o servicios distintos tiene tu catálogo?",
     helper: "Elige la opción más cercana.",
     options: [
-      { value: "1-5", label: "1 a 5", hint: "Venta directa simple", weight: "base" },
-      { value: "6-15", label: "6 a 15", hint: "Web + campañas", weight: "pro" },
-      { value: "16-300", label: "16 a 300 o gran empresa", hint: "Catálogo amplio o multi-área", weight: "masivo" },
+      { value: "1-5", label: "1 a 5 distintos", hint: "Venta directa simple", weight: "base" },
+      { value: "6-15", label: "6 a 15 distintos", hint: "Web + campañas", weight: "pro" },
+      { value: "16-300", label: "16 a 300 distintos o gran empresa", hint: "Catálogo amplio o multi-área", weight: "masivo" },
     ],
   },
   {
@@ -738,7 +738,7 @@ export const FAQS: FaqItem[] = [
       "No pagas arriendo mensual a Zentrelab ni comisiones por venta. El desarrollo es un pago único y tú asumes directamente a tu nombre tu dominio anual, las comisiones de la pasarela que elijas y la infraestructura o herramientas externas según el tráfico o alcance de tu operación.",
   },
   {
-    question: "¿Y si vendo más de 15 productos o tengo una empresa con varias áreas?",
+    question: "¿Y si mi catálogo supera los 15 productos distintos o tengo varias áreas?",
     answer:
       "Para operaciones más complejas ofrecemos el Pack Gran Escala: hasta 300 productos o múltiples líneas de servicio, cotizaciones filtradas, integraciones y plataformas especializadas según el alcance acordado.",
   },
