@@ -173,9 +173,17 @@ export function HubV2Client() {
                   Tu web no solo muestra tu negocio. Lo pone en movimiento.
                 </h2>
               </div>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#111315]/55 sm:text-[11px]">
-                01 — Atrae · 04 — Controla
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#111315]/60 sm:text-[11px]">
+                  4 pasos conectados · Todo en un lugar
+                </span>
+                <a
+                  href="#planes"
+                  className="inline-flex min-h-[34px] items-center rounded-full border border-[#111315] px-3.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED] sm:text-[11px]"
+                >
+                  Ver qué plan incluye esto →
+                </a>
+              </div>
             </div>
 
             <ScrollUnfold className="mt-2.5 sm:mt-3 lg:mt-2">
