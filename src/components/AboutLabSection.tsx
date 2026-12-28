@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   LAB_COMPARISON_ROWS,
@@ -10,6 +11,7 @@ import {
   type LabPillarId,
 } from "@/config/oferta";
 import { MediaSlot } from "@/components/MediaSlot";
+import { WhatsAppIcon } from "@/components/SocialIcons";
 import { RevealOnScroll } from "@/components/transitions/RevealOnScroll";
 import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
@@ -781,96 +783,219 @@ export function AboutLabSection({
       <NativeDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
+        layout={isTimeline ? "modal" : "drawer"}
         title="Manifiesto · Zentrelab"
         subtitle="Cómo trabajamos"
-        panelClassName="bg-[#F4F2ED] text-[#111315] border-l border-[#111315]"
+        panelClassName={
+          isTimeline
+            ? "bg-[#F4F2ED] text-[#111315] border border-[#111315] shadow-[0_28px_80px_rgba(17,19,21,0.38)]"
+            : "bg-[#F4F2ED] text-[#111315] border-l border-[#111315]"
+        }
         headerClassName="border-b border-[#DCD8CE] bg-[#EAE6DC]"
         closeButtonClassName="border-[#111315] text-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"
       >
-        <div className="space-y-5">
-          <figure className="overflow-hidden border border-[#CFC9BC] bg-white">
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE6DC]">
-              <Image
-                src="/media/about-manifesto-portrait.webp"
-                alt="Estudio Zentrelab junto a panel de resultados y conversión"
-                fill
-                sizes="(min-width: 640px) 440px, 92vw"
-                className="object-cover object-top"
-              />
-            </div>
-            <figcaption className="px-3.5 py-2 font-mono text-[10px] uppercase tracking-wider text-[#111315]/60">
-              Estudio Zentrelab · Chile
-            </figcaption>
-          </figure>
-
-          <p className="border-l-4 border-[#D94E1F] pl-4 font-bricolage text-lg font-medium leading-relaxed text-[#111315]">
-            “{LAB_IDENTITY.manifesto}”
-          </p>
-
-          <div className="space-y-3" data-manifesto-pillars="true">
-            <div>
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D94E1F]">
-                01 · Fundamentos
-              </p>
-              <h3 className="mt-1 font-bricolage text-xl font-bold tracking-tight text-[#111315]">
-                Los cuatro pilares de Zentrelab
-              </h3>
-            </div>
-            <div className="space-y-2.5">
-              {LAB_IDENTITY.pillars.map((pillar) => (
-                <div
-                  key={pillar.id}
-                  className="flex items-start gap-3.5 border border-[#CFC9BC] bg-white p-3.5 transition-colors hover:border-[#111315]"
-                >
-                  <PillarIcon id={pillar.id} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-mono text-[10px] font-semibold text-[#D94E1F]">
-                        {pillar.code}
-                      </span>
-                      <h4 className="font-bricolage text-base font-bold text-[#111315]">
-                        {pillar.title}
-                      </h4>
-                    </div>
-                    <p className="mt-1 text-sm leading-relaxed text-[#111315]/75">
-                      {pillar.description}
-                    </p>
+        {isTimeline ? (
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Columna izquierda: retrato editorial + cita + canales directos */}
+            <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+              <div className="space-y-4">
+                <figure className="overflow-hidden border border-[#CFC9BC] bg-white">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE6DC]">
+                    <Image
+                      src="/media/about-manifesto-portrait.webp"
+                      alt="Estudio Zentrelab junto a panel de resultados y conversión"
+                      fill
+                      sizes="(min-width: 1024px) 380px, 92vw"
+                      className="object-cover object-top"
+                    />
                   </div>
+                  <figcaption className="flex items-center justify-between px-3.5 py-2 font-mono text-[10px] uppercase tracking-wider text-[#111315]/60">
+                    <span>Estudio Zentrelab · Chile</span>
+                    <span className="text-[#D94E1F]">100% remoto</span>
+                  </figcaption>
+                </figure>
+
+                <p className="border-l-[3px] border-[#D94E1F] pl-4 font-bricolage text-[15px] font-medium leading-relaxed text-[#111315]">
+                  “{LAB_IDENTITY.manifesto}”
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 border-t border-[#DCD8CE] pt-3.5">
+                <CopyToClipboard
+                  value={SITE_CONFIG.publicContactEmail}
+                  label="Copiar correo"
+                  className="border border-[#111315] px-3.5 font-mono text-[11px] uppercase tracking-wider hover:bg-[#111315] hover:text-[#F4F2ED]"
+                />
+                <Link
+                  href="/wa?src=prefiltro&plan=Manifiesto+Zentrelab"
+                  prefetch={false}
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-[#111315] bg-[#111315] px-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F4F2ED] transition-colors hover:border-[#D94E1F] hover:bg-[#D94E1F]"
+                >
+                  <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                  <span>WhatsApp ↗</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Columna derecha: 4 pilares (2x2) + 4 compromisos (2x2) + CTA */}
+            <div className="flex flex-col justify-between gap-4 lg:col-span-7">
+              <div className="space-y-4">
+                <div className="space-y-2.5" data-manifesto-pillars="true">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-bricolage text-lg font-bold tracking-tight text-[#111315]">
+                      Los cuatro pilares de Zentrelab
+                    </h3>
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D94E1F]">
+                      01 · Fundamentos
+                    </span>
+                  </div>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {LAB_IDENTITY.pillars.map((pillar) => (
+                      <div
+                        key={pillar.id}
+                        className="flex items-start gap-3 border border-[#CFC9BC] bg-white p-3 transition-colors hover:border-[#111315]"
+                      >
+                        <PillarIcon id={pillar.id} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="font-mono text-[10px] font-semibold text-[#D94E1F]">
+                              {pillar.code}
+                            </span>
+                            <h4 className="font-bricolage text-[14px] font-bold leading-snug text-[#111315]">
+                              {pillar.title}
+                            </h4>
+                          </div>
+                          <p className="mt-0.5 text-xs leading-snug text-[#111315]/75">
+                            {pillar.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#111315]/55">
+                    02 · Compromiso de entrega
+                  </p>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {LAB_IDENTITY.engineeringPrinciples.map((principle) => (
+                      <div
+                        key={principle.code}
+                        className="border border-[#CFC9BC] bg-white/80 px-3.5 py-2.5"
+                      >
+                        <p className="font-mono text-[10px] font-semibold text-[#D94E1F]">
+                          {principle.code} · {principle.title}
+                        </p>
+                        <p className="mt-0.5 text-xs leading-snug text-[#111315]/75">
+                          {principle.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCD8CE] pt-3.5">
+                <p className="font-mono text-[11px] text-[#111315]/65">
+                  Alcance cerrado · 2 rondas de ajustes · 100% a tu nombre
+                </p>
+                <a
+                  href="#planes"
+                  onClick={() => setDrawerOpen(false)}
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
+                >
+                  Ver planes →
+                </a>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <figure className="overflow-hidden border border-[#CFC9BC] bg-white">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE6DC]">
+                <Image
+                  src="/media/about-manifesto-portrait.webp"
+                  alt="Estudio Zentrelab junto a panel de resultados y conversión"
+                  fill
+                  sizes="(min-width: 640px) 440px, 92vw"
+                  className="object-cover object-top"
+                />
+              </div>
+              <figcaption className="px-3.5 py-2 font-mono text-[10px] uppercase tracking-wider text-[#111315]/60">
+                Estudio Zentrelab · Chile
+              </figcaption>
+            </figure>
+
+            <p className="border-l-4 border-[#D94E1F] pl-4 font-bricolage text-lg font-medium leading-relaxed text-[#111315]">
+              “{LAB_IDENTITY.manifesto}”
+            </p>
+
+            <div className="space-y-3" data-manifesto-pillars="true">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D94E1F]">
+                  01 · Fundamentos
+                </p>
+                <h3 className="mt-1 font-bricolage text-xl font-bold tracking-tight text-[#111315]">
+                  Los cuatro pilares de Zentrelab
+                </h3>
+              </div>
+              <div className="space-y-2.5">
+                {LAB_IDENTITY.pillars.map((pillar) => (
+                  <div
+                    key={pillar.id}
+                    className="flex items-start gap-3.5 border border-[#CFC9BC] bg-white p-3.5 transition-colors hover:border-[#111315]"
+                  >
+                    <PillarIcon id={pillar.id} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-mono text-[10px] font-semibold text-[#D94E1F]">
+                          {pillar.code}
+                        </span>
+                        <h4 className="font-bricolage text-base font-bold text-[#111315]">
+                          {pillar.title}
+                        </h4>
+                      </div>
+                      <p className="mt-1 text-sm leading-relaxed text-[#111315]/75">
+                        {pillar.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111315]/55">
+                02 · Compromiso de entrega
+              </p>
+              {LAB_IDENTITY.engineeringPrinciples.map((principle) => (
+                <div key={principle.code} className="border border-[#CFC9BC] bg-white/80 p-4">
+                  <p className="font-mono text-[11px] text-[#D94E1F]">{principle.code}</p>
+                  <h3 className="mt-1 font-bricolage text-lg font-bold">{principle.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-[#111315]/75">
+                    {principle.detail}
+                  </p>
                 </div>
               ))}
             </div>
-          </div>
 
-          <div className="space-y-3">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#111315]/55">
-              02 · Compromiso de entrega
-            </p>
-            {LAB_IDENTITY.engineeringPrinciples.map((principle) => (
-              <div key={principle.code} className="border border-[#CFC9BC] bg-white/80 p-4">
-                <p className="font-mono text-[11px] text-[#D94E1F]">{principle.code}</p>
-                <h3 className="mt-1 font-bricolage text-lg font-bold">{principle.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-[#111315]/75">
-                  {principle.detail}
-                </p>
-              </div>
-            ))}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCD8CE] pt-4">
+              <CopyToClipboard
+                value={SITE_CONFIG.publicContactEmail}
+                label="Copiar correo"
+                className="border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider hover:bg-[#111315] hover:text-[#F4F2ED]"
+              />
+              <a
+                href="#planes"
+                onClick={() => setDrawerOpen(false)}
+                className="inline-flex min-h-[44px] items-center bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#B83E16]"
+              >
+                Ver planes →
+              </a>
+            </div>
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCD8CE] pt-4">
-            <CopyToClipboard
-              value={SITE_CONFIG.publicContactEmail}
-              label="Copiar correo"
-              className="border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider hover:bg-[#111315] hover:text-[#F4F2ED]"
-            />
-            <a
-              href="#planes"
-              onClick={() => setDrawerOpen(false)}
-              className="inline-flex min-h-[44px] items-center bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#B83E16]"
-            >
-              Ver planes →
-            </a>
-          </div>
-        </div>
+        )}
       </NativeDrawer>
     </section>
   );

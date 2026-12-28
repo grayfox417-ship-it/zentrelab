@@ -134,6 +134,51 @@ dialog.zm-drawer[data-closing="true"]::backdrop {
   opacity: 0;
 }
 
+/* Native <dialog> Modal editorial centrado (v2w Manifiesto, 250ms GPU) */
+dialog.zm-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(94vw, 1040px);
+  max-width: min(94vw, 1040px);
+  height: auto;
+  max-height: min(90dvh, 760px);
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  transform: translate3d(0, 12px, 0) scale(0.975);
+  opacity: 0;
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 200ms ease;
+}
+
+dialog.zm-modal[open] {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+dialog.zm-modal[data-closing="true"] {
+  transform: translate3d(0, 10px, 0) scale(0.975);
+  opacity: 0;
+}
+
+dialog.zm-modal::backdrop {
+  background: rgba(17, 19, 21, 0.68);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+dialog.zm-modal[open]::backdrop {
+  opacity: 1;
+}
+
+dialog.zm-modal[data-closing="true"]::backdrop {
+  opacity: 0;
+}
+
 /* Tooltips didácticos /admin (1000ms hover delay) */
 .admin-tooltip-wrap {
   position: relative;
@@ -302,7 +347,9 @@ dialog.zm-drawer[data-closing="true"]::backdrop {
   .scroll-unfold-stage,
   .step-transition,
   dialog.zm-drawer,
-  dialog.zm-drawer::backdrop {
+  dialog.zm-drawer::backdrop,
+  dialog.zm-modal,
+  dialog.zm-modal::backdrop {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;

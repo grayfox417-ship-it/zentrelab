@@ -7,6 +7,7 @@ interface NativeDrawerProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  layout?: "drawer" | "modal";
   panelClassName?: string;
   headerClassName?: string;
   closeButtonClassName?: string;
@@ -18,6 +19,7 @@ export function NativeDrawer({
   onClose,
   title,
   subtitle,
+  layout = "drawer",
   panelClassName = "bg-[#F4F2ED] text-[#111315] border-l border-[#DCD8CE]",
   headerClassName = "border-b border-[#DCD8CE]",
   closeButtonClassName = "border-[#DCD8CE] text-[#111315] hover:bg-black/5",
@@ -76,14 +78,18 @@ export function NativeDrawer({
     <dialog
       ref={dialogRef}
       aria-label={title}
-      className="zm-drawer"
+      className={layout === "modal" ? "zm-modal" : "zm-drawer"}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
       }}
       onClick={handleBackdropClick}
     >
-      <div className={`flex h-full w-full flex-col overflow-hidden ${panelClassName}`}>
+      <div
+        className={`flex w-full flex-col overflow-hidden ${
+          layout === "modal" ? "max-h-[min(90dvh,760px)]" : "h-full"
+        } ${panelClassName}`}
+      >
         <div className={`flex items-start justify-between gap-4 px-5 py-4 sm:px-6 ${headerClassName}`}>
           <div className="min-w-0">
             <h2 className="text-lg font-semibold leading-snug">{title}</h2>
