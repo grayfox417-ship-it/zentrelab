@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SPOKES } from "@/config/angulos";
 import {
   FAQS,
@@ -18,7 +18,7 @@ import {
   type LabPillarId,
   type PlanId,
 } from "@/config/oferta";
-import { MediaSlot } from "@/components/MediaSlot";
+import { MediaSlot, type ReelFrameInfo, type ReelSeekRequest } from "@/components/MediaSlot";
 import { SocialIconBar, WhatsAppIcon } from "@/components/SocialIcons";
 import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
@@ -129,8 +129,26 @@ export function MobilePreviewClient({
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
   const [heroSoundOn, setHeroSoundOn] = useState(false);
   const [activeReelStep, setActiveReelStep] = useState<0 | 1 | 2 | 3>(0);
-  const [stepCycleSeed, setStepCycleSeed] = useState(0);
+  const [seekStepRequest, setSeekStepRequest] = useState<ReelSeekRequest | null>(null);
+  const mStepBarRefs = useRef<Array<HTMLSpanElement | null>>([null, null, null, null]);
   const [selectedPlanId, setSelectedPlanId] = useState<PlanId>("pro");
+
+  const handleReelFrame = useCallback((info: ReelFrameInfo) => {
+    for (let i = 0; i < 4; i++) {
+      const el = mStepBarRefs.current[i];
+      if (!el) continue;
+      if (i < info.step) {
+        el.style.transform = "scaleX(1)";
+        el.style.opacity = "0.4";
+      } else if (i === info.step) {
+        el.style.transform = `scaleX(${info.stepProgress.toFixed(4)})`;
+        el.style.opacity = "1";
+      } else {
+        el.style.transform = "scaleX(0)";
+        el.style.opacity = "0";
+      }
+    }
+  }, []);
   const [selectedStyleId, setSelectedStyleId] = useState<string>(VAULT_STYLES[0].id);
   const [activeVertical, setActiveVertical] = useState<"marcas-dtc" | "servicios-industriales">(
     "marcas-dtc"
@@ -256,16 +274,6 @@ export function MobilePreviewClient({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) return;
-    const id = window.setInterval(() => {
-      if (document.hidden) return;
-      setActiveReelStep((prev) => ((prev + 1) % 4) as 0 | 1 | 2 | 3);
-    }, 2800);
-    return () => window.clearInterval(id);
-  }, [stepCycleSeed]);
 
   const toggleHeroMute = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -496,6 +504,9 @@ export function MobilePreviewClient({
             <MediaSlot
               id="about-lab-dynamic"
               preferSoundOn
+              onReelStepChange={setActiveReelStep}
+              onReelFrame={handleReelFrame}
+              seekStepRequest={seekStepRequest}
               className="overflow-hidden rounded-2xl border-[#111315]"
             />
 
@@ -516,17 +527,34 @@ export function MobilePreviewClient({
                       key={card.code}
                       type="button"
                       role="tab"
+                      data-m-step={card.code}
                       aria-selected={isActive}
                       onClick={() => {
-                        setActiveReelStep(idx as 0 | 1 | 2 | 3);
-                        setStepCycleSeed((s) => s + 1);
+                        const s = idx as 0 | 1 | 2 | 3;
+                        setActiveReelStep(s);
+                        setSeekStepRequest((prev) => ({ step: s, seq: (prev?.seq ?? 0) + 1 }));
                       }}
-                      className={`flex flex-col items-start border-t-2 px-2 py-2.5 text-left transition-colors ${
+                      className={`relative flex flex-col items-start px-2 py-2.5 text-left transition-colors ${
                         isActive
-                          ? "border-t-[#D94E1F] bg-[#D94E1F]/20 text-white"
-                          : "border-t-transparent bg-transparent text-white/55"
+                          ? "bg-[#D94E1F]/20 text-white"
+                          : "bg-transparent text-white/55"
                       }`}
                     >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-white/10"
+                      >
+                        <span
+                          ref={(el) => {
+                            mStepBarRefs.current[idx] = el;
+                          }}
+                          style={{
+                            transform: idx < activeReelStep ? "scaleX(1)" : "scaleX(0)",
+                            opacity: idx < activeReelStep ? 0.4 : idx === activeReelStep ? 1 : 0,
+                          }}
+                          className="block h-full w-full origin-left bg-[#D94E1F] will-change-transform motion-reduce:hidden"
+                        />
+                      </span>
                       <span
                         className={`font-mono text-[9px] font-semibold uppercase tracking-wider ${
                           isActive ? "text-[#FF8A5C]" : "text-white/45"

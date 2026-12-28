@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   FAQS,
   PLANS,
@@ -13,7 +13,7 @@ import {
 } from "@/config/oferta";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SocialIconBar, WhatsAppIcon } from "@/components/SocialIcons";
-import { MediaSlot } from "@/components/MediaSlot";
+import { MediaSlot, type ReelFrameInfo, type ReelSeekRequest } from "@/components/MediaSlot";
 import { ShowcaseSpokeV2 } from "@/components/ShowcaseSpokeV2";
 import { AboutLabSection } from "@/components/AboutLabSection";
 import { AdaptiveHeroBlend } from "@/components/transitions/AdaptiveHeroBlend";
@@ -109,7 +109,26 @@ export function HubV2Client() {
   const [qualifierSummary, setQualifierSummary] = useState("");
   const [calModalOpen, setCalModalOpen] = useState(false);
   const [activeReelStep, setActiveReelStep] = useState<0 | 1 | 2 | 3>(0);
+  const [seekStepRequest, setSeekStepRequest] = useState<ReelSeekRequest | null>(null);
+  const stepBarRefs = useRef<Array<HTMLSpanElement | null>>([null, null, null, null]);
   const [selectedStyleId, setSelectedStyleId] = useState<string>(VAULT_STYLES[0].id);
+
+  const handleReelFrame = useCallback((info: ReelFrameInfo) => {
+    for (let i = 0; i < 4; i++) {
+      const el = stepBarRefs.current[i];
+      if (!el) continue;
+      if (i < info.step) {
+        el.style.transform = "scaleX(1)";
+        el.style.opacity = "0.4";
+      } else if (i === info.step) {
+        el.style.transform = `scaleX(${info.stepProgress.toFixed(4)})`;
+        el.style.opacity = "1";
+      } else {
+        el.style.transform = "scaleX(0)";
+        el.style.opacity = "0";
+      }
+    }
+  }, []);
   const [hoveredStyleId, setHoveredStyleId] = useState<string | null>(null);
   const [activeVertical, setActiveVertical] = useState<"marcas-dtc" | "servicios-industriales">(
     "marcas-dtc"
@@ -192,23 +211,53 @@ export function HubV2Client() {
                 id="about-lab-dynamic"
                 preferSoundOn
                 onReelStepChange={setActiveReelStep}
+                onReelFrame={handleReelFrame}
+                seekStepRequest={seekStepRequest}
                 className="border-[#111315]"
               />
             </ScrollUnfold>
 
-            <div className="mt-2.5 grid grid-cols-2 divide-y divide-white/10 border border-[#111315] bg-[#111315] text-[#F4F2ED] md:grid-cols-4 md:divide-x md:divide-y-0 lg:mt-2">
+            <div
+              data-w-sistema-bar="true"
+              data-active-step={HOW_IT_WORKS_STEPS[activeReelStep].code}
+              role="tablist"
+              aria-label="Etapas del sistema Zentrelab"
+              className="mt-2.5 grid grid-cols-2 divide-y divide-white/10 border border-[#111315] bg-[#111315] text-[#F4F2ED] md:grid-cols-4 md:divide-x md:divide-y-0 lg:mt-2"
+            >
               {HOW_IT_WORKS_STEPS.map((step, idx) => {
                 const isActive = idx === activeReelStep;
                 return (
-                  <div
+                  <button
                     key={step.code}
+                    type="button"
+                    role="tab"
+                    data-w-step={step.code}
+                    aria-selected={isActive}
                     aria-current={isActive ? "step" : undefined}
-                    className={`flex items-start gap-2.5 border-t-2 px-4 py-3 transition-colors md:px-5 md:py-3.5 lg:py-2.5 ${
-                      isActive
-                        ? "border-t-[#D94E1F] bg-[#D94E1F]/15"
-                        : "border-t-transparent bg-transparent"
+                    onClick={() => {
+                      const s = idx as 0 | 1 | 2 | 3;
+                      setActiveReelStep(s);
+                      setSeekStepRequest((prev) => ({ step: s, seq: (prev?.seq ?? 0) + 1 }));
+                    }}
+                    className={`relative flex items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-white/[0.06] md:px-5 md:py-3.5 lg:py-2.5 ${
+                      isActive ? "bg-[#D94E1F]/15" : "bg-transparent"
                     }`}
                   >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-white/10"
+                    >
+                      <span
+                        ref={(el) => {
+                          stepBarRefs.current[idx] = el;
+                        }}
+                        style={{
+                          transform: idx < activeReelStep ? "scaleX(1)" : "scaleX(0)",
+                          opacity: idx < activeReelStep ? 0.4 : idx === activeReelStep ? 1 : 0,
+                        }}
+                        className="block h-full w-full origin-left bg-[#D94E1F] will-change-transform motion-reduce:hidden"
+                      />
+                    </span>
                     <span
                       className={`shrink-0 font-mono text-xs font-semibold leading-5 ${
                         isActive ? "text-[#FF8A5C]" : "text-[#D94E1F]"
@@ -228,7 +277,7 @@ export function HubV2Client() {
                         {step.hint}
                       </p>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>

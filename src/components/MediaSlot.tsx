@@ -4,11 +4,24 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MEDIA_SLOTS, type MediaSlotConfig, type MediaSlotId } from "@/config/media";
 
+export interface ReelFrameInfo {
+  step: 0 | 1 | 2 | 3;
+  stepProgress: number;
+  loopProgress: number;
+}
+
+export interface ReelSeekRequest {
+  step: 0 | 1 | 2 | 3;
+  seq: number;
+}
+
 interface MediaSlotProps {
   id: MediaSlotId;
   className?: string;
   preferSoundOn?: boolean;
   onReelStepChange?: (step: 0 | 1 | 2 | 3) => void;
+  onReelFrame?: (info: ReelFrameInfo) => void;
+  seekStepRequest?: ReelSeekRequest | null;
 }
 
 function smoothstep(t: number): number {
@@ -69,15 +82,22 @@ function DualVideoReel({
   className = "",
   preferSoundOn = false,
   onReelStepChange,
+  onReelFrame,
+  seekStepRequest,
 }: {
   slot: MediaSlotConfig;
   className?: string;
   preferSoundOn?: boolean;
   onReelStepChange?: (step: 0 | 1 | 2 | 3) => void;
+  onReelFrame?: (info: ReelFrameInfo) => void;
+  seekStepRequest?: ReelSeekRequest | null;
 }) {
   const reel = slot.videoReel!;
   const crossfadeSec = slot.crossfadeSec ?? 1.1;
   const switchAtSec = slot.switchAtSec ?? 8.65;
+  const leadOffset = crossfadeSec * 0.5;
+  const stepDuration = switchAtSec * 0.5;
+  const firstPassStepDur = (switchAtSec + leadOffset) * 0.5;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const v0Ref = useRef<HTMLVideoElement>(null);
@@ -93,16 +113,21 @@ function DualVideoReel({
   const isInViewRef = useRef(Boolean(slot.priority));
   const unmuteStartedAtRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
-  const fadeOverlayRef = useRef<HTMLDivElement>(null);
-  const hasWrappedRef = useRef(false);
   const hasStartedFirstRef = useRef(false);
+  const hasCrossfadedOnceRef = useRef(false);
   const sourcesRef = useRef<[string | null, string | null]>([null, null]);
   const onReelStepChangeRef = useRef(onReelStepChange);
+  const onReelFrameRef = useRef(onReelFrame);
   const lastStepRef = useRef<0 | 1 | 2 | 3>(0);
+  const lastSeekSeqRef = useRef<number>(-1);
 
   useEffect(() => {
     onReelStepChangeRef.current = onReelStepChange;
   }, [onReelStepChange]);
+
+  useEffect(() => {
+    onReelFrameRef.current = onReelFrame;
+  }, [onReelFrame]);
 
   const [shouldLoad, setShouldLoad] = useState(Boolean(slot.priority));
   const [src0, setSrc0] = useState<string | null>(null);
@@ -492,6 +517,36 @@ function DualVideoReel({
           }
         }
 
+        const fadeDurSec = fade.durationMs / 1000;
+        const fadeStep: 0 | 1 | 2 | 3 =
+          p < 0.5 ? ((fade.from * 2 + 1) as 1 | 3) : ((fade.to * 2) as 0 | 2);
+        let fadeStepProgress: number;
+        if (p < 0.5) {
+          if (!hasCrossfadedOnceRef.current && fade.from === 0) {
+            fadeStepProgress = Math.min(
+              1,
+              (switchAtSec - firstPassStepDur + p * fadeDurSec) / firstPassStepDur
+            );
+          } else {
+            fadeStepProgress = Math.min(
+              1,
+              (stepDuration - leadOffset + p * fadeDurSec) / stepDuration
+            );
+          }
+        } else {
+          hasCrossfadedOnceRef.current = true;
+          fadeStepProgress = Math.min(1, ((p - 0.5) * fadeDurSec) / stepDuration);
+        }
+        if (fadeStep !== lastStepRef.current) {
+          lastStepRef.current = fadeStep;
+          onReelStepChangeRef.current?.(fadeStep);
+        }
+        onReelFrameRef.current?.({
+          step: fadeStep,
+          stepProgress: Math.max(0, Math.min(1, fadeStepProgress)),
+          loopProgress: (fadeStep + Math.max(0, Math.min(1, fadeStepProgress))) / 4,
+        });
+
         if (p >= 1) {
           if (outEl) {
             outEl.style.opacity = "0";
@@ -509,11 +564,6 @@ function DualVideoReel({
           activeIdxRef.current = fade.to;
           fadeRef.current = null;
           setActiveIdx(fade.to);
-          const nextStep = (fade.to * 2) as 0 | 1 | 2 | 3;
-          if (nextStep !== lastStepRef.current) {
-            lastStepRef.current = nextStep;
-            onReelStepChangeRef.current?.(nextStep);
-          }
         }
       } else if (isInViewRef.current && !reducedMotionRef.current) {
         const curIdx = activeIdxRef.current;
@@ -521,12 +571,47 @@ function DualVideoReel({
         const curEl = getVideo(curIdx);
 
         if (curEl) {
-          const half = switchAtSec * 0.5;
-          const computedStep = (curIdx * 2 + (curEl.currentTime >= half ? 1 : 0)) as 0 | 1 | 2 | 3;
+          const canCrossfade = Boolean(sourcesRef.current[nextIdx]);
+          let computedStep: 0 | 1 | 2 | 3 = lastStepRef.current;
+          let stepProgress = 0;
+
+          if (canCrossfade) {
+            const t = curEl.currentTime;
+            if (!hasCrossfadedOnceRef.current && curIdx === 0) {
+              if (t < firstPassStepDur) {
+                computedStep = 0;
+                stepProgress = t / firstPassStepDur;
+              } else {
+                computedStep = 1;
+                stepProgress = (t - firstPassStepDur) / firstPassStepDur;
+              }
+            } else {
+              const rel = Math.max(0, t - leadOffset);
+              if (rel < stepDuration) {
+                computedStep = (curIdx * 2) as 0 | 2;
+                stepProgress = rel / stepDuration;
+              } else {
+                computedStep = (curIdx * 2 + 1) as 1 | 3;
+                stepProgress = (rel - stepDuration) / stepDuration;
+              }
+            }
+          } else if (Number.isFinite(curEl.duration) && curEl.duration > 0) {
+            const q = curEl.duration / 4;
+            computedStep = Math.min(3, Math.floor(curEl.currentTime / q)) as 0 | 1 | 2 | 3;
+            stepProgress = (curEl.currentTime - computedStep * q) / q;
+          }
+
+          const clampedProgress = Math.max(0, Math.min(1, stepProgress));
           if (computedStep !== lastStepRef.current) {
             lastStepRef.current = computedStep;
             onReelStepChangeRef.current?.(computedStep);
           }
+          onReelFrameRef.current?.({
+            step: computedStep,
+            stepProgress: clampedProgress,
+            loopProgress: (computedStep + clampedProgress) / 4,
+          });
+
           if (
             preferSoundOn &&
             !userMutedRef.current &&
@@ -542,7 +627,6 @@ function DualVideoReel({
             unmuteStartedAtRef.current = null;
             curEl.play().catch(() => {});
           }
-          const canCrossfade = Boolean(sourcesRef.current[nextIdx]);
           if (canCrossfade && !curEl.paused && curEl.currentTime >= switchAtSec) {
             startFade(nextIdx, crossfadeSec * 1000);
           } else if (!isMutedRef.current && !curEl.paused) {
@@ -564,7 +648,84 @@ function DualVideoReel({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [failed, getVideo, reel, crossfadeSec, switchAtSec, startFade, preferSoundOn]);
+  }, [
+    failed,
+    getVideo,
+    reel,
+    crossfadeSec,
+    switchAtSec,
+    leadOffset,
+    stepDuration,
+    firstPassStepDur,
+    startFade,
+    preferSoundOn,
+  ]);
+
+  // Allow clicking any step (01–04) to seek the loop directly to that exact quarter
+  useEffect(() => {
+    if (!seekStepRequest || seekStepRequest.seq === lastSeekSeqRef.current) return;
+    lastSeekSeqRef.current = seekStepRequest.seq;
+
+    const targetStep = seekStepRequest.step;
+    const targetClip: 0 | 1 = targetStep < 2 ? 0 : 1;
+    const otherClip: 0 | 1 = targetClip === 0 ? 1 : 0;
+
+    if (!sourcesRef.current[targetClip]) {
+      const fallbackEl = getVideo(0);
+      if (fallbackEl && Number.isFinite(fallbackEl.duration) && fallbackEl.duration > 0) {
+        fallbackEl.currentTime = (fallbackEl.duration / 4) * targetStep;
+      }
+      lastStepRef.current = targetStep;
+      onReelStepChangeRef.current?.(targetStep);
+      onReelFrameRef.current?.({
+        step: targetStep,
+        stepProgress: 0,
+        loopProgress: targetStep / 4,
+      });
+      return;
+    }
+
+    fadeRef.current = null;
+    hasCrossfadedOnceRef.current = true;
+    const targetTime = targetStep % 2 === 0 ? leadOffset : leadOffset + stepDuration;
+
+    const toEl = getVideo(targetClip);
+    const fromEl = getVideo(otherClip);
+
+    if (fromEl) {
+      fromEl.style.opacity = "0";
+      fromEl.style.zIndex = "0";
+      fromEl.pause();
+      fromEl.currentTime = 0;
+    }
+
+    if (toEl) {
+      try {
+        toEl.currentTime = targetTime;
+      } catch {
+        // Ignore seek error before metadata loads
+      }
+      toEl.style.opacity = "1";
+      toEl.style.zIndex = "1";
+      toEl.muted = isMutedRef.current;
+      if (!isMutedRef.current) {
+        setSafeVolume(toEl, reel[targetClip]?.gain ?? 1);
+      }
+      if (!reducedMotionRef.current && isInViewRef.current) {
+        toEl.play().catch(() => {});
+      }
+    }
+
+    activeIdxRef.current = targetClip;
+    setActiveIdx(targetClip);
+    lastStepRef.current = targetStep;
+    onReelStepChangeRef.current?.(targetStep);
+    onReelFrameRef.current?.({
+      step: targetStep,
+      stepProgress: 0,
+      loopProgress: targetStep / 4,
+    });
+  }, [seekStepRequest, getVideo, leadOffset, stepDuration, reel]);
 
   const handleToggleAudio = useCallback(() => {
     const nextMuted = !isMutedRef.current;
@@ -720,6 +881,8 @@ export function MediaSlot({
   className = "",
   preferSoundOn = false,
   onReelStepChange,
+  onReelFrame,
+  seekStepRequest,
 }: MediaSlotProps) {
   const slot = MEDIA_SLOTS[id];
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1113,6 +1276,8 @@ export function MediaSlot({
         className={className}
         preferSoundOn={Boolean(preferSoundOn)}
         onReelStepChange={onReelStepChange}
+        onReelFrame={onReelFrame}
+        seekStepRequest={seekStepRequest}
       />
     );
   }
