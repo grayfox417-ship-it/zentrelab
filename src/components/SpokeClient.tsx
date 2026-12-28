@@ -12,6 +12,7 @@ import { ScrollProgress } from "@/components/transitions/ScrollProgress";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
 import { ShopifySavingsCalc } from "@/components/conversion/ShopifySavingsCalc";
 import { QualifierFlow } from "@/components/conversion/QualifierFlow";
+import { FounderCountdown } from "@/components/conversion/FounderCountdown";
 import { EmbeddedCheckoutDrawer } from "@/components/checkout/EmbeddedCheckoutDrawer";
 
 interface SpokeClientProps {
@@ -254,6 +255,7 @@ export function SpokeClient({ slug }: SpokeClientProps) {
                   Cupo Fundador · {recommended.depositLabel} (IVA incluido)
                 </p>
               </div>
+              <FounderCountdown variant="compact" dark className="mt-4" />
               <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   type="button"

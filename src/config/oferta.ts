@@ -175,6 +175,13 @@ export const SITE_CONFIG = {
   hostingLabel: "Sin arriendo mensual",
 } as const;
 
+export const FOUNDER_OFFER = {
+  deadlineIso: "2027-01-30T23:59:59-03:00",
+  deadlineLabel: "30 de enero",
+  limitedBadge: "Cupos limitados · hasta agotar cupos",
+  expiredLabel: "Cierre Cupo Fundador alcanzado · Consulta disponibilidad vigente",
+} as const;
+
 export const LAB_COMPARISON_ROWS: LabComparisonRow[] = [
   {
     before: "Mensualidades en dólares",

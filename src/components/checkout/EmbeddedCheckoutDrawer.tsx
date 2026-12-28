@@ -7,6 +7,7 @@ import { formatClp, getPlanById, type PlanId } from "@/config/oferta";
 import { captureAndGetUtms } from "@/lib/utm";
 import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { ScopeCheckbox } from "@/components/conversion/ScopeCheckbox";
+import { FounderCountdown } from "@/components/conversion/FounderCountdown";
 
 interface EmbeddedCheckoutDrawerProps {
   open: boolean;
@@ -325,6 +326,7 @@ export function EmbeddedCheckoutDrawer({
             <p className="mt-1.5 text-xs text-[#111315]/75">
               Plazo estimado: {activePlan.deliveryEstimate}. Todos los valores incluyen IVA.
             </p>
+            <FounderCountdown variant="compact" className="mt-3" />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">

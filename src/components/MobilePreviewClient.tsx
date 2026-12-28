@@ -22,6 +22,7 @@ import { MediaSlot } from "@/components/MediaSlot";
 import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
 import { QualifierFlow } from "@/components/conversion/QualifierFlow";
+import { FounderCountdown } from "@/components/conversion/FounderCountdown";
 import {
   CalBookingModal,
   getConfiguredCalUrl,
@@ -597,6 +598,12 @@ export function MobilePreviewClient({
                   </li>
                 ))}
               </ul>
+
+              <FounderCountdown
+                variant="mobile"
+                dark={Boolean(activePlan.anchorRole)}
+                className="mt-4"
+              />
 
               <button
                 type="button"

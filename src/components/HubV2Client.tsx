@@ -28,6 +28,7 @@ import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
 import { ShopifySavingsCalc } from "@/components/conversion/ShopifySavingsCalc";
 import { SavingsCarousel } from "@/components/conversion/SavingsCarousel";
 import { QualifierFlow } from "@/components/conversion/QualifierFlow";
+import { FounderCountdown } from "@/components/conversion/FounderCountdown";
 import {
   CalBookingModal,
   getConfiguredCalUrl,
@@ -322,10 +323,15 @@ export function HubV2Client() {
               </p>
             </div>
 
+            <FounderCountdown variant="banner" className="mb-5" />
+
             <CategoryHoverListing
               plans={PLANS}
               previewMap={PLAN_PREVIEWS}
               onSelectPlan={(planId) => openPlan(planId)}
+              planUrgencySlot={
+                <FounderCountdown variant="compact" dark className="mb-3 max-w-[300px] text-left" />
+              }
             />
 
             <div className="mt-6 grid gap-2.5 border border-[#DCD8CE] bg-[#EAE6DC]/55 p-4 text-xs text-[#111315]/80 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatClp, type PlanDefinition, type PlanId } from "@/config/oferta";
 
 interface CategoryHoverListingProps {
   plans: PlanDefinition[];
   previewMap: Record<PlanId, string>;
   onSelectPlan: (planId: PlanId) => void;
+  planUrgencySlot?: ReactNode;
   className?: string;
 }
 
@@ -14,6 +15,7 @@ export function CategoryHoverListing({
   plans,
   previewMap,
   onSelectPlan,
+  planUrgencySlot,
   className = "",
 }: CategoryHoverListingProps) {
   const listRef = useRef<HTMLUListElement>(null);
@@ -127,7 +129,7 @@ export function CategoryHoverListing({
                   {formatClp(plan.founderPriceClp)}
                 </span>
                 <span className="mt-0.5 block whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-[#D94E1F]">
-                  Cupo Fundador · IVA incl.
+                  Cupo Fundador (hasta 30 ene) · IVA incl.
                 </span>
               </span>
             </button>
@@ -186,6 +188,7 @@ export function CategoryHoverListing({
                     </ul>
                   </div>
                   <div className="text-center">
+                    {planUrgencySlot}
                     <button
                       type="button"
                       onClick={() => onSelectPlan(plan.id)}
