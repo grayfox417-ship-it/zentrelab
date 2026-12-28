@@ -16,15 +16,15 @@ export function ScopeCheckbox({
   surfaceClassName = "bg-black/5 border-black/15",
 }: ScopeCheckboxProps) {
   return (
-    <div className={`rounded-xl border p-4 ${surfaceClassName}`}>
-      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider opacity-80">
+    <div className={`border p-4 ${surfaceClassName}`}>
+      <p className="font-mono text-xs font-bold uppercase tracking-wider opacity-90">
         Condiciones claras antes de reservar
       </p>
-      <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed opacity-85">
+      <ul className="mt-2.5 space-y-1.5 text-[13.5px] leading-snug opacity-90">
         {SCOPE_AGREEMENT_POINTS.map((point) => (
           <li key={point} className="flex gap-2">
-            <span aria-hidden="true" className="shrink-0 font-mono opacity-60">
-              —
+            <span aria-hidden="true" className="shrink-0 font-mono font-bold text-[#D94E1F]">
+              ✓
             </span>
             <span>{point}</span>
           </li>
@@ -32,17 +32,19 @@ export function ScopeCheckbox({
       </ul>
       <label
         htmlFor={id}
-        className="mt-4 flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border border-current/20 px-3 py-2 text-xs font-medium leading-snug"
+        className={`mt-4 flex min-h-[50px] cursor-pointer items-center gap-3 border px-3.5 py-2.5 text-sm font-semibold leading-snug transition-colors ${
+          checked ? "border-[#D94E1F] bg-[#D94E1F]/[0.06]" : "border-current/25"
+        }`}
       >
         <input
           id={id}
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="h-5 w-5 shrink-0 accent-current"
+          className="h-5 w-5 shrink-0 accent-[#D94E1F]"
         />
         <span>
-          Confirmo haber leído las condiciones (2 rondas de ajustes, cuentas 100% a mi nombre y valores con IVA incluido).
+          Confirmo las condiciones (2 rondas de ajustes, cuentas 100% a mi nombre e IVA incluido).
         </span>
       </label>
     </div>

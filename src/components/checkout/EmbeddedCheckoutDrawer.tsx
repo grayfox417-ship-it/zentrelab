@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { formatClp, getPlanById, type PlanId } from "@/config/oferta";
+import { formatClp, getPlanById, PLANS, type PlanId } from "@/config/oferta";
 import { captureAndGetUtms } from "@/lib/utm";
 import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { ScopeCheckbox } from "@/components/conversion/ScopeCheckbox";
@@ -56,6 +56,7 @@ export function EmbeddedCheckoutDrawer({
   onClose,
 }: EmbeddedCheckoutDrawerProps) {
   const router = useRouter();
+  const [selectedPlanId, setSelectedPlanId] = useState<PlanId | null>(planId);
   const [cfg, setCfg] = useState<CheckoutConfigState | null>(null);
   const [sdkReady, setSdkReady] = useState(false);
   const [scopeAccepted, setScopeAccepted] = useState(false);
@@ -77,7 +78,14 @@ export function EmbeddedCheckoutDrawer({
   const mpInstanceRef = useRef<InstanceType<NonNullable<Window["MercadoPago"]>> | null>(null);
   const mountedRef = useRef(false);
 
-  const activePlan = planId ? getPlanById(planId) : null;
+  useEffect(() => {
+    if (open && planId) {
+      setSelectedPlanId(planId);
+    }
+  }, [open, planId]);
+
+  const effectivePlanId = selectedPlanId ?? planId;
+  const activePlan = effectivePlanId ? getPlanById(effectivePlanId) : null;
   const isDirectPayPlan = Boolean(
     activePlan && activePlan.id !== "masivo" && cfg?.mpConfigured && cfg?.founderOpen
   );
@@ -300,7 +308,7 @@ export function EmbeddedCheckoutDrawer({
       title={activePlan ? `Reserva · ${activePlan.name}` : "Reserva"}
       subtitle={
         activePlan
-          ? `${formatClp(activePlan.founderPriceClp)} (IVA incl.) · ${activePlan.depositLabel}`
+          ? `${activePlan.pricePrefix ?? ""}${formatClp(activePlan.founderPriceClp)} (IVA incl.) · ${activePlan.depositLabel}`
           : undefined
       }
       panelClassName="bg-[#F4F2ED] text-[#111315] border-l border-[#111315]"
@@ -308,31 +316,129 @@ export function EmbeddedCheckoutDrawer({
       closeButtonClassName="border-[#111315] text-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"
     >
       {activePlan ? (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {qualifierSummary ? (
-            <div className="border border-[#DCD8CE] bg-white/80 px-3.5 py-2.5 font-mono text-xs">
-              <span className="block opacity-60">Resumen del calificador</span>
-              <span className="mt-0.5 block font-semibold">{qualifierSummary}</span>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Acceso directo en 1 clic para cambiar entre los 3 packs */}
+          <div data-checkout-plan-switcher>
+            <p className="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/75">
+              Elige o cambia tu plan en 1 clic
+            </p>
+            <div
+              role="tablist"
+              aria-label="Cambiar plan de reserva"
+              className="grid grid-cols-3 gap-2"
+            >
+              {PLANS.map((plan) => {
+                const isSelected = plan.id === activePlan.id;
+                const shortName =
+                  plan.id === "base"
+                    ? "Pack Base"
+                    : plan.id === "pro"
+                    ? "Embudo Pro"
+                    : "Gran Escala";
+                const shortPrice =
+                  plan.id === "base"
+                    ? "$369.990"
+                    : plan.id === "pro"
+                    ? "$549.990"
+                    : "Desde $1,49M";
+                return (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    role="tab"
+                    data-checkout-switch={plan.id}
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      setSelectedPlanId(plan.id);
+                      setFeedback(null);
+                    }}
+                    className={`flex min-h-[60px] flex-col items-start justify-center border px-2 py-2 text-left transition-colors sm:px-3 ${
+                      isSelected
+                        ? "border-[#111315] border-t-[3px] border-t-[#D94E1F] bg-[#111315] text-[#F4F2ED]"
+                        : "border-[#CFC9BC] bg-white text-[#111315] hover:border-[#111315]"
+                    }`}
+                  >
+                    <span className="flex w-full items-center justify-between gap-0.5 font-bricolage text-[12px] font-bold leading-tight whitespace-nowrap sm:text-[13.5px]">
+                      <span>{shortName}</span>
+                      {plan.id === "pro" ? (
+                        <span
+                          aria-hidden="true"
+                          className={`text-[10px] sm:text-[11px] ${isSelected ? "text-[#FF8A5C]" : "text-[#D94E1F]"}`}
+                        >
+                          ★
+                        </span>
+                      ) : null}
+                    </span>
+                    <span
+                      className={`mt-1 font-mono text-[10.5px] font-semibold tabular-nums whitespace-nowrap sm:text-[11.5px] ${
+                        isSelected ? "text-[#FF8A5C]" : "text-[#111315]/75"
+                      }`}
+                    >
+                      {shortPrice}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {qualifierSummary &&
+          !/^(Cierre 08 \/ Reserva|Cierre vista móvil|Acceso rápido móvil|Dock móvil)$/i.test(
+            qualifierSummary.trim()
+          ) ? (
+            <div className="border border-[#CFC9BC] bg-white px-4 py-2.5 text-sm">
+              <span className="block font-mono text-[11px] uppercase tracking-wider text-[#111315]/60">
+                Tu selección previa
+              </span>
+              <span className="mt-0.5 block font-semibold text-[#111315]">{qualifierSummary}</span>
             </div>
           ) : null}
 
-          <div className="border border-[#DCD8CE] bg-[#EAE6DC]/65 p-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm font-semibold">{activePlan.name}</span>
-              <span className="font-mono text-lg font-bold">
-                {formatClp(activePlan.founderPriceClp)}
+          {/* Resumen de alto impacto */}
+          <div className="border border-[#111315] border-l-[4px] border-l-[#D94E1F] bg-[#111315] p-4 text-[#F4F2ED] sm:p-5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+              <div>
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#FF8A5C]">
+                  Plan {activePlan.code} · Cupo Fundador
+                </span>
+                <p className="mt-0.5 font-bricolage text-xl font-bold text-white sm:text-2xl">
+                  {activePlan.name}
+                </p>
+              </div>
+              <div className="text-left font-mono sm:text-right">
+                <span className="block text-xs line-through text-white/45">
+                  Original {formatClp(activePlan.listPriceClp, activePlan.listPlus)}
+                </span>
+                <span className="block text-xl font-bold tabular-nums text-white sm:text-2xl">
+                  {activePlan.pricePrefix ?? ""}
+                  {formatClp(activePlan.founderPriceClp)}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3 text-sm">
+              <span className="font-semibold text-[#FF8A5C]">
+                {activePlan.depositClp
+                  ? `Pagas hoy (50%): ${formatClp(activePlan.depositClp)}`
+                  : "Evaluación directa · Sin cobro previo"}
+              </span>
+              <span className="font-mono text-xs text-white/75">
+                Entrega {activePlan.deliveryEstimate} · IVA incl.
               </span>
             </div>
-            <p className="mt-1 font-mono text-xs text-[#B43B14]">{activePlan.depositLabel}</p>
-            <p className="mt-1.5 text-xs text-[#111315]/75">
-              Plazo estimado: {activePlan.deliveryEstimate}. Todos los valores incluyen IVA.
+            <p className="mt-1.5 text-[13px] leading-snug text-white/75">
+              {activePlan.subtitle}
+              {activePlan.depositClp ? " El 50% restante se paga cuando apruebas la entrega." : ""}
             </p>
-            <FounderCountdown variant="compact" className="mt-3" />
+            <FounderCountdown variant="compact" dark className="mt-3" />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
-              <label htmlFor="chk-name" className="mb-1 block font-mono text-[11px] uppercase">
+              <label
+                htmlFor="chk-name"
+                className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
+              >
                 Nombre completo
               </label>
               <input
@@ -342,11 +448,14 @@ export function EmbeddedCheckoutDrawer({
                 value={buyerName}
                 onChange={(e) => setBuyerName(e.target.value)}
                 placeholder="Ej. Carolina Pérez"
-                className="h-11 w-full border border-[#CFC9BC] bg-white px-3 text-sm focus:border-[#111315] focus:outline-none"
+                className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="chk-email" className="mb-1 block font-mono text-[11px] uppercase">
+              <label
+                htmlFor="chk-email"
+                className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
+              >
                 Correo electrónico
               </label>
               <input
@@ -356,24 +465,24 @@ export function EmbeddedCheckoutDrawer({
                 value={buyerEmail}
                 onChange={(e) => setBuyerEmail(e.target.value)}
                 placeholder="nombre@empresa.cl"
-                className="h-11 w-full border border-[#CFC9BC] bg-white px-3 text-sm focus:border-[#111315] focus:outline-none"
+                className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
               />
             </div>
           </div>
 
           {isDirectPayPlan ? (
-            <div className="space-y-3 border border-[#111315]/20 bg-white/80 p-4">
+            <div className="space-y-3.5 border border-[#111315]/25 bg-white p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
-                  Pago seguro Mercado Pago
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#111315]">
+                  Pago seguro · Mercado Pago
                 </span>
                 <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <svg width="32" height="20" viewBox="0 0 32 20" className="h-5 w-8 border border-[#DCD8CE] bg-white">
+                  <svg width="34" height="22" viewBox="0 0 32 20" className="h-5 w-9 border border-[#DCD8CE] bg-white">
                     <text x="16" y="13" textAnchor="middle" fontSize="8" fontWeight="700" fill="#1A1F71">
                       VISA
                     </text>
                   </svg>
-                  <svg width="32" height="20" viewBox="0 0 32 20" className="h-5 w-8 border border-[#DCD8CE] bg-white">
+                  <svg width="34" height="22" viewBox="0 0 32 20" className="h-5 w-9 border border-[#DCD8CE] bg-white">
                     <circle cx="13" cy="10" r="5" fill="#EB001B" fillOpacity="0.85" />
                     <circle cx="19" cy="10" r="5" fill="#F79E1B" fillOpacity="0.85" />
                   </svg>
@@ -381,26 +490,33 @@ export function EmbeddedCheckoutDrawer({
               </div>
 
               <div>
-                <label className="mb-1 block font-mono text-[11px] uppercase">
+                <label className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85">
                   Número de tarjeta
                 </label>
                 <div id="mp-card-number" className="mp-secure-field" />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label className="mb-1 block font-mono text-[11px] uppercase">Vencimiento</label>
+                  <label className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85">
+                    Vencimiento
+                  </label>
                   <div id="mp-expiration-date" className="mp-secure-field" />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[11px] uppercase">CVV</label>
+                  <label className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85">
+                    CVV
+                  </label>
                   <div id="mp-security-code" className="mp-secure-field" />
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="chk-rut" className="mb-1 block font-mono text-[11px] uppercase">
+                  <label
+                    htmlFor="chk-rut"
+                    className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
+                  >
                     RUT titular
                   </label>
                   <input
@@ -410,18 +526,21 @@ export function EmbeddedCheckoutDrawer({
                     value={buyerRut}
                     onChange={(e) => setBuyerRut(e.target.value)}
                     placeholder="12.345.678-9"
-                    className="h-11 w-full border border-[#CFC9BC] bg-white px-3 text-sm focus:border-[#111315] focus:outline-none"
+                    className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="chk-inst" className="mb-1 block font-mono text-[11px] uppercase">
+                  <label
+                    htmlFor="chk-inst"
+                    className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
+                  >
                     Cuotas
                   </label>
                   <select
                     id="chk-inst"
                     value={installments}
                     onChange={(e) => setInstallments(e.target.value)}
-                    className="h-11 w-full border border-[#CFC9BC] bg-white px-3 text-sm focus:border-[#111315] focus:outline-none"
+                    className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] focus:border-[#111315] focus:outline-none"
                   >
                     <option value="1">1 cuota sin interés</option>
                     <option value="3">3 cuotas</option>
@@ -432,9 +551,12 @@ export function EmbeddedCheckoutDrawer({
               </div>
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3.5 sm:grid-cols-2">
               <div>
-                <label htmlFor="chk-phone" className="mb-1 block font-mono text-[11px] uppercase">
+                <label
+                  htmlFor="chk-phone"
+                  className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
+                >
                   WhatsApp / teléfono
                 </label>
                 <input
@@ -443,11 +565,14 @@ export function EmbeddedCheckoutDrawer({
                   value={buyerPhone}
                   onChange={(e) => setBuyerPhone(e.target.value)}
                   placeholder="+56 9 1234 5678"
-                  className="h-11 w-full border border-[#CFC9BC] bg-white px-3 text-sm focus:border-[#111315] focus:outline-none"
+                  className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="chk-biz" className="mb-1 block font-mono text-[11px] uppercase">
+                <label
+                  htmlFor="chk-biz"
+                  className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
+                >
                   Marca o empresa
                 </label>
                 <input
@@ -456,11 +581,11 @@ export function EmbeddedCheckoutDrawer({
                   value={business}
                   onChange={(e) => setBusiness(e.target.value)}
                   placeholder="Nombre comercial"
-                  className="h-11 w-full border border-[#CFC9BC] bg-white px-3 text-sm focus:border-[#111315] focus:outline-none"
+                  className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
                 />
               </div>
               {activePlan.id !== "masivo" && cfg && !cfg.mpConfigured ? (
-                <p className="sm:col-span-2 border border-[#D94E1F]/30 bg-[#D94E1F]/10 px-3 py-2 text-xs text-[#7D280C]">
+                <p className="sm:col-span-2 border border-[#D94E1F]/30 bg-[#D94E1F]/10 px-3.5 py-2.5 text-sm text-[#7D280C]">
                   Reserva asistida: déjanos tus datos y coordinamos tu cupo directamente contigo.
                 </p>
               ) : null}
@@ -471,35 +596,37 @@ export function EmbeddedCheckoutDrawer({
             id="scope-checkout-drawer"
             checked={scopeAccepted}
             onChange={setScopeAccepted}
-            surfaceClassName="bg-white/75 border-[#CFC9BC] text-[#111315]"
+            surfaceClassName="bg-white border-[#CFC9BC] text-[#111315]"
           />
 
-          <button
-            type="submit"
-            disabled={!scopeAccepted || submitting}
-            className="inline-flex min-h-[48px] w-full items-center justify-center bg-[#D94E1F] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16] disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            {submitting
-              ? "Procesando..."
-              : isDirectPayPlan && activePlan.depositClp
-              ? `Pagar seña ${formatClp(activePlan.depositClp)}`
-              : activePlan.id === "masivo"
-              ? "Solicitar evaluación Gran Escala"
-              : "Enviar reserva de Cupo Fundador"}
-          </button>
+          <div className="space-y-2.5">
+            <button
+              type="submit"
+              disabled={!scopeAccepted || submitting}
+              className="inline-flex min-h-[54px] w-full items-center justify-center rounded-full bg-[#D94E1F] px-6 py-3.5 font-bricolage text-[15px] font-bold tracking-tight text-white shadow-[0_8px_22px_rgba(217,78,31,0.28)] transition-[transform,background-color] duration-200 hover:-translate-y-px hover:bg-[#B83E16] disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none motion-reduce:transform-none"
+            >
+              {submitting
+                ? "Procesando..."
+                : isDirectPayPlan && activePlan.depositClp
+                ? `Pagar seña ${formatClp(activePlan.depositClp)} →`
+                : activePlan.id === "masivo"
+                ? "Solicitar evaluación Gran Escala →"
+                : "Enviar reserva de Cupo Fundador →"}
+            </button>
 
-          <Link
-            href={waQuery}
-            prefetch={false}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#111315] px-4 font-mono text-xs uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
-          >
-            <WhatsAppIcon className="h-4 w-4 shrink-0" />
-            <span>Continuar por WhatsApp ↗</span>
-          </Link>
+            <Link
+              href={waQuery}
+              prefetch={false}
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#111315] bg-transparent px-5 font-mono text-xs font-semibold uppercase tracking-wider text-[#111315] transition-colors hover:bg-[#111315] hover:text-[#F4F2ED]"
+            >
+              <WhatsAppIcon className="h-4 w-4 shrink-0" />
+              <span>Prefiero coordinar por WhatsApp ↗</span>
+            </Link>
+          </div>
 
           {feedback ? (
             <p
-              className={`border px-3.5 py-2.5 text-xs font-medium ${
+              className={`border px-4 py-3 text-sm font-medium ${
                 feedback.kind === "ok"
                   ? "border-[#1B4332]/30 bg-[#1B4332]/10 text-[#122620]"
                   : "border-[#D94E1F]/40 bg-[#D94E1F]/10 text-[#8B2B0D]"
