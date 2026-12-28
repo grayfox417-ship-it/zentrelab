@@ -124,7 +124,11 @@ function PillarIcon({ id }: { id: LabPillarId }) {
   );
 }
 
-export function MobilePreviewClient() {
+export function MobilePreviewClient({
+  embeddedLive = false,
+}: {
+  embeddedLive?: boolean;
+}) {
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
   const [activeReelStep, setActiveReelStep] = useState<0 | 1 | 2 | 3>(0);
@@ -192,22 +196,36 @@ export function MobilePreviewClient() {
   }, []);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#EAE6DC] font-jakarta text-[#111315] sm:py-4">
+    <div
+      className={
+        embeddedLive
+          ? "min-h-screen w-full overflow-x-clip bg-[#F4F2ED] font-jakarta text-[#111315]"
+          : "min-h-screen overflow-x-clip bg-[#EAE6DC] font-jakarta text-[#111315] sm:py-4"
+      }
+    >
       {/* Aviso discreto solo en escritorio */}
-      <div className="mx-auto mb-3 hidden max-w-[430px] items-center justify-between gap-2 rounded-full border border-[#CFC9BC] bg-[#F4F2ED] px-4 py-2 text-[11px] text-[#111315]/75 sm:flex">
-        <span className="truncate font-mono">
-          Vista previa móvil · Abre DevTools (F12) o tu celular
-        </span>
-        <Link
-          href="/"
-          className="shrink-0 font-mono font-semibold uppercase tracking-wider text-[#D94E1F] hover:underline"
-        >
-          Ver /
-        </Link>
-      </div>
+      {!embeddedLive ? (
+        <div className="mx-auto mb-3 hidden max-w-[430px] items-center justify-between gap-2 rounded-full border border-[#CFC9BC] bg-[#F4F2ED] px-4 py-2 text-[11px] text-[#111315]/75 sm:flex">
+          <span className="truncate font-mono">
+            Vista previa móvil · Abre DevTools (F12) o tu celular
+          </span>
+          <Link
+            href="/"
+            className="shrink-0 font-mono font-semibold uppercase tracking-wider text-[#D94E1F] hover:underline"
+          >
+            Ver /
+          </Link>
+        </div>
+      ) : null}
 
-      {/* Marco tipo app: edge-to-edge en <640px, max 430px centrado en desktop */}
-      <div className="relative mx-auto min-h-screen w-full max-w-[430px] overflow-x-clip bg-[#F4F2ED] pb-24 sm:rounded-[32px] sm:border sm:border-[#CFC9BC] sm:shadow-[0_24px_70px_rgba(17,19,21,0.16)]">
+      {/* Marco tipo app: edge-to-edge en live o <640px; max 430px centrado en /m-preview desktop */}
+      <div
+        className={
+          embeddedLive
+            ? "relative min-h-screen w-full overflow-x-clip bg-[#F4F2ED] pb-24"
+            : "relative mx-auto min-h-screen w-full max-w-[430px] overflow-x-clip bg-[#F4F2ED] pb-24 sm:rounded-[32px] sm:border sm:border-[#CFC9BC] sm:shadow-[0_24px_70px_rgba(17,19,21,0.16)]"
+        }
+      >
         {/* Header compacto sticky */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[#DCD8CE] bg-[#F4F2ED]/95 px-4 backdrop-blur-md">
           <a
@@ -953,7 +971,9 @@ export function MobilePreviewClient() {
         {/* Bottom App Dock flotante */}
         <nav
           aria-label="Accesos rápidos móviles"
-          className={`fixed bottom-3 left-1/2 z-40 flex w-[calc(100%-24px)] max-w-[406px] -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-white/15 bg-[#111315]/95 p-1.5 text-[#F4F2ED] shadow-[0_14px_34px_rgba(17,19,21,0.35)] backdrop-blur-md transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
+          className={`fixed bottom-3 left-1/2 z-40 flex w-[calc(100%-24px)] ${
+            embeddedLive ? "max-w-[440px]" : "max-w-[406px]"
+          } -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-white/15 bg-[#111315]/95 p-1.5 text-[#F4F2ED] shadow-[0_14px_34px_rgba(17,19,21,0.35)] backdrop-blur-md transition-[opacity,transform] duration-300 motion-reduce:transition-none ${
             showDock
               ? "translate-y-0 opacity-100"
               : "pointer-events-none translate-y-4 opacity-0"
