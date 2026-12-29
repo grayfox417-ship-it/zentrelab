@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { formatClp, getPlanById, isValidPlanId } from "@/config/oferta";
+import { buildCheckoutRescueWhatsAppUrl, upsertCheckoutLead } from "@/lib/crm";
 import { createMpOrder, isMpConfigured, isValidMpPaymentType } from "@/lib/mp";
+import { hashIncr, rk } from "@/lib/redis";
 import { sendTransactionalEmail } from "@/lib/resend";
 import {
   commitConfirmedSale,
@@ -50,8 +52,12 @@ export async function POST(req: NextRequest) {
   const installments = Number(body.installments ?? 1);
   const buyerName = String(body.buyerName ?? "").trim().slice(0, 120);
   const buyerEmail = String(body.buyerEmail ?? "").trim().slice(0, 160);
+  const buyerPhone = String(body.buyerPhone ?? "").trim().slice(0, 40);
   const buyerRut = String(body.buyerRut ?? "").trim().slice(0, 20);
   const qualifierSummary = String(body.qualifierSummary ?? "").trim().slice(0, 240);
+  const checkoutSessionId = String(body.checkoutSessionId ?? "").trim().slice(0, 40);
+  const utmSource = String(body.utmSource ?? "").trim().slice(0, 80);
+  const utmCampaign = String(body.utmCampaign ?? "").trim().slice(0, 100);
 
   if (!buyerName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) {
     return NextResponse.json(
@@ -92,6 +98,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  await hashIncr(rk("funnel_counts"), "checkout_attempt", 1);
+
   const externalRef = `ZLAB-${plan.id.toUpperCase()}-${reservationId.slice(0, 12)}`;
   const mpResult = await createMpOrder({
     amountClp: authoritativeAmount,
@@ -116,6 +124,60 @@ export async function POST(req: NextRequest) {
       await releaseFounderSlot(reservationId);
     }
 
+    const detailSuffix = mpResult.statusDetail ? ` (${mpResult.statusDetail})` : "";
+    const reasonText = `${mpResult.messageEs}${detailSuffix}`.slice(0, 220);
+    const attemptOrderId = mpResult.orderId || externalRef;
+
+    const [{ lead }] = await Promise.all([
+      upsertCheckoutLead({
+        sessionId: checkoutSessionId || reservationId.slice(0, 16),
+        nombre: buyerName,
+        email: buyerEmail,
+        telefono: buyerPhone || undefined,
+        planInteres: plan.name,
+        rubroONota: qualifierSummary || `Intento con ${paymentMethodId}`,
+        utmSource,
+        utmCampaign,
+        checkoutStage: isPending ? "pending" : "rejected",
+        checkoutReason: reasonText,
+        checkoutAmountClp: authoritativeAmount,
+        checkoutOrderId: attemptOrderId,
+        incrementAttempt: true,
+      }),
+      hashIncr(
+        rk("funnel_counts"),
+        isPending ? "checkout_pending" : "checkout_rejected",
+        1
+      ),
+    ]);
+
+    const adminEmail = process.env.CONTACT_EMAIL?.trim();
+    if (adminEmail) {
+      const rescueUrl = buildCheckoutRescueWhatsAppUrl(lead);
+      const waHtml = rescueUrl.startsWith("https://wa.me/")
+        ? `<p><a href="${esc(rescueUrl)}" style="display:inline-block;padding:10px 16px;background:#D94E1F;color:#fff;text-decoration:none;font-weight:bold;">Rescatar ahora por WhatsApp →</a></p>`
+        : "";
+      await sendTransactionalEmail({
+        to: adminEmail,
+        subject: isPending
+          ? `[PAGO PENDIENTE] ${plan.name} · ${buyerName}`
+          : `[PAGO RECHAZADO] ${plan.name} · ${buyerName}`,
+        idempotencyKey: `zlab-${isPending ? "pending" : "reject"}-${reservationId}`,
+        html: `<p>Un lead llegó hasta el checkout y el pago quedó <strong>${isPending ? "pendiente" : "rechazado"}</strong>:</p>
+<ul>
+  <li><strong>Plan:</strong> ${esc(plan.name)} (${formatClp(authoritativeAmount)})</li>
+  <li><strong>Cliente:</strong> ${esc(buyerName)}</li>
+  <li><strong>Correo:</strong> ${esc(buyerEmail)}</li>
+  <li><strong>WhatsApp:</strong> ${esc(buyerPhone || "No ingresado")}</li>
+  <li><strong>Motivo MP:</strong> ${esc(reasonText)}</li>
+  <li><strong>Orden/Ref:</strong> <code>${esc(attemptOrderId)}</code></li>
+  <li><strong>Contexto:</strong> ${esc(qualifierSummary || "-")}</li>
+</ul>
+${waHtml}
+<p>Revisa el seguimiento completo en <a href="https://zentrelab.vercel.app/admin#checkout-tracker">/admin</a>.</p>`,
+      }).catch(() => {});
+    }
+
     return NextResponse.json(
       {
         ok: false,
@@ -129,16 +191,34 @@ export async function POST(req: NextRequest) {
   }
 
   const orderId = mpResult.orderId || externalRef;
-  const { alreadyCommitted, snapshot } = await commitConfirmedSale({
-    orderId,
-    planId: plan.id,
-    amountClp: authoritativeAmount,
-    buyerEmail,
-    buyerName,
-    status: mpResult.status,
-    reservationId,
-    source: "web",
-  });
+  const [{ alreadyCommitted, snapshot }] = await Promise.all([
+    commitConfirmedSale({
+      orderId,
+      planId: plan.id,
+      amountClp: authoritativeAmount,
+      buyerEmail,
+      buyerName,
+      status: mpResult.status,
+      reservationId,
+      source: "web",
+    }),
+    upsertCheckoutLead({
+      sessionId: checkoutSessionId || orderId.slice(0, 24),
+      nombre: buyerName,
+      email: buyerEmail,
+      telefono: buyerPhone || undefined,
+      planInteres: plan.name,
+      rubroONota: qualifierSummary || `Pago aprobado (${paymentMethodId})`,
+      utmSource,
+      utmCampaign,
+      checkoutStage: "converted",
+      checkoutReason: "Pago aprobado",
+      checkoutAmountClp: authoritativeAmount,
+      checkoutOrderId: orderId,
+      incrementAttempt: true,
+    }),
+    hashIncr(rk("funnel_counts"), "checkout_converted", 1),
+  ]);
 
   if (!alreadyCommitted) {
     const adminEmail = process.env.CONTACT_EMAIL?.trim();
@@ -157,7 +237,7 @@ export async function POST(req: NextRequest) {
           to: adminEmail,
           subject: `[VENTA] ${plan.name} · ${formatClp(authoritativeAmount)} (${orderId})`,
           idempotencyKey: `zlab-admin-${orderId}`,
-          html: `<p>Nueva seña confirmada:</p><ul><li>Plan: ${esc(plan.name)}</li><li>Monto: ${formatClp(authoritativeAmount)}</li><li>Cliente: ${esc(buyerName)} (${esc(buyerEmail)})</li><li>Resumen filtro: ${esc(qualifierSummary || "-")}</li><li>Cupos restantes: ${snapshot.available}/${snapshot.stockCap}</li></ul>`,
+          html: `<p>Nueva seña confirmada:</p><ul><li>Plan: ${esc(plan.name)}</li><li>Monto: ${formatClp(authoritativeAmount)}</li><li>Cliente: ${esc(buyerName)} (${esc(buyerEmail)}${buyerPhone ? ` · WA: ${esc(buyerPhone)}` : ""})</li><li>Resumen filtro: ${esc(qualifierSummary || "-")}</li><li>Cupos restantes: ${snapshot.available}/${snapshot.stockCap}</li></ul>`,
         })
       );
 

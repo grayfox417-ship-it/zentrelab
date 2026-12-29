@@ -6,8 +6,11 @@ import { MEDIA_SLOTS } from "@/config/media";
 import { WhatsAppIcon } from "@/components/SocialIcons";
 import { formatClp } from "@/config/oferta";
 import {
+  CHECKOUT_STAGES,
   LEAD_STATUSES,
+  buildCheckoutRescueWhatsAppUrl,
   buildWhatsAppReplyUrl,
+  type CheckoutStage,
   type CrmLead,
   type LeadStatus,
 } from "@/lib/crm-types";
@@ -54,7 +57,43 @@ interface AdminStatsPayload {
   }>;
   leads?: CrmLead[];
   leadCounts?: Record<LeadStatus, number>;
+  checkoutSummary?: {
+    opened: number;
+    withContact: number;
+    attempts: number;
+    abandoned: number;
+    rejected: number;
+    pending: number;
+    converted: number;
+    conversionRatePct: number;
+  };
 }
+
+const CHECKOUT_STAGE_META: Record<
+  CheckoutStage,
+  { label: string; filterLabel: string; cls: string }
+> = {
+  rejected: {
+    label: "Rechazado",
+    filterLabel: "Rechazados",
+    cls: "bg-[#D94E1F]/15 text-[#8B2B0D] border border-[#D94E1F]/35",
+  },
+  abandoned: {
+    label: "Abandonó",
+    filterLabel: "Abandonaron",
+    cls: "bg-[#111315]/10 text-[#111315] border border-[#111315]/20",
+  },
+  pending: {
+    label: "Pendiente",
+    filterLabel: "Pendientes",
+    cls: "bg-[#C58B3B]/15 text-[#6D4914] border border-[#C58B3B]/40",
+  },
+  converted: {
+    label: "Convertido",
+    filterLabel: "Convertidos",
+    cls: "bg-[#1B4332]/15 text-[#122620] border border-[#1B4332]/35",
+  },
+};
 
 const CHANNEL_BADGE_MAP: Record<CrmLead["origenCanal"], { label: string; cls: string }> = {
   web: { label: "Web", cls: "bg-[#EAE6DC] text-[#111315]" },
@@ -126,6 +165,7 @@ export function AdminDashboard() {
   const [newIp, setNewIp] = useState("");
   const [actionMsg, setActionMsg] = useState("");
   const [statusFilter, setStatusFilter] = useState<"Todos" | LeadStatus>("Todos");
+  const [checkoutFilter, setCheckoutFilter] = useState<"Todos" | CheckoutStage>("Todos");
   const [updatingLeadId, setUpdatingLeadId] = useState<string | null>(null);
 
   const loadStats = useCallback(async () => {
@@ -280,6 +320,21 @@ export function AdminDashboard() {
     new Set(["/", "/marcas-dtc", "/servicios-industriales", ...Object.keys(data.routeViews ?? {})])
   );
   const allLeads = data.leads ?? [];
+  const checkoutLeads = allLeads.filter((lead) => Boolean(lead.checkoutStage));
+  const filteredCheckoutLeads =
+    checkoutFilter === "Todos"
+      ? checkoutLeads
+      : checkoutLeads.filter((lead) => lead.checkoutStage === checkoutFilter);
+  const checkoutSummary = data.checkoutSummary ?? {
+    opened: checkoutLeads.length,
+    withContact: checkoutLeads.length,
+    attempts: checkoutLeads.filter((l) => l.checkoutStage !== "abandoned").length,
+    abandoned: checkoutLeads.filter((l) => l.checkoutStage === "abandoned").length,
+    rejected: checkoutLeads.filter((l) => l.checkoutStage === "rejected").length,
+    pending: checkoutLeads.filter((l) => l.checkoutStage === "pending").length,
+    converted: checkoutLeads.filter((l) => l.checkoutStage === "converted").length,
+    conversionRatePct: 0,
+  };
   const filteredLeads =
     statusFilter === "Todos"
       ? allLeads
@@ -565,6 +620,299 @@ export function AdminDashboard() {
         </section>
       </div>
 
+      {/* Seguimiento de Checkout (abandonos, rechazos, pendientes y conversiones) */}
+      <section
+        id="checkout-tracker"
+        data-checkout-tracker="true"
+        className="mt-8 border border-[#111315] bg-white p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DCD8CE] pb-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-[#D94E1F]">
+              Embudo de Checkout · Rescate de ventas
+            </p>
+            <h2 className="mt-1 font-bricolage text-2xl font-bold">
+              Leads en checkout (conviertan o no)
+            </h2>
+            <p className="mt-0.5 text-xs text-[#111315]/65">
+              Registra automáticamente quién dejó contacto y cerró, quién intentó pagar con rechazo (con motivo exacto de Mercado Pago) y quién convirtió.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-2 border border-[#111315] bg-[#111315] px-3.5 py-2 font-mono text-xs font-semibold text-[#F4F2ED]">
+            <span>Conversión pago:</span>
+            <strong className="text-[#FF8A5C]">{checkoutSummary.conversionRatePct}%</strong>
+          </span>
+        </div>
+
+        {/* Embudo cuantitativo de 5 pasos */}
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {[
+            { label: "Abrieron checkout", value: checkoutSummary.opened, accent: false },
+            { label: "Dejaron datos", value: checkoutSummary.withContact, accent: false },
+            { label: "Intentaron pagar", value: checkoutSummary.attempts, accent: false },
+            {
+              label: "Rechazados / Pend.",
+              value: checkoutSummary.rejected + checkoutSummary.pending,
+              accent: checkoutSummary.rejected + checkoutSummary.pending > 0,
+            },
+            { label: "Convertidos", value: checkoutSummary.converted, accent: false },
+          ].map((step) => (
+            <div
+              key={step.label}
+              className={`border p-3.5 ${
+                step.accent
+                  ? "border-[#D94E1F] bg-[#D94E1F]/10"
+                  : "border-[#DCD8CE] bg-[#F4F2ED]/60"
+              }`}
+            >
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[#111315]/65">
+                {step.label}
+              </p>
+              <p className="mt-1 font-bricolage text-2xl font-bold text-[#111315]">
+                {step.value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Filtros por etapa de checkout */}
+        <div
+          className="mt-4 flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Filtrar leads de checkout"
+        >
+          {(["Todos", ...CHECKOUT_STAGES] as const).map((stage) => {
+            const count =
+              stage === "Todos"
+                ? checkoutLeads.length
+                : stage === "rejected"
+                ? checkoutSummary.rejected
+                : stage === "abandoned"
+                ? checkoutSummary.abandoned
+                : stage === "pending"
+                ? checkoutSummary.pending
+                : checkoutSummary.converted;
+            const label = stage === "Todos" ? "Todos" : CHECKOUT_STAGE_META[stage].filterLabel;
+            const active = checkoutFilter === stage;
+            return (
+              <button
+                key={stage}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-checkout-filter={stage}
+                onClick={() => setCheckoutFilter(stage)}
+                className={`inline-flex min-h-[38px] items-center gap-2 border px-3 font-mono text-xs transition-colors ${
+                  active
+                    ? "border-[#111315] bg-[#111315] text-[#F4F2ED]"
+                    : "border-[#CFC9BC] bg-[#F4F2ED] text-[#111315] hover:border-[#111315]"
+                }`}
+              >
+                <span>{label}</span>
+                <span
+                  className={`px-1.5 py-0.5 text-[10px] font-semibold ${
+                    active ? "bg-[#D94E1F] text-white" : "bg-black/10 text-[#111315]"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {filteredCheckoutLeads.length === 0 ? (
+          <p className="mt-5 border border-dashed border-[#CFC9BC] bg-[#F4F2ED]/60 px-4 py-6 text-center text-xs text-[#111315]/65">
+            Sin registros de checkout en esta vista todavía.
+          </p>
+        ) : (
+          <>
+            {/* Tabla escritorio */}
+            <div className="mt-5 hidden overflow-x-auto md:block">
+              <table className="w-full text-left font-mono text-xs">
+                <thead className="border-b border-[#DCD8CE] text-[10px] uppercase text-[#111315]/60">
+                  <tr>
+                    <th className="py-2 pr-3">Últ. evento</th>
+                    <th className="py-2 pr-3">Lead / Contacto</th>
+                    <th className="py-2 pr-3">Plan / Monto</th>
+                    <th className="py-2 pr-3">Resultado / Motivo</th>
+                    <th className="py-2 pr-3">CRM</th>
+                    <th className="py-2 text-right">Rescate</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EAE6DC]">
+                  {filteredCheckoutLeads.map((lead) => {
+                    const stage = lead.checkoutStage ?? "abandoned";
+                    const meta = CHECKOUT_STAGE_META[stage];
+                    return (
+                      <tr key={lead.id} data-checkout-row={lead.id} className="align-top">
+                        <td className="whitespace-nowrap py-3 pr-3 text-[11px] text-[#111315]/65">
+                          {formatShortDate(lead.updatedAt || lead.createdAt)}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <p className="font-bricolage text-sm font-bold text-[#111315]">
+                            {lead.nombre}
+                          </p>
+                          {lead.email ? (
+                            <p className="mt-0.5 text-[11px] text-[#111315]/75">{lead.email}</p>
+                          ) : null}
+                          {lead.telefono ? (
+                            <p className="mt-0.5 text-[11px] font-semibold text-[#111315]">
+                              WA: {lead.telefono}
+                            </p>
+                          ) : null}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <p className="font-semibold text-[#111315]">{lead.planInteres}</p>
+                          {lead.checkoutAmountClp ? (
+                            <p className="mt-0.5 text-[11px] text-[#111315]/70">
+                              {formatClp(lead.checkoutAmountClp)}
+                              {lead.checkoutAttempts ? ` · ${lead.checkoutAttempts} int.` : ""}
+                            </p>
+                          ) : null}
+                        </td>
+                        <td className="max-w-[260px] py-3 pr-3">
+                          <span
+                            className={`inline-block whitespace-nowrap px-2 py-0.5 text-[10px] font-semibold uppercase ${meta.cls}`}
+                          >
+                            {meta.label}
+                          </span>
+                          {lead.checkoutReason ? (
+                            <p className="mt-1 text-[11px] leading-snug text-[#111315]/75">
+                              {lead.checkoutReason}
+                            </p>
+                          ) : null}
+                          {lead.checkoutOrderId ? (
+                            <p className="mt-0.5 text-[10px] text-[#111315]/50">
+                              Ref: {lead.checkoutOrderId}
+                            </p>
+                          ) : null}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <select
+                            aria-label={`Estado CRM checkout de ${lead.nombre}`}
+                            value={lead.estado}
+                            disabled={updatingLeadId === lead.id}
+                            onChange={(e) =>
+                              handleLeadStatusChange(lead.id, e.target.value as LeadStatus)
+                            }
+                            className="h-9 border border-[#CFC9BC] bg-[#F4F2ED] px-2 font-mono text-xs focus:border-[#111315] focus:outline-none disabled:opacity-50"
+                          >
+                            {LEAD_STATUSES.map((st) => (
+                              <option key={st} value={st}>
+                                {st}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="whitespace-nowrap py-3 text-right">
+                          <a
+                            href={buildCheckoutRescueWhatsAppUrl(lead)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex min-h-[36px] items-center gap-1.5 px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F4F2ED] transition-colors ${
+                              stage === "converted"
+                                ? "bg-[#111315] hover:bg-[#1B4332]"
+                                : "bg-[#D94E1F] hover:bg-[#B83E16]"
+                            }`}
+                          >
+                            <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+                            <span>{stage === "converted" ? "Escribir" : "Rescatar"}</span>
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Tarjetas móvil (0 overflow en 375px) */}
+            <div className="mt-5 space-y-3 md:hidden">
+              {filteredCheckoutLeads.map((lead) => {
+                const stage = lead.checkoutStage ?? "abandoned";
+                const meta = CHECKOUT_STAGE_META[stage];
+                return (
+                  <article
+                    key={lead.id}
+                    data-checkout-row-mobile={lead.id}
+                    className="space-y-2.5 border border-[#CFC9BC] bg-[#F4F2ED]/50 p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bricolage text-base font-bold text-[#111315]">
+                          {lead.nombre}
+                        </p>
+                        {lead.email ? (
+                          <p className="break-all font-mono text-[11px] text-[#111315]/75">
+                            {lead.email}
+                          </p>
+                        ) : null}
+                        {lead.telefono ? (
+                          <p className="font-mono text-[11px] font-semibold text-[#111315]">
+                            WA: {lead.telefono}
+                          </p>
+                        ) : null}
+                      </div>
+                      <span
+                        className={`shrink-0 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${meta.cls}`}
+                      >
+                        {meta.label}
+                      </span>
+                    </div>
+
+                    <div className="border-t border-[#DCD8CE] pt-2 text-xs">
+                      <p className="font-semibold text-[#111315]">
+                        {lead.planInteres}
+                        {lead.checkoutAmountClp ? ` · ${formatClp(lead.checkoutAmountClp)}` : ""}
+                      </p>
+                      {lead.checkoutReason ? (
+                        <p className="mt-1 text-[#111315]/80">{lead.checkoutReason}</p>
+                      ) : null}
+                      <p className="mt-1 font-mono text-[10px] text-[#111315]/55">
+                        {formatShortDate(lead.updatedAt || lead.createdAt)}
+                        {lead.checkoutAttempts ? ` · ${lead.checkoutAttempts} intento(s)` : ""}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-2 pt-1">
+                      <select
+                        aria-label={`Estado móvil checkout de ${lead.nombre}`}
+                        value={lead.estado}
+                        disabled={updatingLeadId === lead.id}
+                        onChange={(e) =>
+                          handleLeadStatusChange(lead.id, e.target.value as LeadStatus)
+                        }
+                        className="h-10 w-full border border-[#CFC9BC] bg-white px-2.5 font-mono text-xs"
+                      >
+                        {LEAD_STATUSES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                      <a
+                        href={buildCheckoutRescueWhatsAppUrl(lead)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`inline-flex min-h-[42px] w-full items-center justify-center gap-2 px-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F4F2ED] ${
+                          stage === "converted"
+                            ? "bg-[#111315] hover:bg-[#1B4332]"
+                            : "bg-[#D94E1F] hover:bg-[#B83E16]"
+                        }`}
+                      >
+                        <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                        <span>{stage === "converted" ? "Escribir por WhatsApp" : "Rescatar por WhatsApp"}</span>
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </section>
+
       {/* Mini-CRM Comercial (ancho completo, responsive) */}
       <section
         id="mini-crm"
@@ -687,11 +1035,20 @@ export function AdminDashboard() {
                           ) : null}
                         </td>
                         <td className="py-3 pr-3">
-                          <span
-                            className={`inline-block whitespace-nowrap px-2 py-0.5 text-[10px] font-semibold uppercase ${badge.cls}`}
-                          >
-                            {badge.label}
-                          </span>
+                          <div className="flex flex-wrap gap-1">
+                            <span
+                              className={`inline-block whitespace-nowrap px-2 py-0.5 text-[10px] font-semibold uppercase ${badge.cls}`}
+                            >
+                              {badge.label}
+                            </span>
+                            {lead.checkoutStage ? (
+                              <span
+                                className={`inline-block whitespace-nowrap px-2 py-0.5 text-[10px] font-semibold uppercase ${CHECKOUT_STAGE_META[lead.checkoutStage].cls}`}
+                              >
+                                {CHECKOUT_STAGE_META[lead.checkoutStage].label}
+                              </span>
+                            ) : null}
+                          </div>
                           {utmLabel ? (
                             <p className="mt-1 text-[10px] text-[#111315]/60">
                               UTM: {utmLabel}

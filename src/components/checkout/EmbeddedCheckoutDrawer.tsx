@@ -77,6 +77,18 @@ export function EmbeddedCheckoutDrawer({
 
   const mpInstanceRef = useRef<InstanceType<NonNullable<Window["MercadoPago"]>> | null>(null);
   const mountedRef = useRef(false);
+  const sessionIdRef = useRef<string>("");
+  const lastDraftSigRef = useRef<string>("");
+  const completedRef = useRef<boolean>(false);
+
+  const generateSessionId = () => {
+    try {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+      }
+    } catch {}
+    return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  };
 
   useEffect(() => {
     if (open && planId) {
@@ -90,11 +102,66 @@ export function EmbeddedCheckoutDrawer({
     activePlan && activePlan.id !== "masivo" && cfg?.mpConfigured && cfg?.founderOpen
   );
 
+  const persistCheckoutDraft = (reason: string, useBeacon = false) => {
+    if (completedRef.current || !activePlan) return;
+    const cleanEmail = buyerEmail.trim();
+    const cleanPhone = buyerPhone.trim();
+    const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
+    const hasPhone = cleanPhone.replace(/[^0-9]/g, "").length >= 8;
+    if (!hasEmail && !hasPhone) return;
+
+    const sig = `${sessionIdRef.current}|${activePlan.id}|${buyerName.trim()}|${cleanEmail}|${cleanPhone}|${reason}`;
+    if (sig === lastDraftSigRef.current) return;
+    lastDraftSigRef.current = sig;
+
+    const currentUtms = captureAndGetUtms();
+    const payload = JSON.stringify({
+      sessionId: sessionIdRef.current,
+      planId: activePlan.id,
+      planInteres: activePlan.name,
+      nombre: buyerName.trim() || "Prospecto checkout",
+      email: cleanEmail,
+      telefono: cleanPhone,
+      rubroONota: [business.trim(), qualifierSummary.trim()].filter(Boolean).join(" · "),
+      utmSource: currentUtms.utmSource,
+      utmCampaign: currentUtms.utmCampaign,
+      reason,
+    });
+
+    if (useBeacon && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      try {
+        const blob = new Blob([payload], { type: "application/json" });
+        navigator.sendBeacon("/api/checkout-leads", blob);
+        return;
+      } catch {}
+    }
+
+    fetch("/api/checkout-leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  };
+
   useEffect(() => {
     if (!open) return;
+    sessionIdRef.current = generateSessionId();
+    lastDraftSigRef.current = "";
+    completedRef.current = false;
     setScopeAccepted(false);
     setFeedback(null);
     setUtms(captureAndGetUtms());
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: "funnel",
+        stage: "checkout_open",
+        route: typeof window !== "undefined" ? window.location.pathname : "/",
+      }),
+      keepalive: true,
+    }).catch(() => {});
     fetch("/api/checkout-config", { cache: "no-store" })
       .then((r) => r.json())
       .then((data: CheckoutConfigState) => setCfg(data))
@@ -197,6 +264,7 @@ export function EmbeddedCheckoutDrawer({
 
     try {
       if (isDirectPayPlan && mpInstanceRef.current) {
+        const currentUtms = captureAndGetUtms();
         const rutClean = buyerRut.replace(/[^0-9kK]/g, "").toUpperCase();
         const tokenResp = await mpInstanceRef.current.fields.createCardToken({
           cardholderName: buyerName,
@@ -216,8 +284,12 @@ export function EmbeddedCheckoutDrawer({
             installments: Number(installments) || 1,
             buyerName,
             buyerEmail,
+            buyerPhone,
             buyerRut,
             qualifierSummary,
+            checkoutSessionId: sessionIdRef.current,
+            utmSource: currentUtms.utmSource,
+            utmCampaign: currentUtms.utmCampaign,
           }),
         });
 
@@ -229,11 +301,13 @@ export function EmbeddedCheckoutDrawer({
         };
 
         if (json.ok) {
+          completedRef.current = true;
           onClose();
           router.push(`/ok?plan=${activePlan.id}&order=${encodeURIComponent(json.orderId ?? "")}`);
           return;
         }
         if (json.pending) {
+          completedRef.current = true;
           onClose();
           router.push(`/pend?plan=${activePlan.id}&order=${encodeURIComponent(json.orderId ?? "")}`);
           return;
@@ -266,6 +340,7 @@ export function EmbeddedCheckoutDrawer({
       });
       const leadJson = (await leadRes.json()) as { ok?: boolean; message?: string; error?: string };
       if (leadJson.ok) {
+        completedRef.current = true;
         setFeedback({
           kind: "ok",
           text: leadJson.message || "Solicitud recibida. Te contactaremos en menos de 24 h hábiles.",
@@ -301,10 +376,15 @@ export function EmbeddedCheckoutDrawer({
     return `/wa?${params.toString()}`;
   })();
 
+  const handleDrawerClose = () => {
+    persistCheckoutDraft("Cerró el checkout sin completar el pago", true);
+    onClose();
+  };
+
   return (
     <NativeDrawer
       open={open && Boolean(activePlan)}
-      onClose={onClose}
+      onClose={handleDrawerClose}
       title={activePlan ? `Reserva · ${activePlan.name}` : "Reserva"}
       subtitle={
         activePlan
@@ -447,6 +527,7 @@ export function EmbeddedCheckoutDrawer({
                 required
                 value={buyerName}
                 onChange={(e) => setBuyerName(e.target.value)}
+                onBlur={() => persistCheckoutDraft("Dejó datos en checkout sin completar pago")}
                 placeholder="Ej. Carolina Pérez"
                 className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
               />
@@ -464,10 +545,52 @@ export function EmbeddedCheckoutDrawer({
                 required
                 value={buyerEmail}
                 onChange={(e) => setBuyerEmail(e.target.value)}
+                onBlur={() => persistCheckoutDraft("Dejó datos en checkout sin completar pago")}
                 placeholder="nombre@empresa.cl"
                 className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
               />
             </div>
+            <div className={isDirectPayPlan ? "sm:col-span-2" : ""}>
+              <label
+                htmlFor="chk-phone"
+                className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
+              >
+                WhatsApp / teléfono{" "}
+                {isDirectPayPlan ? (
+                  <span className="font-normal normal-case tracking-normal text-[#111315]/55">
+                    (opcional · para coordinar o ayudarte si falla el pago)
+                  </span>
+                ) : null}
+              </label>
+              <input
+                id="chk-phone"
+                type="tel"
+                value={buyerPhone}
+                onChange={(e) => setBuyerPhone(e.target.value)}
+                onBlur={() => persistCheckoutDraft("Dejó datos en checkout sin completar pago")}
+                placeholder="+56 9 1234 5678"
+                className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
+              />
+            </div>
+            {!isDirectPayPlan ? (
+              <div>
+                <label
+                  htmlFor="chk-biz"
+                  className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
+                >
+                  Marca o empresa
+                </label>
+                <input
+                  id="chk-biz"
+                  type="text"
+                  value={business}
+                  onChange={(e) => setBusiness(e.target.value)}
+                  onBlur={() => persistCheckoutDraft("Dejó datos en checkout sin completar pago")}
+                  placeholder="Nombre comercial"
+                  className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
+                />
+              </div>
+            ) : null}
           </div>
 
           {isDirectPayPlan ? (
@@ -550,47 +673,11 @@ export function EmbeddedCheckoutDrawer({
                 </div>
               </div>
             </div>
-          ) : (
-            <div className="grid gap-3.5 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="chk-phone"
-                  className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
-                >
-                  WhatsApp / teléfono
-                </label>
-                <input
-                  id="chk-phone"
-                  type="tel"
-                  value={buyerPhone}
-                  onChange={(e) => setBuyerPhone(e.target.value)}
-                  placeholder="+56 9 1234 5678"
-                  className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="chk-biz"
-                  className="mb-1.5 block font-mono text-xs font-semibold uppercase tracking-wider text-[#111315]/85"
-                >
-                  Marca o empresa
-                </label>
-                <input
-                  id="chk-biz"
-                  type="text"
-                  value={business}
-                  onChange={(e) => setBusiness(e.target.value)}
-                  placeholder="Nombre comercial"
-                  className="h-12 w-full border border-[#CFC9BC] bg-white px-3.5 text-[15px] font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:outline-none"
-                />
-              </div>
-              {activePlan.id !== "masivo" && cfg && !cfg.mpConfigured ? (
-                <p className="sm:col-span-2 border border-[#D94E1F]/30 bg-[#D94E1F]/10 px-3.5 py-2.5 text-sm text-[#7D280C]">
-                  Reserva asistida: déjanos tus datos y coordinamos tu cupo directamente contigo.
-                </p>
-              ) : null}
-            </div>
-          )}
+          ) : activePlan.id !== "masivo" && cfg && !cfg.mpConfigured ? (
+            <p className="border border-[#D94E1F]/30 bg-[#D94E1F]/10 px-3.5 py-2.5 text-sm text-[#7D280C]">
+              Reserva asistida: déjanos tus datos y coordinamos tu cupo directamente contigo.
+            </p>
+          ) : null}
 
           <ScopeCheckbox
             id="scope-checkout-drawer"

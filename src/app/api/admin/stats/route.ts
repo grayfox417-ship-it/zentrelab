@@ -53,6 +53,33 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  const checkoutLeads = leads.filter((l) => Boolean(l.checkoutStage));
+  const checkoutAbandoned = checkoutLeads.filter((l) => l.checkoutStage === "abandoned").length;
+  const checkoutRejected = checkoutLeads.filter((l) => l.checkoutStage === "rejected").length;
+  const checkoutPending = checkoutLeads.filter((l) => l.checkoutStage === "pending").length;
+  const checkoutConverted = checkoutLeads.filter((l) => l.checkoutStage === "converted").length;
+  const checkoutOpened = Math.max(
+    Number(funnelCounts.checkout_open ?? 0),
+    checkoutLeads.length
+  );
+  const checkoutAttempts = Math.max(
+    Number(funnelCounts.checkout_attempt ?? 0),
+    checkoutRejected + checkoutPending + checkoutConverted
+  );
+  const checkoutSummary = {
+    opened: checkoutOpened,
+    withContact: checkoutLeads.length,
+    attempts: checkoutAttempts,
+    abandoned: checkoutAbandoned,
+    rejected: checkoutRejected,
+    pending: checkoutPending,
+    converted: checkoutConverted,
+    conversionRatePct:
+      checkoutAttempts > 0
+        ? Math.round((checkoutConverted / checkoutAttempts) * 100)
+        : 0,
+  };
+
   const clicks = rawClicks
     .map((item) => {
       try {
@@ -84,5 +111,6 @@ export async function GET(req: NextRequest) {
     orders,
     leads,
     leadCounts,
+    checkoutSummary,
   });
 }

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { formatClp, getPlanById, isValidPlanId } from "@/config/oferta";
+import { markCheckoutLeadConvertedByOrderOrEmail } from "@/lib/crm";
 import { verifyMpWebhookSignature } from "@/lib/mp";
+import { hashIncr, rk } from "@/lib/redis";
 import { sendTransactionalEmail } from "@/lib/resend";
 import { commitConfirmedSale } from "@/lib/stock";
 
@@ -87,7 +89,16 @@ export async function POST(req: NextRequest) {
       source: "webhook",
     });
 
+    await markCheckoutLeadConvertedByOrderOrEmail({
+      orderId: canonicalOrderId,
+      email: buyerEmail || undefined,
+      buyerName,
+      planName: plan.name,
+      amountClp: effectiveAmount,
+    });
+
     if (!alreadyCommitted) {
+      await hashIncr(rk("funnel_counts"), "checkout_converted", 1);
       const tasks: Promise<unknown>[] = [];
       const adminEmail = process.env.CONTACT_EMAIL?.trim();
       if (adminEmail) {
