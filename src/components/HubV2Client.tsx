@@ -45,11 +45,11 @@ const PLAN_PREVIEWS: Record<PlanId, string> = {
 const FEATURED_WORKS: FeaturedWorkItem[] = [
   {
     id: "fwp-24b",
-    prefix: "fwp-24b",
-    suffix: "DTC",
+    prefix: "FWP-24B",
+    suffix: "E-commerce",
     href: SITE_CONFIG.demoUrls.fwp24b,
     imageSrc: "/media/demo-fwp24b-poster.webp",
-    imageAlt: "fwp-24b tienda directa Zentrelab",
+    imageAlt: "FWP-24B tienda e-commerce Zentrelab",
     external: true,
   },
   {
