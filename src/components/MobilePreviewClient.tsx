@@ -1268,19 +1268,25 @@ export function MobilePreviewClient({
         headerClassName="border-b border-[#DCD8CE] bg-[#EAE6DC]"
         closeButtonClassName="border-[#111315] text-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED]"
       >
-        <div className="space-y-4">
-          <div className="relative aspect-[5/4] w-full overflow-hidden border border-[#CFC9BC] bg-[#111315]">
+        <div className="space-y-3.5">
+          <div className="relative aspect-[16/10] w-full overflow-hidden border border-[#CFC9BC] bg-[#111315]">
             <Image
               src="/media/about-manifesto-v2.webp"
               alt="Fundador de Zentrelab"
               fill
               sizes="(min-width: 640px) 420px, 92vw"
-              className="object-cover object-[50%_22%]"
+              className="object-cover object-[50%_20%]"
             />
           </div>
-          <div data-manifesto-pillars="true" className="space-y-2.5">
-            <h3 className="font-bricolage text-lg font-bold text-[#111315]">
-              Los cuatro pilares de Zentrelab
+          <p
+            data-m-manifesto-quote
+            className="border-l-[3px] border-[#D94E1F] pl-3 text-justify font-bricolage text-[13.5px] font-medium leading-snug text-[#111315]"
+          >
+            “{LAB_IDENTITY.manifesto}”
+          </p>
+          <div data-manifesto-pillars="true" className="space-y-2">
+            <h3 className="font-bricolage text-base font-bold text-[#111315]">
+              Los 4 pilares · Compromiso real
             </h3>
             {LAB_IDENTITY.pillars.map((pillar) => (
               <div
@@ -1288,17 +1294,31 @@ export function MobilePreviewClient({
                 className="flex items-start gap-3 border border-[#CFC9BC] bg-white p-3"
               >
                 <PillarIcon id={pillar.id} />
-                <div className="min-w-0">
-                  <p className="font-bricolage text-sm font-bold text-[#111315]">
-                    {pillar.code} · {pillar.title}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#111315]/75">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <p className="font-bricolage text-sm font-bold text-[#111315]">
+                      {pillar.code} · {pillar.title}
+                    </p>
+                    {pillar.tag ? (
+                      <span className="border border-[#DCD8CE] bg-[#F4F2ED] px-1.5 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-wider text-[#D94E1F]">
+                        {pillar.tag}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-0.5 text-xs leading-snug text-[#111315]/75">
                     {pillar.description}
                   </p>
                 </div>
               </div>
             ))}
           </div>
+          <a
+            href="#m-planes"
+            onClick={() => setManifestoOpen(false)}
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#D94E1F] px-4 font-mono text-xs font-semibold uppercase tracking-wider text-white"
+          >
+            Ver planes →
+          </a>
         </div>
       </NativeDrawer>
 

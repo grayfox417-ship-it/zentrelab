@@ -148,6 +148,7 @@ export interface LabPillar {
   code: string;
   title: string;
   description: string;
+  tag?: string;
 }
 
 /**
@@ -225,31 +226,39 @@ export const LAB_IDENTITY = {
     },
   },
   manifesto:
-    "Zentrelab crea páginas web claras y rápidas para emprendedores y empresas que quieren vender más sin enredos técnicos ni pagos mensuales inflados. Desde sitios directos para pocos productos hasta tiendas amplias con respuestas automáticas, todo queda ordenado para que cada visita pueda convertirse en un cliente real.",
+    "Construimos sistemas web rápidos, claros y 100% a tu nombre: menos arriendos eternos, más clientes cerrando directo desde su celular.",
   pillars: [
     {
       id: "eficiencia",
       code: "01",
       title: "Eficiencia económica",
-      description: "Menos costos recurrentes y una inversión inicial definida.",
+      description:
+        "Inversión definida con IVA incluido y 2 rondas de ajustes, sin arriendos de plataforma.",
+      tag: "Precio cerrado",
     },
     {
       id: "velocidad",
       code: "02",
       title: "Velocidad",
-      description: "Desarrollo ágil y experiencia optimizada para dispositivos móviles.",
+      description:
+        "Abre al instante desde Instagram, TikTok, Facebook o Google para no perder visitas en celular.",
+      tag: "Móvil primero",
     },
     {
       id: "automatizacion",
       code: "03",
       title: "Automatización",
-      description: "Pagos, filtros, notificaciones y procesos comerciales conectados.",
+      description:
+        "Pagos, filtro WhatsApp, agenda y Mini-CRM conectados para convertir sin perseguir leads.",
+      tag: "Sistema conectado",
     },
     {
       id: "autonomia",
       code: "04",
       title: "Autonomía",
-      description: "El cliente conserva la titularidad y administración de sus activos digitales.",
+      description:
+        "Dominio, cuentas y cobros quedan a tu nombre, con recomendación honesta según tu escala.",
+      tag: "100% tuyo",
     },
   ] as readonly LabPillar[],
   nodes: [

@@ -815,7 +815,10 @@ export function AboutLabSection({
                   </figcaption>
                 </figure>
 
-                <p className="border-l-[3px] border-[#D94E1F] pl-4 font-bricolage text-[15px] font-medium leading-relaxed text-[#111315]">
+                <p
+                  data-manifesto-quote
+                  className="border-l-[3px] border-[#D94E1F] pl-4 text-justify font-bricolage text-[15px] font-medium leading-relaxed text-[#111315]"
+                >
                   “{LAB_IDENTITY.manifesto}”
                 </p>
               </div>
@@ -837,73 +840,67 @@ export function AboutLabSection({
               </div>
             </div>
 
-            {/* Columna derecha: 4 pilares (2x2) + 4 compromisos (2x2) + CTA */}
-            <div className="flex flex-col justify-between gap-4 lg:col-span-7">
-              <div className="space-y-4">
-                <div className="space-y-2.5" data-manifesto-pillars="true">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-bricolage text-lg font-bold tracking-tight text-[#111315]">
-                      Los cuatro pilares de Zentrelab
-                    </h3>
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D94E1F]">
-                      01 · Fundamentos
-                    </span>
-                  </div>
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    {LAB_IDENTITY.pillars.map((pillar) => (
-                      <div
-                        key={pillar.id}
-                        className="flex items-start gap-3 border border-[#CFC9BC] bg-white p-3 transition-colors hover:border-[#111315]"
-                      >
+            {/* Columna derecha: 4 pilares fusionados con compromisos de entrega (0 scroll, z-vault hover) */}
+            <div className="flex flex-col justify-between gap-5 lg:col-span-7">
+              <div className="space-y-3.5" data-manifesto-pillars="true">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="font-bricolage text-xl font-bold tracking-tight text-[#111315]">
+                    Los 4 pilares · Compromiso real
+                  </h3>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D94E1F]">
+                    Sin letra chica
+                  </span>
+                </div>
+                <div className="group/pillars grid gap-3 sm:grid-cols-2">
+                  {LAB_IDENTITY.pillars.map((pillar) => (
+                    <article
+                      key={pillar.id}
+                      className="group/pcard relative flex flex-col justify-between gap-3 overflow-hidden border border-[#CFC9BC] bg-white p-4 transition-[transform,opacity,background-color,border-color,color] duration-300 ease-[cubic-bezier(0.5,0,0,1)] hover:-translate-y-0.5 hover:border-[#111315] hover:bg-[#111315] hover:text-[#F4F2ED] group-hover/pillars:opacity-60 hover:!opacity-100 motion-reduce:transform-none motion-reduce:transition-none"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-[#D94E1F] transition-transform duration-300 ease-out group-hover/pcard:scale-x-100 motion-reduce:transition-none"
+                      />
+                      <div className="flex items-start gap-3">
                         <PillarIcon id={pillar.id} />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="font-mono text-[10px] font-semibold text-[#D94E1F]">
-                              {pillar.code}
-                            </span>
-                            <h4 className="font-bricolage text-[14px] font-bold leading-snug text-[#111315]">
-                              {pillar.title}
-                            </h4>
-                          </div>
-                          <p className="mt-0.5 text-xs leading-snug text-[#111315]/75">
-                            {pillar.description}
-                          </p>
+                          <span className="font-mono text-[10px] font-semibold text-[#D94E1F] transition-colors group-hover/pcard:text-[#FF8A5C]">
+                            {pillar.code}
+                          </span>
+                          <h4 className="font-bricolage text-[15px] font-bold leading-tight text-[#111315] transition-colors group-hover/pcard:text-white">
+                            {pillar.title}
+                          </h4>
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#111315]/55">
-                    02 · Compromiso de entrega
-                  </p>
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    {LAB_IDENTITY.engineeringPrinciples.map((principle) => (
-                      <div
-                        key={principle.code}
-                        className="border border-[#CFC9BC] bg-white/80 px-3.5 py-2.5"
-                      >
-                        <p className="font-mono text-[10px] font-semibold text-[#D94E1F]">
-                          {principle.code} · {principle.title}
-                        </p>
-                        <p className="mt-0.5 text-xs leading-snug text-[#111315]/75">
-                          {principle.detail}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                      <p className="text-[13px] leading-snug text-[#111315]/75 transition-colors group-hover/pcard:text-white/80">
+                        {pillar.description}
+                      </p>
+                      {pillar.tag ? (
+                        <span className="w-fit border border-[#DCD8CE] bg-[#F4F2ED] px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[#111315]/75 transition-colors group-hover/pcard:border-white/20 group-hover/pcard:bg-white/10 group-hover/pcard:text-[#FF8A5C]">
+                          {pillar.tag}
+                        </span>
+                      ) : null}
+                    </article>
+                  ))}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCD8CE] pt-3.5">
-                <p className="font-mono text-[11px] text-[#111315]/65">
-                  Alcance cerrado · 2 rondas de ajustes · 100% a tu nombre
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 border border-[#111315] bg-[#111315] px-4 py-3 text-[#F4F2ED]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10.5px] uppercase tracking-wider text-white/80">
+                  <span>
+                    <strong className="text-[#FF8A5C]">10–30 días</strong> entrega
+                  </span>
+                  <span>
+                    <strong className="text-[#FF8A5C]">2 rondas</strong> ajustes
+                  </span>
+                  <span>
+                    <strong className="text-[#FF8A5C]">100%</strong> a tu nombre
+                  </span>
+                </div>
                 <a
                   href="#planes"
                   onClick={() => setDrawerOpen(false)}
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
+                  className="inline-flex min-h-[40px] items-center rounded-full bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#B83E16]"
                 >
                   Ver planes →
                 </a>
