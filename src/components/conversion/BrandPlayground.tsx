@@ -313,12 +313,12 @@ export function BrandPlayground({ variant, onApplyStyle }: BrandPlaygroundProps)
             className="h-11 w-full rounded-xl border border-[#CFC9BC] bg-[#F4F2ED]/60 px-3.5 text-sm font-medium text-[#111315] placeholder:text-[#111315]/45 focus:border-[#111315] focus:bg-white focus:outline-none"
           />
 
-          {/* 10 tipografías deslizables */}
+          {/* 10 tipografías visibles en grilla táctil sin scrollbar */}
           <div>
             <p className="mb-1.5 font-mono text-[9.5px] uppercase tracking-wider text-[#111315]/60">
               10 tipografías ({activeFont.name} · {activeFont.vibe})
             </p>
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
+            <div className="flex flex-wrap gap-1.5">
               {PLAYGROUND_FONTS.map((f, idx) => {
                 const active = idx === fontIdx;
                 return (
@@ -332,7 +332,9 @@ export function BrandPlayground({ variant, onApplyStyle }: BrandPlaygroundProps)
                       setPulseKey((k) => k + 1);
                     }}
                     style={{ fontFamily: `${f.fontVar}, sans-serif` }}
-                    className={`min-h-[36px] shrink-0 rounded-lg border px-2.5 text-xs transition-colors ${
+                    className={`min-h-[36px] rounded-lg border px-2.5 transition-colors ${
+                      f.id === "press-start" ? "text-[10px]" : "text-xs"
+                    } ${
                       active
                         ? "border-[#D94E1F] bg-[#111315] text-[#F4F2ED]"
                         : "border-[#CFC9BC] bg-[#F4F2ED]/50 text-[#111315]"
@@ -345,12 +347,24 @@ export function BrandPlayground({ variant, onApplyStyle }: BrandPlaygroundProps)
             </div>
           </div>
 
-          {/* Swatches de Fondo y Acento */}
+          {/* Swatches de Fondo y Acento + selector de color libre */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <p className="mb-1.5 font-mono text-[9.5px] uppercase tracking-wider text-[#111315]/60">
-                Fondo
-              </p>
+              <div className="mb-1.5 flex items-center justify-between gap-1">
+                <p className="font-mono text-[9.5px] uppercase tracking-wider text-[#111315]/60">
+                  Fondo
+                </p>
+                <label className="inline-flex cursor-pointer items-center gap-1 font-mono text-[9px] uppercase text-[#D94E1F]">
+                  <span>Libre</span>
+                  <input
+                    type="color"
+                    aria-label="Elegir color de fondo personalizado"
+                    value={bgHex}
+                    onChange={(e) => setBgHex(e.target.value.toUpperCase())}
+                    className="h-4 w-4 cursor-pointer border-0 bg-transparent p-0"
+                  />
+                </label>
+              </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 {PLAYGROUND_BG_COLORS.map((c) => (
                   <button
@@ -369,9 +383,21 @@ export function BrandPlayground({ variant, onApplyStyle }: BrandPlaygroundProps)
               </div>
             </div>
             <div>
-              <p className="mb-1.5 font-mono text-[9.5px] uppercase tracking-wider text-[#111315]/60">
-                Acento / botón
-              </p>
+              <div className="mb-1.5 flex items-center justify-between gap-1">
+                <p className="font-mono text-[9.5px] uppercase tracking-wider text-[#111315]/60">
+                  Acento
+                </p>
+                <label className="inline-flex cursor-pointer items-center gap-1 font-mono text-[9px] uppercase text-[#D94E1F]">
+                  <span>Libre</span>
+                  <input
+                    type="color"
+                    aria-label="Elegir color de acento personalizado"
+                    value={accentHex}
+                    onChange={(e) => setAccentHex(e.target.value.toUpperCase())}
+                    className="h-4 w-4 cursor-pointer border-0 bg-transparent p-0"
+                  />
+                </label>
+              </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 {PLAYGROUND_ACCENT_COLORS.map((c) => (
                   <button

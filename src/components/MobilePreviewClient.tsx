@@ -880,9 +880,11 @@ export function MobilePreviewClient({
               Tu marca, sin plantillas.
             </h2>
 
-            <div className="mt-3 flex snap-x gap-2 overflow-x-auto pb-1">
+            <div className="mt-3 grid grid-cols-2 gap-2">
               {VAULT_STYLES.map((style) => {
                 const selected = style.id === activeStyle.id;
+                const chipAnim =
+                  style.motionKind === "glitch" ? "style-anim-glitch" : "style-anim-morph";
                 return (
                   <button
                     key={style.id}
@@ -890,31 +892,42 @@ export function MobilePreviewClient({
                     aria-pressed={selected}
                     data-m-style={style.id}
                     onClick={() => setSelectedStyleId(style.id)}
-                    className={`inline-flex min-h-[40px] shrink-0 snap-start items-center gap-2 rounded-full border px-3 transition-colors ${
+                    className={`flex min-h-[68px] flex-col justify-between gap-1.5 rounded-xl border p-2.5 text-left transition-colors ${
                       selected
-                        ? "border-[#111315] bg-[#111315] text-[#F4F2ED]"
+                        ? "border-[#111315] border-t-2 border-t-[#D94E1F] bg-[#111315] text-[#F4F2ED]"
                         : "border-[#CFC9BC] bg-white text-[#111315]"
                     }`}
                   >
-                    <span className="flex gap-0.5" aria-hidden="true">
-                      {style.swatches.slice(0, 3).map((hex) => (
-                        <span
-                          key={hex}
-                          className="h-3 w-3 rounded-full border border-black/15"
-                          style={{ backgroundColor: hex }}
-                        />
-                      ))}
-                    </span>
+                    <div className="flex w-full items-center justify-between gap-1">
+                      <span
+                        key={selected ? `${style.id}-chip-on` : `${style.id}-chip-off`}
+                        style={
+                          selected ? { fontFamily: `${style.fontVar}, sans-serif` } : undefined
+                        }
+                        className={`truncate text-[12px] font-bold leading-tight ${
+                          selected ? chipAnim : "font-bricolage"
+                        }`}
+                      >
+                        {style.name}
+                      </span>
+                      <span className="flex shrink-0 gap-0.5" aria-hidden="true">
+                        {style.swatches.map((hex) => (
+                          <span
+                            key={hex}
+                            className={`h-2.5 w-2.5 rounded-full border ${
+                              selected ? "border-white/30" : "border-black/15"
+                            }`}
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </span>
+                    </div>
                     <span
-                      key={selected ? `${style.id}-chip-on` : `${style.id}-chip-off`}
-                      style={
-                        selected ? { fontFamily: `${style.fontVar}, sans-serif` } : undefined
-                      }
-                      className={`whitespace-nowrap text-[11px] font-semibold ${
-                        selected ? activeMotionClass : ""
+                      className={`truncate font-mono text-[9px] uppercase tracking-wider ${
+                        selected ? "text-[#FF8A5C]" : "text-[#D94E1F]"
                       }`}
                     >
-                      {style.name}
+                      {style.fontLabel}
                     </span>
                   </button>
                 );
@@ -931,10 +944,10 @@ export function MobilePreviewClient({
               className="mt-2.5 overflow-hidden rounded-2xl border p-4 transition-colors duration-300 motion-reduce:transition-none"
             >
               <p
-                className="font-mono text-[10px] uppercase tracking-wider"
+                className="truncate font-mono text-[9.5px] uppercase tracking-wider"
                 style={{ color: previewMuted }}
               >
-                {activeStyle.name} · {activeStyle.idealFor}
+                {activeStyle.name} · {activeStyle.fontLabel}
               </p>
               <p
                 key={activeStyle.id}
