@@ -718,7 +718,7 @@ export function HubV2Client() {
                         +
                       </span>
                     </summary>
-                    <p className="mt-3 pr-8 text-base leading-relaxed text-[#111315]/75">
+                    <p className="mt-3 pr-8 text-justify text-base leading-relaxed text-[#111315]/75">
                       {faq.answer}
                     </p>
                   </details>

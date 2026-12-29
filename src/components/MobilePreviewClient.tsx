@@ -1139,7 +1139,7 @@ export function MobilePreviewClient({
                         +
                       </span>
                     </summary>
-                    <p className="mt-2 pb-1 text-xs leading-relaxed text-[#111315]/75">
+                    <p className="mt-2 pb-1 text-justify text-xs leading-relaxed text-[#111315]/75">
                       {faq.answer}
                     </p>
                   </details>
