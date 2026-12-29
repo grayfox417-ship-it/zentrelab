@@ -75,6 +75,42 @@ const PLAN_SHORT_LABELS: Record<PlanId, string> = {
   masivo: "Gran Escala",
 };
 
+const MOBILE_PLAN_COPY: Record<
+  PlanId,
+  { subtitle: string; features: readonly string[]; ctaLabel: string }
+> = {
+  base: {
+    subtitle: "Tu negocio listo para vender online.",
+    features: [
+      "Diseño a medida, rápido en celular",
+      "1–15 productos distintos (ventas ilimitadas)",
+      "Pagos online integrados en tu web",
+      "Correos automáticos y panel Mini-CRM",
+    ],
+    ctaLabel: "Reservar Pack Base",
+  },
+  pro: {
+    subtitle: "Capta, filtra y cierra clientes en automático.",
+    features: [
+      "Todo lo del Pack Base",
+      "2 landings para Meta, TikTok y Google",
+      "Bot + pre-filtro WhatsApp/IG al Mini-CRM",
+      "Agenda online de reuniones o reservas",
+    ],
+    ctaLabel: "Elegir Embudo Pro",
+  },
+  masivo: {
+    subtitle: "Plataforma a medida para grandes catálogos y equipos.",
+    features: [
+      "Todo lo de Embudo Pro",
+      "Hasta 300 productos o múltiples áreas",
+      "Cotizaciones filtradas y flujos a medida",
+      "Integraciones externas y respuestas automáticas",
+    ],
+    ctaLabel: "Evaluar mi proyecto",
+  },
+};
+
 const MOBILE_SPY_SECTIONS = [
   { id: "m-sistema", label: "Sistema" },
   { id: "m-casos", label: "Casos" },
@@ -171,6 +207,7 @@ export function MobilePreviewClient({
 
   const calUrl = getConfiguredCalUrl();
   const activePlan = PLANS.find((p) => p.id === selectedPlanId) ?? PLANS[1];
+  const activeMobilePlanCopy = MOBILE_PLAN_COPY[activePlan.id];
   const activeStyle = VAULT_STYLES.find((s) => s.id === selectedStyleId) ?? VAULT_STYLES[0];
   const [bgHex, surfaceHex, accentHex, inkHex] = activeStyle.swatches;
   const previewText = getContrastInk(bgHex);
@@ -714,7 +751,7 @@ export function MobilePreviewClient({
               03 · Planes Fundador
             </p>
             <h2 className="mt-0.5 font-bricolage text-2xl font-bold leading-tight tracking-tight">
-              Elige tu escala.
+              Elige la solución para tu negocio.
             </h2>
 
             {/* Control segmentado */}
@@ -745,10 +782,10 @@ export function MobilePreviewClient({
               })}
             </div>
 
-            {/* Tarjeta única aireada */}
+            {/* Tarjeta única compacta y clara */}
             <article
               data-m-plan-card={activePlan.id}
-              className={`mt-3 rounded-2xl border p-5 ${
+              className={`mt-3 rounded-2xl border p-4 ${
                 activePlan.anchorRole
                   ? "border-[#111315] bg-[#111315] text-[#F4F2ED]"
                   : "border-[#CFC9BC] bg-white text-[#111315]"
@@ -760,7 +797,7 @@ export function MobilePreviewClient({
                     activePlan.anchorRole ? "text-white/65" : "text-[#111315]/60"
                   }`}
                 >
-                  {activePlan.deliveryEstimate}
+                  Entrega {activePlan.deliveryEstimate}
                 </span>
                 {activePlan.badge ? (
                   <span
@@ -775,67 +812,52 @@ export function MobilePreviewClient({
                 ) : null}
               </div>
 
-              <h3 className="mt-2.5 font-bricolage text-2xl font-bold leading-tight">
+              <h3 className="mt-2 font-bricolage text-2xl font-bold leading-tight">
                 {activePlan.name}
               </h3>
               <p
-                className={`mt-1 text-xs leading-snug ${
-                  activePlan.anchorRole ? "text-white/80" : "text-[#111315]/70"
+                className={`mt-0.5 text-[13px] leading-snug ${
+                  activePlan.anchorRole ? "text-white/80" : "text-[#111315]/75"
                 }`}
               >
-                {activePlan.subtitle}
+                {activeMobilePlanCopy.subtitle}
               </p>
 
               <div
-                className={`my-4 border-y py-3.5 ${
+                className={`my-3.5 border-y py-3 ${
                   activePlan.anchorRole ? "border-white/15" : "border-[#EAE6DC]"
                 }`}
               >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                  <p className="font-mono text-2xl font-bold tracking-tight">
+                    {activePlan.pricePrefix ?? ""}
+                    {formatClp(activePlan.founderPriceClp)}
+                  </p>
+                  <p
+                    className={`font-mono text-[11px] line-through ${
+                      activePlan.anchorRole ? "text-white/45" : "text-[#111315]/45"
+                    }`}
+                  >
+                    Original {formatClp(activePlan.listPriceClp, activePlan.listPlus)}
+                  </p>
+                </div>
                 <p
-                  className={`font-mono text-[11px] line-through ${
-                    activePlan.anchorRole ? "text-white/50" : "text-[#111315]/45"
-                  }`}
-                >
-                  Original {formatClp(activePlan.listPriceClp, activePlan.listPlus)}
-                </p>
-                <p className="mt-0.5 font-mono text-2xl font-bold tracking-tight">
-                  {activePlan.pricePrefix ?? ""}
-                  {formatClp(activePlan.founderPriceClp)}
-                </p>
-                <p
-                  className={`mt-1 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                  className={`mt-1 font-mono text-[10.5px] font-semibold ${
                     activePlan.anchorRole ? "text-[#FF8A5C]" : "text-[#D94E1F]"
                   }`}
                 >
-                  Cupo Fundador · IVA incluido
-                </p>
-                <p
-                  className={`mt-1 font-mono text-[11px] font-medium ${
-                    activePlan.anchorRole ? "text-[#FF8A5C]" : "text-[#B43B14]"
-                  }`}
-                >
-                  {activePlan.depositLabel}
+                  Cupo Fundador · IVA incl. · {activePlan.depositLabel}
                 </p>
               </div>
 
-              {activePlan.skuScope.endsWith(":") ? (
-                <p
-                  className={`mb-2 font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                    activePlan.anchorRole ? "text-[#FF8A5C]" : "text-[#D94E1F]"
-                  }`}
-                >
-                  {activePlan.skuScope}
-                </p>
-              ) : null}
-
               <ul className="space-y-2 text-[13px] leading-snug">
-                {activePlan.features.map((feat) => (
+                {activeMobilePlanCopy.features.map((feat) => (
                   <li key={feat} className="flex items-start gap-2">
                     <span aria-hidden="true" className="font-mono font-bold text-[#D94E1F]">
                       →
                     </span>
                     <span
-                      className={activePlan.anchorRole ? "text-white/85" : "text-[#111315]/85"}
+                      className={activePlan.anchorRole ? "text-white/90" : "text-[#111315]/85"}
                     >
                       {feat}
                     </span>
@@ -846,15 +868,15 @@ export function MobilePreviewClient({
               <FounderCountdown
                 variant="mobile"
                 dark={Boolean(activePlan.anchorRole)}
-                className="mt-4"
+                className="mt-3.5"
               />
 
               <button
                 type="button"
                 onClick={() => openPlan(activePlan.id, `Vista móvil (${activePlan.name})`)}
-                className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-transform active:scale-[0.99] motion-reduce:transform-none"
+                className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#D94E1F] px-5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition-transform active:scale-[0.99] motion-reduce:transform-none"
               >
-                {activePlan.ctaLabel} →
+                {activeMobilePlanCopy.ctaLabel} →
               </button>
             </article>
 
@@ -867,6 +889,9 @@ export function MobilePreviewClient({
                 {SCOPE_AGREEMENT_POINTS.map((pt) => (
                   <p key={pt}>✓ {pt}</p>
                 ))}
+                <p className="pt-1 font-mono text-[10.5px] text-[#111315]/60">
+                  Plazos corren al recibir tu material · Pasarela, dominio y servicios externos a tu nombre.
+                </p>
               </div>
             </details>
           </section>
