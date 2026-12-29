@@ -24,6 +24,7 @@ import { NativeDrawer } from "@/components/transitions/NativeDrawer";
 import { CopyToClipboard } from "@/components/transitions/CopyToClipboard";
 import { QualifierFlow } from "@/components/conversion/QualifierFlow";
 import { FounderCountdown } from "@/components/conversion/FounderCountdown";
+import { BrandPlayground } from "@/components/conversion/BrandPlayground";
 import {
   CalBookingModal,
   getConfiguredCalUrl,
@@ -974,6 +975,12 @@ export function MobilePreviewClient({
                 />
               </div>
             </div>
+
+            {/* Mini-juego interactivo: crea tu propia marca (10 tipografías + colores) */}
+            <BrandPlayground
+              variant="mobile"
+              onApplyStyle={(planId, summary) => openPlan(planId, summary)}
+            />
 
             {/* Switch Tiendas / Empresas */}
             <div className="mt-5 rounded-2xl border border-[#CFC9BC] bg-white p-4">

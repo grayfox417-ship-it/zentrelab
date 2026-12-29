@@ -8,6 +8,12 @@ import {
   Playfair_Display,
   Outfit,
   Newsreader,
+  Orbitron,
+  UnifrakturMaguntia,
+  Press_Start_2P,
+  Permanent_Marker,
+  Anton,
+  Pacifico,
 } from "next/font/google";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { getSiteUrl } from "@/lib/seo";
@@ -60,6 +66,54 @@ const newsreader = Newsreader({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-newsreader",
+});
+
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["700"],
+  display: "swap",
+  preload: false,
+  variable: "--font-orbitron",
+});
+
+const unifraktur = UnifrakturMaguntia({
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: false,
+  variable: "--font-unifraktur",
+});
+
+const pressStart = Press_Start_2P({
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: false,
+  variable: "--font-press-start",
+});
+
+const marker = Permanent_Marker({
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: false,
+  variable: "--font-marker",
+});
+
+const anton = Anton({
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: false,
+  variable: "--font-anton",
+});
+
+const pacifico = Pacifico({
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: false,
+  variable: "--font-pacifico",
 });
 
 const siteUrl = getSiteUrl();
@@ -123,7 +177,7 @@ export default function RootLayout({
   return (
     <html
       lang="es-CL"
-      className={`${bricolage.variable} ${jakarta.variable} ${mono.variable} ${syne.variable} ${cormorant.variable} ${playfair.variable} ${outfit.variable} ${newsreader.variable}`}
+      className={`${bricolage.variable} ${jakarta.variable} ${mono.variable} ${syne.variable} ${cormorant.variable} ${playfair.variable} ${outfit.variable} ${newsreader.variable} ${orbitron.variable} ${unifraktur.variable} ${pressStart.variable} ${marker.variable} ${anton.variable} ${pacifico.variable}`}
     >
       <body className="min-h-screen bg-[#F4F2ED] font-jakarta text-[#111315] antialiased selection:bg-[#111315] selection:text-[#F4F2ED]">
         <AnalyticsTracker />

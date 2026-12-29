@@ -722,8 +722,8 @@ export const VAULT_STYLES: VaultStylePreview[] = [
     idealFor: "Productos y campañas.",
     swatches: ["#090B0E", "#12161C", "#C6F432", "#38BDF8"],
     refs: "drinklmnt.com · replo.app",
-    fontVar: "var(--font-syne)",
-    fontLabel: "Syne · Geométrica Bold",
+    fontVar: "var(--font-orbitron)",
+    fontLabel: "Orbitron · Futurista Sci-Fi",
     motionKind: "glitch",
   },
   {
@@ -752,8 +752,8 @@ export const VAULT_STYLES: VaultStylePreview[] = [
     idealFor: "Pastelería, infantil y marcas cercanas.",
     swatches: ["#FFFDF2", "#F7E396", "#D99B26", "#2B2418"],
     refs: "editorial pastel amarillo",
-    fontVar: "var(--font-outfit)",
-    fontLabel: "Outfit · Cálida & Cercana",
+    fontVar: "var(--font-pacifico)",
+    fontLabel: "Pacifico · Script Retro",
     motionKind: "morph",
   },
   {

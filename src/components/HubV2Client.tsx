@@ -30,6 +30,7 @@ import { ShopifySavingsCalc } from "@/components/conversion/ShopifySavingsCalc";
 import { SavingsCarousel } from "@/components/conversion/SavingsCarousel";
 import { QualifierFlow } from "@/components/conversion/QualifierFlow";
 import { FounderCountdown } from "@/components/conversion/FounderCountdown";
+import { BrandPlayground } from "@/components/conversion/BrandPlayground";
 import {
   CalBookingModal,
   getConfiguredCalUrl,
@@ -546,6 +547,12 @@ export function HubV2Client() {
                 />
               </div>
             </div>
+
+            {/* Mini-juego interactivo: crea tu propia marca (10 tipografías + colores) */}
+            <BrandPlayground
+              variant="desktop"
+              onApplyStyle={(planId, summary) => openPlan(planId, summary)}
+            />
 
             {/* B) Conmutador de ejemplos dinámicos por rubro */}
             <div className="mt-12 border-t border-[#DCD8CE] pt-8">
