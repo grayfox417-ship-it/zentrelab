@@ -26,7 +26,8 @@ const SPY_SECTIONS = [
   "casos",
   "planes",
   "estilos",
-  "diferenciadores",
+  "nosotros",
+  "calculadora",
   "calificador",
   "reserva",
 ] as const;
@@ -36,6 +37,7 @@ const HEADER_NAV_ITEMS = [
   { id: "casos", label: "Casos" },
   { id: "planes", label: "Planes" },
   { id: "estilos", label: "Estilos" },
+  { id: "nosotros", label: "Nosotros" },
 ] as const;
 
 function smoothstep(t: number): number {
@@ -185,7 +187,7 @@ export function AdaptiveHeroBlend({
               const r = el.getBoundingClientRect();
               if (r.top <= anchorY && r.bottom > anchorY) {
                 nextSection =
-                  id === "diferenciadores" || id === "calificador" ? "" : id;
+                  id === "calculadora" || id === "calificador" ? "" : id;
                 break;
               }
             }
@@ -497,7 +499,7 @@ export function AdaptiveHeroBlend({
 
         <nav
           data-active-nav={activeSection || "hero"}
-          className="flex items-center gap-[clamp(8px,1.4vw,18px)] text-[14px] font-medium"
+          className="flex items-center gap-[clamp(6px,1.05vw,14px)] text-[14px] font-medium"
           aria-label="Principal"
         >
           {HEADER_NAV_ITEMS.map((item) => {
@@ -513,7 +515,7 @@ export function AdaptiveHeroBlend({
                   activeSectionRef.current = item.id;
                   setActiveSection(item.id);
                 }}
-                className={`relative hidden items-center gap-1.5 rounded-full px-2.5 py-1.5 transition-[color,background-color,opacity] duration-200 md:inline-flex ${
+                className={`relative hidden items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1.5 transition-[color,background-color,opacity] duration-200 md:inline-flex ${
                   active
                     ? pastHero
                       ? "bg-[#D94E1F]/[0.12] text-[#B83E16] opacity-100"
@@ -530,7 +532,7 @@ export function AdaptiveHeroBlend({
                 <span>{item.label}</span>
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-3 bottom-0.5 h-[2px] origin-center rounded-full bg-[#D94E1F] transition-transform duration-200 motion-reduce:transition-none ${
+                  className={`pointer-events-none absolute inset-x-2.5 bottom-0.5 h-[2px] origin-center rounded-full bg-[#D94E1F] transition-transform duration-200 motion-reduce:transition-none ${
                     active ? "scale-x-100" : "scale-x-0"
                   }`}
                 />
@@ -540,16 +542,16 @@ export function AdaptiveHeroBlend({
           <Link
             href="/rubros"
             data-nav-rubros="true"
-            className="hidden whitespace-nowrap px-1.5 opacity-85 transition-opacity hover:opacity-100 md:inline"
+            className="hidden whitespace-nowrap px-1.5 opacity-85 transition-opacity hover:opacity-100 lg:inline"
           >
             Por rubro
           </Link>
-          <Link href="/marcas-dtc" className="hidden px-1.5 opacity-85 transition-opacity hover:opacity-100 lg:inline">
+          <Link href="/marcas-dtc" className="hidden whitespace-nowrap px-1.5 opacity-85 transition-opacity hover:opacity-100 xl:inline">
             Tiendas
           </Link>
           <Link
             href="/servicios-industriales"
-            className="hidden px-1.5 opacity-85 transition-opacity hover:opacity-100 lg:inline"
+            className="hidden whitespace-nowrap px-1.5 opacity-85 transition-opacity hover:opacity-100 xl:inline"
           >
             Empresas
           </Link>
