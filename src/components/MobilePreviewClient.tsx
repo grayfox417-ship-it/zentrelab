@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SPOKES } from "@/config/angulos";
 import {
   FAQS,
   LAB_IDENTITY,
@@ -161,9 +160,6 @@ export function MobilePreviewClient({
     }
   }, []);
   const [selectedStyleId, setSelectedStyleId] = useState<string>(VAULT_STYLES[0].id);
-  const [activeVertical, setActiveVertical] = useState<"marcas-dtc" | "servicios-industriales">(
-    "marcas-dtc"
-  );
   const [comparePlanId, setComparePlanId] = useState<"base" | "pro">("pro");
   const [drawerPlanId, setDrawerPlanId] = useState<PlanId | null>(null);
   const [qualifierSummary, setQualifierSummary] = useState("");
@@ -188,7 +184,6 @@ export function MobilePreviewClient({
   const activeMotionClass =
     activeStyle.motionKind === "glitch" ? "style-anim-glitch" : "style-anim-morph";
 
-  const activeSpoke = SPOKES[activeVertical];
   const comparePlan =
     ZENTRELAB_COMPARE_PLANS.find((p) => p.id === comparePlanId) ?? ZENTRELAB_COMPARE_PLANS[1];
   const shopify2y =
@@ -982,70 +977,23 @@ export function MobilePreviewClient({
               onApplyStyle={(planId, summary) => openPlan(planId, summary)}
             />
 
-            {/* Switch Tiendas / Empresas */}
-            <div className="mt-5 rounded-2xl border border-[#CFC9BC] bg-white p-4">
-              <div
-                role="tablist"
-                aria-label="Rubro"
-                className="grid grid-cols-2 gap-1 rounded-xl bg-[#EAE6DC] p-1"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeVertical === "marcas-dtc"}
-                  onClick={() => setActiveVertical("marcas-dtc")}
-                  className={`min-h-[38px] rounded-lg font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
-                    activeVertical === "marcas-dtc"
-                      ? "bg-[#111315] text-[#F4F2ED]"
-                      : "text-[#111315]/70"
-                  }`}
-                >
-                  Tiendas
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeVertical === "servicios-industriales"}
-                  onClick={() => setActiveVertical("servicios-industriales")}
-                  className={`min-h-[38px] rounded-lg font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors ${
-                    activeVertical === "servicios-industriales"
-                      ? "bg-[#111315] text-[#F4F2ED]"
-                      : "text-[#111315]/70"
-                  }`}
-                >
-                  Empresas
-                </button>
+            {/* Acceso directo a página dedicada de ejemplos por rubro */}
+            <Link
+              href="/rubros"
+              className="mt-4 flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border border-[#111315] bg-[#111315] px-4 py-3 text-[#F4F2ED] active:bg-[#D94E1F]"
+            >
+              <div>
+                <p className="font-mono text-[9.5px] uppercase tracking-wider text-[#FF8A5C]">
+                  Tiendas · Empresas
+                </p>
+                <p className="font-bricolage text-sm font-bold leading-tight">
+                  Ver ejemplos en movimiento por rubro
+                </p>
               </div>
-
-              <div className="mt-3">
-                <div
-                  className={
-                    activeVertical === "marcas-dtc" ? "mx-auto max-w-[240px]" : "w-full"
-                  }
-                >
-                  <MediaSlot
-                    id={activeSpoke.mediaSlotId}
-                    className="overflow-hidden rounded-2xl border-[#111315]"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1">
-                {activeSpoke.painPoints.map((pt) => (
-                  <article
-                    key={`${activeVertical}-${pt.code}`}
-                    className="w-[82%] shrink-0 snap-start rounded-xl border border-[#DCD8CE] bg-[#F4F2ED] p-3.5"
-                  >
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#111315]/50 line-through">
-                      {pt.problemTitle}
-                    </p>
-                    <p className="mt-1.5 font-bricolage text-sm font-bold leading-snug text-[#D94E1F]">
-                      ✓ {pt.solution}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            </div>
+              <span aria-hidden="true" className="font-mono text-sm text-[#FF8A5C]">
+                →
+              </span>
+            </Link>
           </section>
 
           {/* 05 · DIFERENCIADORES Y AHORRO */}

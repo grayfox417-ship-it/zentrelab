@@ -537,6 +537,13 @@ export function AdaptiveHeroBlend({
               </a>
             );
           })}
+          <Link
+            href="/rubros"
+            data-nav-rubros="true"
+            className="hidden whitespace-nowrap px-1.5 opacity-85 transition-opacity hover:opacity-100 md:inline"
+          >
+            Por rubro
+          </Link>
           <Link href="/marcas-dtc" className="hidden px-1.5 opacity-85 transition-opacity hover:opacity-100 lg:inline">
             Tiendas
           </Link>

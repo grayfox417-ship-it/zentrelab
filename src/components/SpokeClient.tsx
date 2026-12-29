@@ -48,7 +48,7 @@ export function SpokeClient({ slug }: SpokeClientProps) {
                 <h1 className="mt-6 font-bricolage text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-[56px]">
                   {spoke.headline}
                 </h1>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-[#111315]/75 sm:text-lg">
+                <p className="mt-5 max-w-xl text-justify text-base leading-relaxed text-[#111315]/75 sm:text-lg">
                   {spoke.subheadline}
                 </p>
 

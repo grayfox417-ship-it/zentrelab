@@ -11,6 +11,7 @@ interface ShowcaseSpokeV2Props {
   slug: SpokeConfig["slug"];
   onSelectPlan: (planId: PlanId, summary?: string) => void;
   embedded?: boolean;
+  headingAs?: "h1" | "h2";
 }
 
 const SLUG_LAYOUT: Record<
@@ -51,10 +52,16 @@ const SLUG_LAYOUT: Record<
   },
 };
 
-export function ShowcaseSpokeV2({ slug, onSelectPlan, embedded = false }: ShowcaseSpokeV2Props) {
+export function ShowcaseSpokeV2({
+  slug,
+  onSelectPlan,
+  embedded = false,
+  headingAs = "h2",
+}: ShowcaseSpokeV2Props) {
   const spoke = SPOKES[slug];
   const layout = SLUG_LAYOUT[slug];
   const [activeCardIdx, setActiveCardIdx] = useState<number | null>(null);
+  const HeadingTag = headingAs;
 
   const innerContent = (
     <>
@@ -72,11 +79,11 @@ export function ShowcaseSpokeV2({ slug, onSelectPlan, embedded = false }: Showca
               {spoke.eyebrow}
             </span>
 
-            <h2 className="mt-5 font-bricolage text-[clamp(2.1rem,4.6vw,3.8rem)] font-semibold leading-[1.01] tracking-[-0.03em] text-[#111315]">
+            <HeadingTag className="mt-5 font-bricolage text-[clamp(2.1rem,4.6vw,3.8rem)] font-semibold leading-[1.01] tracking-[-0.03em] text-[#111315]">
               {spoke.headline}
-            </h2>
+            </HeadingTag>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#111315]/75 sm:text-lg">
+            <p className="mt-5 max-w-xl text-justify text-base leading-relaxed text-[#111315]/75 sm:text-lg">
               {spoke.subheadline}
             </p>
 

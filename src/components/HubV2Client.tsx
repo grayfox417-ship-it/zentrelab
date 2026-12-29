@@ -14,7 +14,6 @@ import {
 import { SiteFooter } from "@/components/SiteFooter";
 import { SocialIconBar, WhatsAppIcon } from "@/components/SocialIcons";
 import { MediaSlot, type ReelFrameInfo, type ReelSeekRequest } from "@/components/MediaSlot";
-import { ShowcaseSpokeV2 } from "@/components/ShowcaseSpokeV2";
 import { AboutLabSection } from "@/components/AboutLabSection";
 import { AdaptiveHeroBlend } from "@/components/transitions/AdaptiveHeroBlend";
 import { CategoryHoverListing } from "@/components/transitions/CategoryHoverListing";
@@ -131,9 +130,6 @@ export function HubV2Client() {
     }
   }, []);
   const [hoveredStyleId, setHoveredStyleId] = useState<string | null>(null);
-  const [activeVertical, setActiveVertical] = useState<"marcas-dtc" | "servicios-industriales">(
-    "marcas-dtc"
-  );
   const calUrl = getConfiguredCalUrl();
 
   const displayedStyleId = hoveredStyleId ?? selectedStyleId;
@@ -553,53 +549,6 @@ export function HubV2Client() {
               variant="desktop"
               onApplyStyle={(planId, summary) => openPlan(planId, summary)}
             />
-
-            {/* B) Conmutador de ejemplos dinámicos por rubro */}
-            <div className="mt-12 border-t border-[#DCD8CE] pt-8">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <p className="font-mono text-xs uppercase tracking-wider text-[#111315]/70">
-                  Ejemplos en movimiento por rubro
-                </p>
-                <div
-                  role="tablist"
-                  aria-label="Rubro de ejemplo"
-                  className="inline-flex items-center gap-1 rounded-full border border-[#111315]/20 bg-[#F4F2ED] p-1"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeVertical === "marcas-dtc"}
-                    onClick={() => setActiveVertical("marcas-dtc")}
-                    className={`min-h-[38px] whitespace-nowrap rounded-full px-4 font-mono text-xs font-medium uppercase tracking-wider transition-colors ${
-                      activeVertical === "marcas-dtc"
-                        ? "bg-[#111315] text-[#F4F2ED]"
-                        : "text-[#111315]/70 hover:text-[#111315]"
-                    }`}
-                  >
-                    Tiendas online
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={activeVertical === "servicios-industriales"}
-                    onClick={() => setActiveVertical("servicios-industriales")}
-                    className={`min-h-[38px] whitespace-nowrap rounded-full px-4 font-mono text-xs font-medium uppercase tracking-wider transition-colors ${
-                      activeVertical === "servicios-industriales"
-                        ? "bg-[#111315] text-[#F4F2ED]"
-                        : "text-[#111315]/70 hover:text-[#111315]"
-                    }`}
-                  >
-                    Empresas y servicios
-                  </button>
-                </div>
-              </div>
-
-              <ShowcaseSpokeV2
-                slug={activeVertical}
-                embedded
-                onSelectPlan={(planId, summary) => openPlan(planId, summary)}
-              />
-            </div>
           </div>
         </section>
 
