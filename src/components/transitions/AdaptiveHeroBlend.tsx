@@ -21,6 +21,23 @@ interface AdaptiveHeroBlendProps {
 
 const CROSSFADE_MS = 380;
 
+const SPY_SECTIONS = [
+  "como-funciona",
+  "casos",
+  "planes",
+  "estilos",
+  "diferenciadores",
+  "calificador",
+  "reserva",
+] as const;
+
+const HEADER_NAV_ITEMS = [
+  { id: "como-funciona", label: "Cómo funciona" },
+  { id: "casos", label: "Casos" },
+  { id: "planes", label: "Planes" },
+  { id: "estilos", label: "Estilos" },
+] as const;
+
 function smoothstep(t: number): number {
   const c = Math.max(0, Math.min(1, t));
   return c * c * (3 - 2 * c);
@@ -48,9 +65,11 @@ export function AdaptiveHeroBlend({
   const subRef = useRef<HTMLParagraphElement>(null);
   const activeIdxRef = useRef<0 | 1>(0);
   const pastHeroRef = useRef(false);
+  const activeSectionRef = useRef("");
   const reducedMotionRef = useRef(false);
 
   const [pastHero, setPastHero] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
   const [videoFailed, setVideoFailed] = useState(false);
   const [secondaryFailed, setSecondaryFailed] = useState(false);
   const [heroFg, setHeroFg] = useState<"#F4F2ED" | "#111315">("#F4F2ED");
@@ -150,6 +169,31 @@ export function AdaptiveHeroBlend({
           const p = Math.min(1, Math.max(0, y / h));
           const mapped = Math.max(0, (p - 0.15) / 0.85);
           hero.style.setProperty("--mapped-progress", mapped.toFixed(3));
+        }
+
+        let nextSection = "";
+        if (nextPast) {
+          const nearBottom =
+            y + window.innerHeight >= document.documentElement.scrollHeight - 72;
+          if (nearBottom) {
+            nextSection = "reserva";
+          } else {
+            const anchorY = Math.max(120, Math.round(window.innerHeight * 0.34));
+            for (const id of SPY_SECTIONS) {
+              const el = document.getElementById(id);
+              if (!el) continue;
+              const r = el.getBoundingClientRect();
+              if (r.top <= anchorY && r.bottom > anchorY) {
+                nextSection =
+                  id === "diferenciadores" || id === "calificador" ? "" : id;
+                break;
+              }
+            }
+          }
+        }
+        if (nextSection !== activeSectionRef.current) {
+          activeSectionRef.current = nextSection;
+          setActiveSection(nextSection);
         }
         rafScroll = 0;
       });
@@ -451,31 +495,71 @@ export function AdaptiveHeroBlend({
           </span>
         </div>
 
-        <nav className="flex items-center gap-[clamp(14px,2vw,24px)] text-[14px] font-medium" aria-label="Principal">
-          <a href="#como-funciona" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
-            Cómo funciona
-          </a>
-          <a href="#casos" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
-            Casos
-          </a>
-          <a href="#planes" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
-            Planes
-          </a>
-          <a href="#estilos" className="hidden opacity-90 transition-opacity hover:opacity-100 md:inline">
-            Estilos
-          </a>
-          <Link href="/marcas-dtc" className="hidden opacity-90 transition-opacity hover:opacity-100 lg:inline">
+        <nav
+          data-active-nav={activeSection || "hero"}
+          className="flex items-center gap-[clamp(8px,1.4vw,18px)] text-[14px] font-medium"
+          aria-label="Principal"
+        >
+          {HEADER_NAV_ITEMS.map((item) => {
+            const active = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                data-nav-id={item.id}
+                data-nav-active={active ? "true" : "false"}
+                aria-current={active ? "location" : undefined}
+                onClick={() => {
+                  activeSectionRef.current = item.id;
+                  setActiveSection(item.id);
+                }}
+                className={`relative hidden items-center gap-1.5 rounded-full px-2.5 py-1.5 transition-[color,background-color,opacity] duration-200 md:inline-flex ${
+                  active
+                    ? pastHero
+                      ? "bg-[#D94E1F]/[0.12] text-[#B83E16] opacity-100"
+                      : "bg-white/15 text-white opacity-100"
+                    : "opacity-85 hover:opacity-100"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full bg-[#D94E1F] transition-transform duration-200 motion-reduce:transition-none ${
+                    active ? "scale-100" : "scale-0"
+                  }`}
+                />
+                <span>{item.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-3 bottom-0.5 h-[2px] origin-center rounded-full bg-[#D94E1F] transition-transform duration-200 motion-reduce:transition-none ${
+                    active ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+              </a>
+            );
+          })}
+          <Link href="/marcas-dtc" className="hidden px-1.5 opacity-85 transition-opacity hover:opacity-100 lg:inline">
             Tiendas
           </Link>
           <Link
             href="/servicios-industriales"
-            className="hidden opacity-90 transition-opacity hover:opacity-100 lg:inline"
+            className="hidden px-1.5 opacity-85 transition-opacity hover:opacity-100 lg:inline"
           >
             Empresas
           </Link>
           <a
             href="#reserva"
-            className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full bg-[#D94E1F] px-4 text-[13px] font-semibold text-[#F4F2ED] transition-opacity hover:opacity-90"
+            data-nav-id="reserva"
+            data-nav-active={activeSection === "reserva" ? "true" : "false"}
+            aria-current={activeSection === "reserva" ? "location" : undefined}
+            onClick={() => {
+              activeSectionRef.current = "reserva";
+              setActiveSection("reserva");
+            }}
+            className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full bg-[#D94E1F] px-4 text-[13px] font-semibold text-[#F4F2ED] transition-[opacity,box-shadow] duration-200 hover:opacity-90 ${
+              activeSection === "reserva"
+                ? "ring-2 ring-[#111315] ring-offset-2 ring-offset-[#F4F2ED]"
+                : ""
+            }`}
           >
             Reservar cupo
           </a>

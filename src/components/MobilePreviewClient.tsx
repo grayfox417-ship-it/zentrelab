@@ -75,6 +75,16 @@ const PLAN_SHORT_LABELS: Record<PlanId, string> = {
   masivo: "Gran Escala",
 };
 
+const MOBILE_SPY_SECTIONS = [
+  { id: "m-sistema", label: "Sistema" },
+  { id: "m-casos", label: "Casos" },
+  { id: "m-planes", label: "Planes" },
+  { id: "m-estilos", label: "Estilos" },
+  { id: "m-ahorro", label: "Ahorro" },
+  { id: "m-calificador", label: "Filtro" },
+  { id: "m-reserva", label: "Reserva" },
+] as const;
+
 function PillarIcon({ id }: { id: LabPillarId }) {
   return (
     <span
@@ -159,6 +169,8 @@ export function MobilePreviewClient({
   const [manifestoOpen, setManifestoOpen] = useState(false);
   const [calModalOpen, setCalModalOpen] = useState(false);
   const [showDock, setShowDock] = useState(false);
+  const [activeMobileSection, setActiveMobileSection] = useState<string>("");
+  const activeMobileSectionRef = useRef<string>("");
 
   const calUrl = getConfiguredCalUrl();
   const activePlan = PLANS.find((p) => p.id === selectedPlanId) ?? PLANS[1];
@@ -251,23 +263,48 @@ export function MobilePreviewClient({
       if (nextPastHero !== heroPastRef.current) {
         heroPastRef.current = nextPastHero;
         const video = heroVideoRef.current;
-        if (!video) return;
-        if (nextPastHero) {
-          video.muted = true;
-          video.volume = 0;
-          setHeroSoundOn(false);
-        } else if (!heroUserMutedRef.current) {
-          video.muted = false;
-          video.volume = 1;
-          video.play().then(
-            () => setHeroSoundOn(true),
-            () => {
-              video.muted = true;
-              video.volume = 0;
-              setHeroSoundOn(false);
-            }
-          );
+        if (video) {
+          if (nextPastHero) {
+            video.muted = true;
+            video.volume = 0;
+            setHeroSoundOn(false);
+          } else if (!heroUserMutedRef.current) {
+            video.muted = false;
+            video.volume = 1;
+            video.play().then(
+              () => setHeroSoundOn(true),
+              () => {
+                video.muted = true;
+                video.volume = 0;
+                setHeroSoundOn(false);
+              }
+            );
+          }
         }
+      }
+
+      let nextSec = "";
+      if (y > 260) {
+        const nearBottom =
+          y + window.innerHeight >= document.documentElement.scrollHeight - 72;
+        if (nearBottom) {
+          nextSec = "m-reserva";
+        } else {
+          const anchorY = Math.max(100, Math.round(window.innerHeight * 0.32));
+          for (const sec of MOBILE_SPY_SECTIONS) {
+            const el = document.getElementById(sec.id);
+            if (!el) continue;
+            const r = el.getBoundingClientRect();
+            if (r.top <= anchorY && r.bottom > anchorY) {
+              nextSec = sec.id;
+              break;
+            }
+          }
+        }
+      }
+      if (nextSec !== activeMobileSectionRef.current) {
+        activeMobileSectionRef.current = nextSec;
+        setActiveMobileSection(nextSec);
       }
     };
     onScroll();
@@ -355,8 +392,13 @@ export function MobilePreviewClient({
                 Zentrelab
               </span>
             </span>
-            <span className="border-l border-[#CFC9BC] pl-2 font-mono text-[10px] font-medium uppercase tracking-wider text-[#111315]/60">
-              Chile
+            <span
+              data-m-active-section={activeMobileSection || "hero"}
+              className={`border-l border-[#CFC9BC] pl-2 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                activeMobileSection ? "text-[#D94E1F]" : "font-medium text-[#111315]/60"
+              }`}
+            >
+              {MOBILE_SPY_SECTIONS.find((s) => s.id === activeMobileSection)?.label ?? "Chile"}
             </span>
           </a>
 
@@ -370,7 +412,12 @@ export function MobilePreviewClient({
             </button>
             <a
               href="#m-planes"
-              className="inline-flex min-h-[36px] items-center rounded-full bg-[#D94E1F] px-3.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white transition-colors active:bg-[#B83E16]"
+              data-m-header-planes-active={activeMobileSection === "m-planes" ? "true" : "false"}
+              className={`inline-flex min-h-[36px] items-center rounded-full bg-[#D94E1F] px-3.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white transition-[background-color,box-shadow] active:bg-[#B83E16] ${
+                activeMobileSection === "m-planes"
+                  ? "ring-2 ring-[#111315] ring-offset-1 ring-offset-[#F4F2ED]"
+                  : ""
+              }`}
             >
               Planes
             </a>
@@ -1207,20 +1254,40 @@ export function MobilePreviewClient({
         >
           <a
             href="#m-planes"
-            className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-full font-mono text-[10px] font-semibold uppercase tracking-wider text-white/85 active:bg-white/10"
+            data-m-dock-active={activeMobileSection === "m-planes" ? "true" : "false"}
+            aria-current={activeMobileSection === "m-planes" ? "location" : undefined}
+            className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-full font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+              activeMobileSection === "m-planes"
+                ? "bg-white/15 text-[#FF8A5C]"
+                : "text-white/85 active:bg-white/10"
+            }`}
           >
-            Planes
+            {activeMobileSection === "m-planes" ? (
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
+            ) : null}
+            <span>Planes</span>
           </a>
           <a
             href="#m-calificador"
-            className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-full font-mono text-[10px] font-semibold uppercase tracking-wider text-white/85 active:bg-white/10"
+            data-m-dock-active={activeMobileSection === "m-calificador" ? "true" : "false"}
+            aria-current={activeMobileSection === "m-calificador" ? "location" : undefined}
+            className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-full font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+              activeMobileSection === "m-calificador"
+                ? "bg-white/15 text-[#FF8A5C]"
+                : "text-white/85 active:bg-white/10"
+            }`}
           >
-            Filtro
+            {activeMobileSection === "m-calificador" ? (
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#D94E1F]" />
+            ) : null}
+            <span>Filtro</span>
           </a>
           <button
             type="button"
             onClick={() => openPlan("pro", "Dock móvil")}
-            className="inline-flex min-h-[40px] flex-[1.2] items-center justify-center rounded-full bg-[#D94E1F] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-white"
+            className={`inline-flex min-h-[40px] flex-[1.2] items-center justify-center rounded-full bg-[#D94E1F] px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-white transition-shadow ${
+              activeMobileSection === "m-reserva" ? "ring-2 ring-white/85" : ""
+            }`}
           >
             Reservar
           </button>
