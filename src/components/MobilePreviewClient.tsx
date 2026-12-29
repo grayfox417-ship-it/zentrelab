@@ -436,13 +436,13 @@ export function MobilePreviewClient({
           </a>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setManifestoOpen(true)}
+            <Link
+              href="/rubros"
+              data-m-header-rubros="true"
               className="inline-flex min-h-[36px] items-center rounded-full border border-[#CFC9BC] bg-white px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#111315] transition-colors active:bg-[#EAE6DC]"
             >
-              Manifiesto
-            </button>
+              Rubros
+            </Link>
             <a
               href="#m-planes"
               data-m-header-planes-active={activeMobileSection === "m-planes" ? "true" : "false"}
@@ -1020,24 +1020,6 @@ export function MobilePreviewClient({
               variant="mobile"
               onApplyStyle={(planId, summary) => openPlan(planId, summary)}
             />
-
-            {/* Acceso directo a página dedicada de ejemplos por rubro */}
-            <Link
-              href="/rubros"
-              className="mt-4 flex min-h-[48px] items-center justify-between gap-3 rounded-2xl border border-[#111315] bg-[#111315] px-4 py-3 text-[#F4F2ED] active:bg-[#D94E1F]"
-            >
-              <div>
-                <p className="font-mono text-[9.5px] uppercase tracking-wider text-[#FF8A5C]">
-                  Tiendas · Empresas
-                </p>
-                <p className="font-bricolage text-sm font-bold leading-tight">
-                  Ver ejemplos en movimiento por rubro
-                </p>
-              </div>
-              <span aria-hidden="true" className="font-mono text-sm text-[#FF8A5C]">
-                →
-              </span>
-            </Link>
           </section>
 
           {/* 05 · DIFERENCIADORES Y AHORRO */}
@@ -1226,12 +1208,20 @@ export function MobilePreviewClient({
                   Agendar 15 min →
                 </button>
               </div>
-              <div className="mt-4 flex items-center justify-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                 <CopyToClipboard
                   value={SITE_CONFIG.publicContactEmail}
                   label="Copiar correo"
                   className="rounded-full border border-white/20 px-4 font-mono text-[10px] uppercase tracking-wider text-white/80"
                 />
+                <button
+                  type="button"
+                  data-m-footer-manifesto="true"
+                  onClick={() => setManifestoOpen(true)}
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-white/25 bg-white/5 px-4 font-mono text-[10px] font-semibold uppercase tracking-wider text-white/90 transition-colors active:border-[#D94E1F] active:bg-white/15"
+                >
+                  Manifiesto · 4 pilares
+                </button>
               </div>
               <div className="mt-4 flex justify-center">
                 <SocialIconBar variant="mobile" waPlan="Cierre Movil" />
