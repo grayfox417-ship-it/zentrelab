@@ -763,7 +763,13 @@ export function MobilePreviewClient({
                   {activePlan.deliveryEstimate}
                 </span>
                 {activePlan.badge ? (
-                  <span className="rounded-full bg-[#D94E1F] px-2.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-white">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider ${
+                      activePlan.featured
+                        ? "bg-[#D94E1F] text-white"
+                        : "border border-white/30 bg-white/10 text-[#F4F2ED]"
+                    }`}
+                  >
                     {activePlan.badge}
                   </span>
                 ) : null}

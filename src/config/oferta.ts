@@ -376,7 +376,7 @@ export const PLANS: PlanDefinition[] = [
     founderPriceClp: 1490000,
     depositClp: null,
     depositLabel: "Evaluación directa",
-    badge: "Gran escala",
+    badge: "Empresas",
     anchorRole: true,
     deliveryEstimate: "21–30 días",
     features: [

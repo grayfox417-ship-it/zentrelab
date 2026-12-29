@@ -103,7 +103,15 @@ export function CategoryHoverListing({
                   {plan.name}
                 </span>
                 {plan.badge ? (
-                  <span className="inline-block -translate-y-[0.28em] rounded-full bg-[#D94E1F] px-2.5 py-[3px] font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#F4F2ED]">
+                  <span
+                    className={`inline-block -translate-y-[0.28em] rounded-full px-2.5 py-[3px] font-mono text-[10px] font-semibold uppercase tracking-[0.06em] transition-colors ${
+                      plan.featured
+                        ? "bg-[#D94E1F] text-[#F4F2ED]"
+                        : highlighted
+                        ? "border border-white/35 bg-white/10 text-[#F4F2ED]"
+                        : "border border-[#111315] bg-[#EAE6DC] text-[#111315]"
+                    }`}
+                  >
                     {plan.badge}
                   </span>
                 ) : null}
