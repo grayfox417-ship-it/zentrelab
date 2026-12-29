@@ -7,12 +7,13 @@ interface IconProps {
 }
 
 /**
- * Íconos de redes en lenguaje geométrico Zentrelab P1:
- * trazos precisos (stroke 1.75, remates técnicos) + micro-acento #D94E1F.
+ * Íconos transversales de redes Zentrelab v2g:
+ * contorno naranjo vibrante (#FF5A26) + núcleo blanco/negro de alto contraste.
+ * En hover dentro de .group/social el contorno pasa a currentColor para invertir limpio sobre fondo naranjo.
  */
 export function WhatsAppIcon({
-  className = "h-4 w-4 shrink-0",
-  accent = "#D94E1F",
+  className = "h-5 w-5 shrink-0",
+  accent = "#FF5A26",
 }: IconProps) {
   return (
     <svg
@@ -23,24 +24,24 @@ export function WhatsAppIcon({
       data-social-icon="whatsapp"
     >
       <path
-        d="M12 3.25C7.17 3.25 3.25 7.17 3.25 12c0 1.66.46 3.21 1.27 4.54L3.25 20.75l4.38-1.21A8.71 8.71 0 0 0 12 20.75c4.83 0 8.75-3.92 8.75-8.75S16.83 3.25 12 3.25Z"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
+        d="M12 2.8C6.92 2.8 2.8 6.92 2.8 12c0 1.72.47 3.33 1.3 4.7L2.8 21.2l4.64-1.26A9.16 9.16 0 0 0 12 21.2c5.08 0 9.2-4.12 9.2-9.2S17.08 2.8 12 2.8Z"
+        stroke={accent}
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="transition-colors duration-200 group-hover/social:stroke-current"
       />
       <path
-        d="M9.35 8.85c-.22-.46-.45-.47-.68-.48h-.56c-.2 0-.52.08-.79.38-.27.3-1.03 1-.99 2.43.04 1.43 1.04 2.81 1.19 3.01.14.2 2.02 3.2 4.98 4.35 2.46.96 2.96.77 3.49.72.53-.05 1.72-.7 1.96-1.38.24-.68.24-1.26.17-1.38-.07-.12-.27-.19-.56-.34-.3-.15-1.72-.85-1.99-.95-.27-.1-.46-.15-.66.15-.19.3-.75.95-.92 1.14-.17.2-.34.22-.63.07-.3-.15-1.24-.46-2.37-1.46-.88-.78-1.47-1.74-1.64-2.04-.17-.3-.02-.46.13-.6.13-.13.3-.34.44-.52.15-.17.2-.3.3-.49.1-.2.05-.37-.02-.52-.08-.15-.63-1.58-.89-2.12Z"
+        d="M9.4 8.75c-.22-.46-.45-.47-.68-.48h-.56c-.2 0-.52.08-.79.38-.27.3-1.03 1-.99 2.43.04 1.43 1.04 2.81 1.19 3.01.14.2 2.02 3.2 4.98 4.35 2.46.96 2.96.77 3.49.72.53-.05 1.72-.7 1.96-1.38.24-.68.24-1.26.17-1.38-.07-.12-.27-.19-.56-.34-.3-.15-1.72-.85-1.99-.95-.27-.1-.46-.15-.66.15-.19.3-.75.95-.92 1.14-.17.2-.34.22-.63.07-.3-.15-1.24-.46-2.37-1.46-.88-.78-1.47-1.74-1.64-2.04-.17-.3-.02-.46.13-.6.13-.13.3-.34.44-.52.15-.17.2-.3.3-.49.1-.2.05-.37-.02-.52-.08-.15-.63-1.58-.89-2.12Z"
         fill="currentColor"
       />
-      <circle cx="17.8" cy="6.2" r="2.1" fill={accent} />
     </svg>
   );
 }
 
 export function InstagramIcon({
-  className = "h-4 w-4 shrink-0",
-  accent = "#D94E1F",
+  className = "h-5 w-5 shrink-0",
+  accent = "#FF5A26",
 }: IconProps) {
   return (
     <svg
@@ -51,29 +52,36 @@ export function InstagramIcon({
       data-social-icon="instagram"
     >
       <rect
-        x="3.5"
-        y="3.5"
-        width="17"
-        height="17"
-        rx="4"
-        stroke="currentColor"
-        strokeWidth="1.75"
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        rx="5"
+        stroke={accent}
+        strokeWidth="2.1"
+        className="transition-colors duration-200 group-hover/social:stroke-current"
       />
       <circle
         cx="12"
         cy="12"
-        r="4"
+        r="4.2"
         stroke="currentColor"
-        strokeWidth="1.75"
+        strokeWidth="2.1"
       />
-      <circle cx="17.25" cy="6.75" r="1.45" fill={accent} />
+      <circle
+        cx="17.3"
+        cy="6.7"
+        r="1.35"
+        fill={accent}
+        className="transition-colors duration-200 group-hover/social:fill-current"
+      />
     </svg>
   );
 }
 
 export function TikTokIcon({
-  className = "h-4 w-4 shrink-0",
-  accent = "#D94E1F",
+  className = "h-5 w-5 shrink-0",
+  accent = "#FF5A26",
 }: IconProps) {
   return (
     <svg
@@ -83,27 +91,43 @@ export function TikTokIcon({
       aria-hidden="true"
       data-social-icon="tiktok"
     >
+      {/* Contorno cinético naranjo desplazado */}
       <path
-        d="M14.5 3.5v11.1a3.9 3.9 0 1 1-3.1-3.82"
-        stroke="currentColor"
-        strokeWidth="1.85"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      <path
-        d="M14.5 4.25c.75 2.4 2.55 3.95 5 4.25"
+        d="M15.4 3.4v11.1a4.2 4.2 0 1 1-3.35-4.12"
         stroke={accent}
-        strokeWidth="2"
-        strokeLinecap="square"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="transition-colors duration-200 group-hover/social:stroke-current"
       />
-      <circle cx="10.6" cy="14.6" r="1.15" fill={accent} />
+      <path
+        d="M15.4 4.1c.9 2.35 2.75 3.9 5.1 4.2"
+        stroke={accent}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        className="transition-colors duration-200 group-hover/social:stroke-current"
+      />
+      {/* Trazo principal blanco/negro de alto contraste */}
+      <path
+        d="M13.9 4.2v11.1a4.2 4.2 0 1 1-3.35-4.12"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M13.9 4.9c.85 2.25 2.6 3.75 4.85 4.05"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
 export function YouTubeIcon({
-  className = "h-4 w-4 shrink-0",
-  accent = "#D94E1F",
+  className = "h-5 w-5 shrink-0",
+  accent = "#FF5A26",
 }: IconProps) {
   return (
     <svg
@@ -114,15 +138,16 @@ export function YouTubeIcon({
       data-social-icon="youtube"
     >
       <rect
-        x="2.75"
-        y="5.25"
-        width="18.5"
-        height="13.5"
-        rx="3.2"
-        stroke="currentColor"
-        strokeWidth="1.75"
+        x="2.4"
+        y="4.8"
+        width="19.2"
+        height="14.4"
+        rx="4"
+        stroke={accent}
+        strokeWidth="2.1"
+        className="transition-colors duration-200 group-hover/social:stroke-current"
       />
-      <path d="M10.25 9.25 15.75 12l-5.5 2.75V9.25Z" fill={accent} />
+      <path d="M10.1 8.85 16.1 12l-6 3.15V8.85Z" fill="currentColor" />
     </svg>
   );
 }
@@ -140,17 +165,18 @@ export function SocialIconBar({
 }: SocialIconBarProps) {
   const isLight = variant === "light";
   const tileClass = isLight
-    ? "inline-flex h-10 w-10 items-center justify-center border border-[#CFC9BC] bg-white text-[#111315] transition-[transform,border-color,background-color,color] duration-200 hover:-translate-y-0.5 hover:border-[#D94E1F] hover:bg-[#111315] hover:text-[#F4F2ED]"
+    ? "group/social inline-flex h-11 w-11 items-center justify-center rounded-xl border-[1.5px] border-[#D94E1F] bg-white text-[#111315] shadow-[0_4px_14px_rgba(217,78,31,0.16)] transition-[transform,background-color,border-color,color,box-shadow] duration-200 hover:-translate-y-1 hover:scale-105 hover:border-[#FF5A26] hover:bg-[#FF5A26] hover:text-white hover:shadow-[0_0_22px_rgba(255,90,38,0.45)] motion-reduce:transform-none"
     : variant === "mobile"
-    ? "inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-[#F4F2ED] transition-colors active:border-[#D94E1F] active:bg-white/15"
-    : "inline-flex h-10 w-10 items-center justify-center border border-white/20 bg-white/[0.04] text-[#F4F2ED] transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[#D94E1F] hover:bg-white/10";
+    ? "group/social inline-flex h-12 w-12 items-center justify-center rounded-2xl border-[1.5px] border-[#FF5A26] bg-[#0B0D10] text-white shadow-[0_0_16px_rgba(255,90,38,0.28)] transition-[transform,background-color,color,box-shadow] duration-200 active:scale-95 active:bg-[#FF5A26] active:text-[#0B0D10] motion-reduce:transform-none"
+    : "group/social inline-flex h-11 w-11 items-center justify-center rounded-xl border-[1.5px] border-[#FF5A26] bg-[#0B0D10] text-white shadow-[0_0_16px_rgba(255,90,38,0.26)] transition-[transform,background-color,color,box-shadow] duration-200 hover:-translate-y-1 hover:scale-105 hover:bg-[#FF5A26] hover:text-[#0B0D10] hover:shadow-[0_0_26px_rgba(255,90,38,0.58)] motion-reduce:transform-none";
 
+  const iconAccent = isLight ? "#D94E1F" : "#FF5A26";
   const waHref = `/wa?src=prefiltro&plan=${encodeURIComponent(waPlan)}`;
 
   return (
     <div
       data-social-bar={variant}
-      className={`inline-flex items-center gap-2 ${className}`}
+      className={`inline-flex items-center gap-2.5 ${className}`}
       role="group"
       aria-label="Redes sociales de Zentrelab"
     >
@@ -161,7 +187,7 @@ export function SocialIconBar({
         title="WhatsApp"
         className={tileClass}
       >
-        <WhatsAppIcon className="h-[18px] w-[18px]" />
+        <WhatsAppIcon className="h-[22px] w-[22px]" accent={iconAccent} />
       </Link>
       <a
         href={SITE_CONFIG.socials.instagram}
@@ -171,7 +197,7 @@ export function SocialIconBar({
         title="Instagram"
         className={tileClass}
       >
-        <InstagramIcon className="h-[18px] w-[18px]" />
+        <InstagramIcon className="h-[22px] w-[22px]" accent={iconAccent} />
       </a>
       <a
         href={SITE_CONFIG.socials.tiktok}
@@ -181,7 +207,7 @@ export function SocialIconBar({
         title="TikTok"
         className={tileClass}
       >
-        <TikTokIcon className="h-[18px] w-[18px]" />
+        <TikTokIcon className="h-[22px] w-[22px]" accent={iconAccent} />
       </a>
       <a
         href={SITE_CONFIG.socials.youtube}
@@ -191,7 +217,7 @@ export function SocialIconBar({
         title="YouTube"
         className={tileClass}
       >
-        <YouTubeIcon className="h-[18px] w-[18px]" />
+        <YouTubeIcon className="h-[22px] w-[22px]" accent={iconAccent} />
       </a>
     </div>
   );

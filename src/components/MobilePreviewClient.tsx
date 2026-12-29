@@ -1251,9 +1251,9 @@ export function MobilePreviewClient({
             prefetch={false}
             aria-label="WhatsApp Zentrelab"
             title="WhatsApp"
-            className="inline-flex min-h-[40px] min-w-[44px] items-center justify-center rounded-full border border-white/25 text-white active:border-[#D94E1F]"
+            className="group/social inline-flex min-h-[40px] min-w-[44px] items-center justify-center rounded-full border-[1.5px] border-[#FF5A26] bg-[#0B0D10] text-white shadow-[0_0_12px_rgba(255,90,38,0.32)] transition-colors active:bg-[#FF5A26] active:text-[#0B0D10]"
           >
-            <WhatsAppIcon className="h-[18px] w-[18px]" />
+            <WhatsAppIcon className="h-[20px] w-[20px]" />
           </Link>
         </nav>
       </div>
