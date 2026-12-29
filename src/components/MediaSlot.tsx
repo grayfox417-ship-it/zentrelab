@@ -898,7 +898,6 @@ export function MediaSlot({
   const [shouldAttachSources, setShouldAttachSources] = useState(
     Boolean(slot.type === "video" && !slot.videoReel && slot.priority)
   );
-  const [resolvedSrc, setResolvedSrc] = useState<string | null>(null);
   const [videoFailed, setVideoFailed] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -950,50 +949,16 @@ export function MediaSlot({
     return () => loadObserver.disconnect();
   }, [slot.type, slot.videoReel, shouldAttachSources]);
 
-  useEffect(() => {
-    if (
-      slot.type !== "video" ||
-      slot.videoReel ||
-      !slot.seamlessLoop ||
-      !slot.videoMp4 ||
-      !shouldAttachSources
-    ) {
-      return;
-    }
-
-    const controller = new AbortController();
-    let createdUrl: string | null = null;
-    setResolvedSrc(null);
-
-    fetch(slot.videoMp4, { signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.blob();
-      })
-      .then((blob) => {
-        if (controller.signal.aborted) return;
-        createdUrl = URL.createObjectURL(blob);
-        setResolvedSrc(createdUrl);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setResolvedSrc(slot.videoMp4 ?? null);
-        }
-      });
-
-    return () => {
-      controller.abort();
-      if (createdUrl) {
-        URL.revokeObjectURL(createdUrl);
-      }
-    };
-  }, [slot.type, slot.videoReel, slot.seamlessLoop, slot.videoMp4, shouldAttachSources]);
+  const directVideoSrc =
+    slot.type === "video" && !slot.videoReel && shouldAttachSources
+      ? (slot.videoMp4 ?? null)
+      : null;
 
   const isSourceReady =
     slot.type === "video" &&
     !slot.videoReel &&
     shouldAttachSources &&
-    (slot.seamlessLoop ? Boolean(resolvedSrc) : true);
+    (slot.seamlessLoop ? Boolean(directVideoSrc) : true);
 
   useEffect(() => {
     if (!isSourceReady || videoFailed) return;
@@ -1216,7 +1181,7 @@ export function MediaSlot({
       document.removeEventListener("visibilitychange", onVisibilityChange);
       playObserver.disconnect();
     };
-  }, [isSourceReady, resolvedSrc, slot.seamlessLoop, slot.fadeToBlackLoop, slot.videoMp4, videoFailed]);
+  }, [isSourceReady, directVideoSrc, slot.seamlessLoop, slot.fadeToBlackLoop, slot.videoMp4, videoFailed]);
 
   useEffect(() => {
     if (slot.videoReel || !slot.allowAudio || isMuted || videoFailed) return;
@@ -1304,7 +1269,7 @@ export function MediaSlot({
   }
 
   if (slot.type === "video" && (slot.videoWebm || slot.videoMp4) && !videoFailed) {
-    const directSrc = resolvedSrc ?? undefined;
+    const directSrc = directVideoSrc ?? undefined;
 
     return (
       <div
@@ -1321,20 +1286,10 @@ export function MediaSlot({
           muted={isMuted}
           playsInline
           disablePictureInPicture
-          preload={slot.priority || slot.seamlessLoop ? "auto" : "none"}
+          preload={slot.priority ? "auto" : "metadata"}
           poster={slot.poster}
           aria-label={slot.alt}
-          onError={
-            slot.seamlessLoop
-              ? () => {
-                  if (slot.videoMp4 && resolvedSrc && resolvedSrc.startsWith("blob:")) {
-                    setResolvedSrc(slot.videoMp4);
-                    return;
-                  }
-                  setVideoFailed(true);
-                }
-              : undefined
-          }
+          onError={slot.seamlessLoop ? () => setVideoFailed(true) : undefined}
           className="h-full w-full object-cover"
           style={{ objectPosition: slot.objectPosition ?? "center" }}
         >

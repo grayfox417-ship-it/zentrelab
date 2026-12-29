@@ -51,12 +51,6 @@ export function SiteHeader({
             Planes
           </Link>
           <Link
-            href="/rubros"
-            className="hidden min-h-[44px] items-center whitespace-nowrap font-mono text-xs uppercase tracking-wider text-[#111315]/75 transition-colors hover:text-[#D94E1F] md:inline-flex"
-          >
-            Por rubro
-          </Link>
-          <Link
             href="/marcas-dtc"
             className="hidden min-h-[44px] items-center whitespace-nowrap font-mono text-xs uppercase tracking-wider text-[#111315]/75 transition-colors hover:text-[#D94E1F] md:inline-flex"
           >

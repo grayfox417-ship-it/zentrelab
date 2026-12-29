@@ -1,22 +1,32 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import type { PlanId } from "@/config/oferta";
-import { SiteHeader } from "@/components/SiteHeader";
+import { V2SubpageHeader } from "@/components/V2SubpageHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ShowcaseSpokeV2 } from "@/components/ShowcaseSpokeV2";
 import { ScrollProgress } from "@/components/transitions/ScrollProgress";
-import { EmbeddedCheckoutDrawer } from "@/components/checkout/EmbeddedCheckoutDrawer";
+
+const EmbeddedCheckoutDrawer = dynamic(
+  () =>
+    import("@/components/checkout/EmbeddedCheckoutDrawer").then(
+      (mod) => mod.EmbeddedCheckoutDrawer
+    ),
+  { ssr: false }
+);
 
 export function RubrosClient() {
   const [activeVertical, setActiveVertical] = useState<
     "marcas-dtc" | "servicios-industriales"
   >("marcas-dtc");
   const [drawerPlanId, setDrawerPlanId] = useState<PlanId | null>(null);
+  const [drawerMounted, setDrawerMounted] = useState(false);
   const [qualifierSummary, setQualifierSummary] = useState("");
 
   const openPlan = (planId: PlanId, summary = "") => {
+    setDrawerMounted(true);
     setDrawerPlanId(planId);
     setQualifierSummary(summary);
   };
@@ -24,7 +34,7 @@ export function RubrosClient() {
   return (
     <div className="min-h-screen bg-[#F4F2ED] font-jakarta text-[#111315]">
       <ScrollProgress className="bg-[#D94E1F]" />
-      <SiteHeader ctaHref="/#planes" ctaLabel="Ver planes" />
+      <V2SubpageHeader activeRoute="rubros" ctaHref="/#planes" ctaLabel="Ver planes" />
 
       <main className="py-[clamp(36px,5vw,64px)]">
         <div className="mx-auto max-w-[1380px] px-[clamp(20px,3.5vw,56px)]">
@@ -32,6 +42,7 @@ export function RubrosClient() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/"
+                prefetch={true}
                 className="inline-flex min-h-[36px] items-center rounded-full border border-[#CFC9BC] bg-white px-3.5 font-mono text-[11px] uppercase tracking-wider text-[#111315]/80 transition-colors hover:border-[#111315] hover:text-[#111315]"
               >
                 ← Volver al inicio
@@ -88,12 +99,14 @@ export function RubrosClient() {
 
       <SiteFooter />
 
-      <EmbeddedCheckoutDrawer
-        open={Boolean(drawerPlanId)}
-        planId={drawerPlanId}
-        qualifierSummary={qualifierSummary}
-        onClose={() => setDrawerPlanId(null)}
-      />
+      {drawerMounted ? (
+        <EmbeddedCheckoutDrawer
+          open={Boolean(drawerPlanId)}
+          planId={drawerPlanId}
+          qualifierSummary={qualifierSummary}
+          onClose={() => setDrawerPlanId(null)}
+        />
+      ) : null}
     </div>
   );
 }

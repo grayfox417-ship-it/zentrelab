@@ -540,18 +540,18 @@ export function AdaptiveHeroBlend({
             );
           })}
           <Link
-            href="/rubros"
-            data-nav-rubros="true"
+            href="/marcas-dtc"
+            prefetch={true}
+            data-nav-tiendas="true"
             className="hidden whitespace-nowrap px-1.5 opacity-85 transition-opacity hover:opacity-100 lg:inline"
           >
-            Por rubro
-          </Link>
-          <Link href="/marcas-dtc" className="hidden whitespace-nowrap px-1.5 opacity-85 transition-opacity hover:opacity-100 xl:inline">
             Tiendas
           </Link>
           <Link
             href="/servicios-industriales"
-            className="hidden whitespace-nowrap px-1.5 opacity-85 transition-opacity hover:opacity-100 xl:inline"
+            prefetch={true}
+            data-nav-empresas="true"
+            className="hidden whitespace-nowrap px-1.5 opacity-85 transition-opacity hover:opacity-100 lg:inline"
           >
             Empresas
           </Link>
